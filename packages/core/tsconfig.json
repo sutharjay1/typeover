@@ -2,6 +2,13 @@
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": "@typeover/tsconfig/lib.json",
   "compilerOptions": {
+    // The engine operates on a real `Document`/`Element` (design doc §3:
+    // "packages/core owns everything that can run against a Document"), so
+    // it needs DOM lib types — `@typeover/tsconfig/lib.json` (this config's
+    // base) deliberately doesn't include them, since most workspace
+    // packages that extend it are not DOM-shaped. This override is scoped
+    // to @typeover/core alone; it does not affect any other package.
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "rootDir": "src",
     "outDir": "dist"
   },
