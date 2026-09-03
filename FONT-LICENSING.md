@@ -27,7 +27,7 @@ one, and Typeover doesn't lean on it as license.
 Given that, Typeover is designed to make the actual exposure as small as it can be, on
 every axis that's under its control.
 
-## Mitigations Typeover implements
+## Mitigations Typeover is designed around
 
 | Mitigation | What it means in practice |
 |---|---|
@@ -41,9 +41,13 @@ every axis that's under its control.
 These mitigations are described at the design level in the project's
 [spec, §9.1](./SPEC.md#91-font-licensing) and the corresponding entries in the [technical
 design's security model, §8](./docs/superpowers/specs/2026-09-03-typeover-design.md#8-security-model).
-Some of this logic — font classification, substitution, and the skip list described below —
-is still being implemented; this document describes the design intent honestly and will be
-updated if the shipped behavior ever needs to diverge from what's written here.
+**Every row in the table above describes the product's committed design and intended
+behavior, not shipped code.** Typeover is pre-implementation: the capture, storage, apply,
+and font-classification pipeline this table describes — session storage, the substitution
+engine, the skip list, the CDN-bypass avoidance — is still being built. None of it should be
+read as a claim about the current build's behavior. This document describes the design
+intent honestly and will be updated if the shipped behavior ever needs to diverge from what's
+written here.
 
 ## Foundry opt-out
 

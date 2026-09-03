@@ -34,7 +34,10 @@ source code directly.
 
 Typeover's core function is copying a website's typography and applying it elsewhere. That
 necessarily involves reading data from the page you're on — here is exactly what happens to
-it:
+it. **This describes Typeover's designed behavior for the pre-1.0 product; the
+capture/apply/storage pipeline below is still being built.** What's true of the extension
+today, as it stands, is the summary above: it collects and transmits nothing, because the
+pipeline that would touch page data doesn't exist yet.
 
 - **Typography values** (font family names, weights, sizes, line-heights, letter-spacing)
   read from the page you explicitly activate the extension on (via `activeTab`, granted by
