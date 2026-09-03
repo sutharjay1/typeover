@@ -1,0 +1,300 @@
+{
+  "control-no-csp": {
+    "id": "control-no-csp",
+    "label": "Control: self-hosted-webfont fixture (no restrictive CSP)",
+    "url": "http://localhost:4173/self-hosted-webfont/",
+    "cspHeaderObserved": null,
+    "cspHeaderFetchError": null,
+    "metaCspTagsObserved": [],
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 1793867216
+    },
+    "fontsCheck": true,
+    "probeFontFaceStatus": "loaded",
+    "allFontFaceEntries": [
+      {
+        "family": "TypeoverSpikeProbe",
+        "status": "loaded"
+      },
+      {
+        "family": "Typeover Test Sans",
+        "status": "loaded"
+      }
+    ],
+    "widthTargetPx": 360,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": true,
+    "rendered": true,
+    "verdict": "RENDERED (not blocked)",
+    "cspViolationEvents": [],
+    "fontSrcRelatedCspViolations": [],
+    "relevantConsoleMessages": []
+  },
+  "strict-csp-fixture": {
+    "id": "strict-csp-fixture",
+    "label": "M0-13 fixture: font-src 'self'",
+    "url": "http://localhost:4173/strict-csp/",
+    "cspHeaderObserved": "font-src 'self'",
+    "cspHeaderFetchError": null,
+    "metaCspTagsObserved": [
+      "font-src 'self'"
+    ],
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 2065309247
+    },
+    "fontsCheck": false,
+    "probeFontFaceStatus": "error",
+    "allFontFaceEntries": [
+      {
+        "family": "TypeoverSpikeProbe",
+        "status": "error"
+      },
+      {
+        "family": "Typeover Test Sans",
+        "status": "loaded"
+      }
+    ],
+    "widthTargetPx": 393.359375,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": false,
+    "rendered": false,
+    "verdict": "DID NOT RENDER (blocked or failed)",
+    "cspViolationEvents": [
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "data",
+        "effectiveDirective": "font-src"
+      },
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "data",
+        "effectiveDirective": "font-src"
+      }
+    ],
+    "fontSrcRelatedCspViolations": [
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "data",
+        "effectiveDirective": "font-src"
+      },
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "data",
+        "effectiveDirective": "font-src"
+      }
+    ],
+    "relevantConsoleMessages": [
+      "[error] Loading the font 'data:font/woff2;base64,<ELIDED>' violates the following Content Security Policy directive: \"font-src 'self'\". The action has been blocked.",
+      "[error] Loading the font 'data:font/woff2;base64,<ELIDED>' violates the following Content Security Policy directive: \"font-src 'self'\". The action has been blocked."
+    ]
+  },
+  "default-src-csp-fixture": {
+    "id": "default-src-csp-fixture",
+    "label": "default-src 'self' only, no explicit font-src (fix round 1, I4a)",
+    "url": "http://localhost:4173/default-src-csp/",
+    "cspHeaderObserved": "default-src 'self'",
+    "cspHeaderFetchError": null,
+    "metaCspTagsObserved": [
+      "default-src 'self'"
+    ],
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 775828884
+    },
+    "fontsCheck": false,
+    "probeFontFaceStatus": "error",
+    "allFontFaceEntries": [
+      {
+        "family": "TypeoverSpikeProbe",
+        "status": "error"
+      }
+    ],
+    "widthTargetPx": 393.359375,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": false,
+    "rendered": false,
+    "verdict": "DID NOT RENDER (blocked or failed)",
+    "cspViolationEvents": [
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "data",
+        "effectiveDirective": "font-src"
+      },
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "data",
+        "effectiveDirective": "font-src"
+      }
+    ],
+    "fontSrcRelatedCspViolations": [
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "data",
+        "effectiveDirective": "font-src"
+      },
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "data",
+        "effectiveDirective": "font-src"
+      }
+    ],
+    "relevantConsoleMessages": [
+      "[error] Applying inline style violates the following Content Security Policy directive 'default-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-VJfI4Fc1hf4a3kiHsU00BqzQDvcw/akdH/wM5KaXMcU='), or a nonce ('nonce-...') is required to enable inline execution. Note also that 'style-src' was not explicitly set, so 'default-src' is used as a fallback. The action has been blocked.",
+      "[error] Applying inline style violates the following Content Security Policy directive 'default-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-VJfI4Fc1hf4a3kiHsU00BqzQDvcw/akdH/wM5KaXMcU='), or a nonce ('nonce-...') is required to enable inline execution. Note also that 'style-src' was not explicitly set, so 'default-src' is used as a fallback. The action has been blocked.",
+      "[error] Loading the font 'data:font/woff2;base64,<ELIDED>' violates the following Content Security Policy directive: \"default-src 'self'\". Note that 'font-src' was not explicitly set, so 'default-src' is used as a fallback. The action has been blocked.",
+      "[error] Loading the font 'data:font/woff2;base64,<ELIDED>' violates the following Content Security Policy directive: \"default-src 'self'\". Note that 'font-src' was not explicitly set, so 'default-src' is used as a fallback. The action has been blocked."
+    ]
+  },
+  "permissive-csp-fixture": {
+    "id": "permissive-csp-fixture",
+    "label": "font-src 'self' data: (fix round 1, I4b)",
+    "url": "http://localhost:4173/permissive-csp/",
+    "cspHeaderObserved": "font-src 'self' data:",
+    "cspHeaderFetchError": null,
+    "metaCspTagsObserved": [
+      "font-src 'self' data:"
+    ],
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 507705844
+    },
+    "fontsCheck": true,
+    "probeFontFaceStatus": "loaded",
+    "allFontFaceEntries": [
+      {
+        "family": "TypeoverSpikeProbe",
+        "status": "loaded"
+      }
+    ],
+    "widthTargetPx": 360,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": true,
+    "rendered": true,
+    "verdict": "RENDERED (not blocked)",
+    "cspViolationEvents": [],
+    "fontSrcRelatedCspViolations": [],
+    "relevantConsoleMessages": []
+  },
+  "github-com": {
+    "id": "github-com",
+    "label": "github.com (live network)",
+    "url": "https://github.com/",
+    "cspHeaderObserved": "default-src 'none'; base-uri 'self'; child-src github.githubassets.com github.com/assets-cdn/worker/ github.com/assets/ gist.github.com/assets-cdn/worker/; connect-src 'self' uploads.github.com www.githubstatus.com collector.github.com raw.githubusercontent.com api.github.com github-cloud.s3.amazonaws.com github-production-repository-file-5c1aeb.s3.amazonaws.com github-production-upload-manifest-file-7fdce7.s3.amazonaws.com github-production-user-asset-6210df.s3.amazonaws.com *.rel.tunnels.api.visualstudio.com wss://*.rel.tunnels.api.visualstudio.com github.githubassets.com objects-origin.githubusercontent.com copilot-proxy.githubusercontent.com proxy.individual.githubcopilot.com proxy.business.githubcopilot.com proxy.enterprise.githubcopilot.com *.actions.githubusercontent.com wss://*.actions.githubusercontent.com productionresultssa0.blob.core.windows.net productionresultssa1.blob.core.windows.net productionresultssa2.blob.core.windows.net productionresultssa3.blob.core.windows.net productionresultssa4.blob.core.windows.net productionresultssa5.blob.core.windows.net productionresultssa6.blob.core.windows.net productionresultssa7.blob.core.windows.net productionresultssa8.blob.core.windows.net productionresultssa9.blob.core.windows.net productionresultssa10.blob.core.windows.net productionresultssa11.blob.core.windows.net productionresultssa12.blob.core.windows.net productionresultssa13.blob.core.windows.net productionresultssa14.blob.core.windows.net productionresultssa15.blob.core.windows.net productionresultssa16.blob.core.windows.net productionresultssa17.blob.core.windows.net productionresultssa18.blob.core.windows.net productionresultssa19.blob.core.windows.net github-production-repository-image-32fea6.s3.amazonaws.com github-production-release-asset-2e65be.s3.amazonaws.com insights.github.com wss://alive.github.com wss://alive-staging.github.com api.githubcopilot.com api.individual.githubcopilot.com api.business.githubcopilot.com api.enterprise.githubcopilot.com wss://production-copilot-host.webpubsub.azure.com edge.fullstory.com rs.fullstory.com; font-src github.githubassets.com; form-action 'self' github.com gist.github.com copilot-workspace.githubnext.com objects-origin.githubusercontent.com; frame-ancestors 'none'; frame-src viewscreen.githubusercontent.com notebooks.githubusercontent.com www.youtube-nocookie.com; img-src 'self' data: blob: github.githubassets.com media.githubusercontent.com camo.githubusercontent.com identicons.github.com avatars.githubusercontent.com private-avatars.githubusercontent.com github-cloud.s3.amazonaws.com objects.githubusercontent.com release-assets.githubusercontent.com secured-user-images.githubusercontent.com user-images.githubusercontent.com private-user-images.githubusercontent.com opengraph.githubassets.com repository-images.githubusercontent.com marketplace-screenshots.githubusercontent.com copilotprodattachments.blob.core.windows.net/github-production-copilot-attachments/ github-production-user-asset-6210df.s3.amazonaws.com customer-stories-feed.github.com spotlights-feed.github.com explore-feed.github.com objects-origin.githubusercontent.com *.githubusercontent.com images.ctfassets.net/8aevphvgewt8/; manifest-src 'self'; media-src github.com user-images.githubusercontent.com secured-user-images.githubusercontent.com private-user-images.githubusercontent.com github-production-user-asset-6210df.s3.amazonaws.com gist.github.com github.githubassets.com assets.ctfassets.net/8aevphvgewt8/ videos.ctfassets.net/8aevphvgewt8/; script-src github.githubassets.com; style-src 'unsafe-inline' github.githubassets.com; upgrade-insecure-requests; worker-src github.githubassets.com github.com/assets-cdn/worker/ github.com/assets/ gist.github.com/assets-cdn/worker/",
+    "cspHeaderFetchError": null,
+    "metaCspTagsObserved": [],
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 590568945
+    },
+    "fontsCheck": false,
+    "probeFontFaceStatus": "error",
+    "allFontFaceEntries": [
+      {
+        "family": "TypeoverSpikeProbe",
+        "status": "error"
+      },
+      {
+        "family": "Noto Sans Backtick Fix",
+        "status": "unloaded"
+      },
+      {
+        "family": "Mona Sans",
+        "status": "loaded"
+      },
+      {
+        "family": "MonaSansFallback",
+        "status": "unloaded"
+      },
+      {
+        "family": "MonaSansHeaderFallback",
+        "status": "unloaded"
+      },
+      {
+        "family": "Hubot Sans",
+        "status": "unloaded"
+      },
+      {
+        "family": "Mona Sans Mono",
+        "status": "loaded"
+      },
+      {
+        "family": "Monaspace Neon",
+        "status": "unloaded"
+      }
+    ],
+    "widthTargetPx": 393.359375,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": false,
+    "rendered": false,
+    "verdict": "DID NOT RENDER (blocked or failed)",
+    "cspViolationEvents": [
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "data",
+        "effectiveDirective": "font-src"
+      }
+    ],
+    "fontSrcRelatedCspViolations": [
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "data",
+        "effectiveDirective": "font-src"
+      }
+    ],
+    "relevantConsoleMessages": [
+      "[error] Loading the font 'data:font/woff2;base64,<ELIDED>' violates the following Content Security Policy directive: \"font-src github.githubassets.com\". The action has been blocked."
+    ]
+  },
+  "stripe-com": {
+    "id": "stripe-com",
+    "label": "stripe.com (live network)",
+    "url": "https://stripe.com/",
+    "cspHeaderObserved": "base-uri 'none'; child-src 'none'; connect-src https://c.increment.com https://c.stripe.dev https://c.stripe.global https://c.stripe.partners blob: https://b.stripecdn.com https://errors.stripe.com https://ext.stripe.com https://r.stripe.com https://stripe-images.s3.us-west-1.amazonaws.com https://stripe.com 'self'; default-src 'none'; font-src https://b.stripecdn.com 'self'; form-action https://stripe.com 'self'; frame-ancestors https://app.contentful.com 'self'; frame-src https://b.stripecdn.com https://js.stripe.com https://support-conversations.stripe.com 'self'; img-src data: https://assets.ctfassets.net https://assets.stripeassets.com https://b.stripecdn.com https://images.ctfassets.net https://images.stripeassets.com https://q.stripe.com 'self'; manifest-src 'none'; media-src https://assets.ctfassets.net https://assets.stripeassets.com https://b.stripecdn.com https://videos.ctfassets.net https://videos.stripeassets.com 'self'; object-src 'none'; script-src https://b.stripecdn.com https://js.stripe.com 'self' 'sha256-3aWvb9tRBjmz1OjR3n7mwiTm94+s4iki4mMZF82asmc=' 'sha256-5LtzXhT7UFn+GqP5pKEMGL08UNZsrzANHFEBW/mQHGw=' 'sha256-beLzNcen8LrazzSCRjAapoIMTgJI0osPWGNSX7aK6lc=' 'sha256-cCM0Z4lzGkzQnmbdVw+ouz0JRawyaKcZ4yiqzqYS7ek=' 'sha256-vTifGUJH6hJYTvstw4xJ4xfr/vE0ELkOV4GpCumyqfg=' 'sha256-KxhSaxKB5RFTQsqfRwp+zG7iLjvMrTAySqnSvWlqct0=' 'sha256-tMuJ8c00j54yuxogrdIJeGhNVB350dc56i969XRz/Mc=' 'sha256-aEFSvCaVnb2wNwuO3IzA8J44RdTKt6vms9beA7BcCYg=' 'sha256-0SWEc2BfR2o77i2vUiNNIrFKQkjc2Ujsr2hlfZ6oUek=' 'report-sample'; style-src https://b.stripecdn.com 'self' 'unsafe-inline'; worker-src https://b.stripecdn.com 'self'; upgrade-insecure-requests; report-uri https://q.stripe.com/csp-violation?q=C_8LrPE-Woa39Ql8-7TZiVQrqcbBbZwJ4tJcROYo_wd8mAJQ2jDhgoYMLCfb3qM%3D; report-to csp",
+    "cspHeaderFetchError": null,
+    "metaCspTagsObserved": [],
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 580830460
+    },
+    "fontsCheck": false,
+    "probeFontFaceStatus": "error",
+    "allFontFaceEntries": [
+      {
+        "family": "TypeoverSpikeProbe",
+        "status": "error"
+      },
+      {
+        "family": "sohne-var",
+        "status": "loaded"
+      },
+      {
+        "family": "SourceCodePro",
+        "status": "unloaded"
+      }
+    ],
+    "widthTargetPx": 393.359375,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": false,
+    "rendered": false,
+    "verdict": "DID NOT RENDER (blocked or failed)",
+    "cspViolationEvents": [
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "data",
+        "effectiveDirective": "font-src"
+      }
+    ],
+    "fontSrcRelatedCspViolations": [
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "data",
+        "effectiveDirective": "font-src"
+      }
+    ],
+    "relevantConsoleMessages": [
+      "[error] Loading the font 'data:font/woff2;base64,<ELIDED>' violates the following Content Security Policy directive: \"font-src https://b.stripecdn.com 'self'\". The action has been blocked."
+    ]
+  }
+}

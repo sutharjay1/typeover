@@ -121,16 +121,24 @@ pnpm exec playwright test -g "extension popup renders"
 
 `tests/fixtures/` holds the static pages the e2e suite (and, going forward,
 capture/apply integration tests) runs against, served locally by
-`tests/server.mjs` on `http://localhost:4173` during `pnpm test:e2e`. Five
-fixtures, one per hazard the capture/apply pipeline has to survive:
+`tests/server.mjs` on `http://localhost:4173` during `pnpm test:e2e`. Seven
+fixtures, one per hazard the capture/apply pipeline has to survive (the last
+two exist for the M1-1 CSP spike specifically — see below):
 
 | Fixture | What it exercises |
 | --- | --- |
 | `icon-fonts/` | A page using an icon font (e.g. Font Awesome–style glyphs) — capture must exclude it from the type token set, and apply must not clobber the target page's own icon font with tofu (P0-4). |
-| `strict-csp/` | A page serving a strict `font-src` CSP header — the open spike question (Technical Design §13) of whether that blocks `data:`-URI font injection via `insertCSS`. |
+| `strict-csp/` | A page serving a strict `font-src 'self'` CSP header — the M1-1 spike question (Technical Design §13, `docs/spikes/2026-09-font-src-csp.md`) of whether that blocks `data:`-URI font injection via `insertCSS`. Answer: yes, blocked. |
 | `shadow-dom/` | A page using shadow DOM in its own content — capture must still find and sample the right elements, and the injected revert-pill UI (itself a closed shadow root) must coexist with it. |
-| `self-hosted-webfont/` | A page loading a same-origin `@font-face` — the straightforward case for the "fetch bytes in the source page's context" transfer approach. |
+| `self-hosted-webfont/` | A page loading a same-origin `@font-face` — the straightforward case for the "fetch bytes in the source page's context" transfer approach. Also the M1-1 spike's no-CSP control. |
 | `google-fonts/` | A page loading a font from Google Fonts — exercises the CDN-with-permissive-CORS branch of font transfer, and rung 2 of the SPEC §6.4 fallback chain if bytes aren't available. |
+| `default-src-csp/` | M1-1 spike fixture: a `default-src 'self'` CSP with no explicit `font-src` — the most common real-world CSP shape, added in the spike's fix round 1 to close a coverage gap the original spike missed. |
+| `permissive-csp/` | M1-1 spike fixture: `font-src 'self' data:` — a positive control isolating "`font-src` missing `data:`" as the specific cause of the block, distinct from "a CSP is present at all." |
+
+Below the fixtures used directly for CSP measurement, `tests/spikes/font-csp/csp-font-src.spike.spec.ts`
+(run via `pnpm spike:csp`, not `pnpm test:e2e`) is what actually exercises
+`strict-csp/`, `default-src-csp/`, and `permissive-csp/`; `pnpm test:e2e`'s
+own smoke test does not touch them.
 
 ## The two rules a reviewer rejects on sight
 

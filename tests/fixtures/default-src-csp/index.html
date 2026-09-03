@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>default-src-only CSP fixture</title>
+    <!--
+      The server (tests/server.mjs) sends a real
+      `Content-Security-Policy: default-src 'self'` response header for this
+      route, with NO explicit `font-src` directive. This is the most common
+      real-world CSP shape (a single `default-src` catch-all rather than a
+      per-resource-type allowlist) and it was untested by the original M1-1
+      spike (fix round 1, finding I4a): under the `default-src` fallback,
+      font loads are governed by `default-src` because no more specific
+      `font-src` overrides it (CSP fallback-list semantics). This fixture
+      exists so the spike can measure, empirically, whether Chromium reports
+      the *enforced* directive (`default-src`) or the *would-have-applied*
+      directive (`font-src`) in `securitypolicyviolation.violatedDirective`
+      versus `.effectiveDirective` for this shape.
+    -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'" />
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 2rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>default-src-only CSP fixture (default-src 'self', no font-src)</h1>
+    <p>No page content depends on a custom font; the CSP spike injects its own probe here.</p>
+  </body>
+</html>

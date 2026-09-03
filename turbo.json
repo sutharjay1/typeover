@@ -1,6 +1,6 @@
 {
   "$schema": "https://turborepo.com/schema.json",
-  "globalPassThroughEnv": ["PORT"],
+  "globalPassThroughEnv": ["PORT", "SPIKE_OFFLINE"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Permissive font-src CSP fixture</title>
+    <!--
+      The server (tests/server.mjs) sends a real
+      `Content-Security-Policy: font-src 'self' data:` response header for
+      this route: a `font-src` directive IS present (unlike the no-CSP
+      control) but explicitly allows `data:`. This isolates the operative
+      cause of the M1-1 verdict ("font-src present but missing data:") from
+      the confounded alternative ("a CSP is present at all") — fix round 1,
+      finding I4b. The CSP spike's data:-URI probe font is expected to
+      RENDER here, same as the no-CSP control, because `data:` is allowed.
+    -->
+    <meta http-equiv="Content-Security-Policy" content="font-src 'self' data:" />
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 2rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Permissive font-src CSP fixture (font-src 'self' data:)</h1>
+    <p>No page content depends on a custom font; the CSP spike injects its own probe here.</p>
+  </body>
+</html>

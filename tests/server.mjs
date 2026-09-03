@@ -42,6 +42,18 @@ const EXTRA_HEADERS = {
   'strict-csp': {
     'Content-Security-Policy': "font-src 'self'",
   },
+  // M1-1 spike fix round 1 (finding I4a): the most common real-world CSP
+  // shape — a `default-src` catch-all with no explicit `font-src` — was
+  // untested by the original spike. See tests/fixtures/default-src-csp/.
+  'default-src-csp': {
+    'Content-Security-Policy': "default-src 'self'",
+  },
+  // M1-1 spike fix round 1 (finding I4b): isolates "font-src present but
+  // missing data:" from "a CSP is present at all" by allowing data: fonts
+  // explicitly. See tests/fixtures/permissive-csp/.
+  'permissive-csp': {
+    'Content-Security-Policy': "font-src 'self' data:",
+  },
 };
 
 /**

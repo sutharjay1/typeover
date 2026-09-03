@@ -21,19 +21,6 @@
         font-style: normal;
         font-display: block;
       }
-      /* Blocked under font-src 'self': `data:` is a distinct scheme from
-       * 'self' and is not covered by it, so the browser must refuse to load
-       * this font resource and report a CSP violation. A future test can
-       * load this page, listen for the `securitypolicyviolation` event (or
-       * a console CSP warning), and assert it fires for the `data:` font
-       * but the same-origin font above loads without one. */
-      @font-face {
-        font-family: 'Typeover Test Sans Blocked';
-        src: url('data:font/woff2;base64,AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==') format('woff2');
-        font-weight: 400;
-        font-style: normal;
-        font-display: block;
-      }
       body {
         font-family: system-ui, sans-serif;
         margin: 2rem;
@@ -41,25 +28,26 @@
       #allowed {
         font-family: 'Typeover Test Sans', sans-serif;
       }
-      #blocked {
-        font-family: 'Typeover Test Sans Blocked', sans-serif;
-      }
     </style>
   </head>
   <body>
     <h1>Strict CSP fixture (font-src 'self')</h1>
     <p id="allowed">This text uses a same-origin @font-face - allowed under font-src 'self'.</p>
-    <p id="blocked">This text requests a data: @font-face - blocked under font-src 'self'.</p>
-    <script>
-      // Surface CSP font-src violations as a page-visible list so a future
-      // test can assert on it without needing to hook `console` output.
-      window.__cspViolations = [];
-      document.addEventListener('securitypolicyviolation', (event) => {
-        window.__cspViolations.push({
-          violatedDirective: event.violatedDirective,
-          blockedURI: event.blockedURI,
-        });
-      });
-    </script>
+    <!--
+      M1-1 fix round 1 (finding I2): this fixture used to declare its OWN
+      `data:` @font-face (family "Typeover Test Sans Blocked") plus a
+      page-level `window.__cspViolations` listener, to demonstrate that a
+      data: font is blocked under this CSP. That confounded the CSP spike
+      (tests/spikes/font-csp/csp-font-src.spike.spec.ts): the fixture's own
+      violation was field-identical (violatedDirective: "font-src",
+      blockedURI: "data") to the one the spike's `insertCSS`-injected probe
+      produces, and the fixture's listener kept pushing into the SAME global
+      the spike's `page.evaluate` step overwrote, making it ambiguous which
+      violation caused which entry. This fixture now serves ONLY the CSP
+      header/meta pair and the allowed same-origin font above; the spike
+      installs its own uniquely-named listener and probe elements via
+      page.evaluate, so the violation it observes is attributable to its own
+      injected probe by construction, not by coincidence with fixture markup.
+    -->
   </body>
 </html>
