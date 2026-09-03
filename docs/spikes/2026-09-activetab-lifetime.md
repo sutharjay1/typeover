@@ -37,7 +37,14 @@ service-worker eviction:
 
 - `chrome.storage.session` data survives tab-A navigation, tab-A close, switching the active tab
   away, and a genuine, CDP-verified service-worker eviction+restart — byte-for-byte identical
-  across every step. **Verified empirically**, reproducibly (4+ consecutive runs).
+  across every step. **Verified empirically**, reproducibly (6+ consecutive runs). **The payload
+  used in every run was a harness-seeded stand-in** (`synthetic: true`), not a value captured from
+  tab A through a genuine `activeTab` grant — see Finding D below for why, and why the persistence
+  result still holds regardless: `chrome.storage.session` read/write is unconditional under the
+  `storage` permission, so it doesn't matter *how* a value got in there for the purpose of proving
+  it survives navigation/close/eviction. What this bullet does **not** establish on its own is that
+  a real, `activeTab`-gated capture-write from tab A is what feeds this path end to end — that's
+  folded into the needs-human-confirmation item below.
 - Once *any* access to tab B exists, applying to it needs nothing from tab A — demonstrated with a
   real, successful `chrome.scripting.insertCSS` call reading only `chrome.storage.session`, run
   after tab A had already been closed. **Verified empirically.**
@@ -153,18 +160,50 @@ the click on the action is.
 
 **Finding D — `chrome.storage.session` survives navigation, close, tab switch, and a real,
 CDP-verified service-worker eviction.** This is the load-bearing half of "capture is
-self-contained," and the part most worth trusting since it's fully mechanical:
+self-contained," and the part most worth trusting since it's fully mechanical — **with one caveat
+disclosed up front: the value under test here is a harness-seeded synthetic stand-in, not a value
+captured from tab A through a real `activeTab` grant.** Finding A (above) never delivered a working
+automated gesture in any run (`commandEventObserved: false`, `captureWrittenByCommand: null`), so
+the spec falls through to seeding `typeover_spike_capture` directly via
+`worker.evaluate(() => chrome.storage.session.set(...))`, tagged `synthetic: true` (see
+`activetab-lifetime.spike.spec.ts`, the fallback right after Finding A's block). That synthetic
+object — not anything obtained through a genuine `activeTab`-gated read of tab A — is what every
+field below actually tracked. This does not weaken the persistence conclusion itself:
+`chrome.storage.session` read/write is unconditional under the `storage` permission and has no way
+to check where a value came from, so persistence across navigation/close/switch/eviction holds
+regardless of the payload's origin. It does mean the literal claim "data written from tab A
+survives…" is not what this run exercised — it was written by the harness, bypassing tab
+interaction entirely — which is why the needs-human-confirmation section below now covers the
+capture-write itself, not just the click. Full, unabridged block (all fields, including the
+`synthetic: true` marker) from a real `pnpm spike:activetab` run:
 
 ```json
 {
-  "workerInstanceBeforeEviction": "1788459613994-hzy9az86mil",
-  "workerInstanceAfterEviction": "1788459622741-g5kw004u846",
+  "workerInstanceBeforeEviction": "1788460749078-1mdpthjwqd6j",
+  "workerInstanceAfterEviction": "1788460757818-znq0dnooiqa",
   "workerGenuinelyRestarted": true,
   "cdpEvictionAttempted": true,
   "cdpEvictionError": null,
+  "captureBeforePerturbation": {
+    "capturedAt": 1788460754407,
+    "fakeFontBytes": "ZmFrZS1mb250LWJ5dGVzLXNwaWtl",
+    "pageTitle": "synthetic (Finding A gesture was not automatable — see finding-A result)",
+    "synthetic": true,
+    "tabId": -1,
+    "url": "synthetic:not-from-a-real-activeTab-grant"
+  },
+  "afterTabANavigatedAway": "<identical to captureBeforePerturbation above>",
+  "afterTabAClosed": "<identical to captureBeforePerturbation above>",
+  "afterTabSwitchToC": "<identical to captureBeforePerturbation above>",
+  "afterForcedWorkerEviction": "<identical to captureBeforePerturbation above>",
   "survivedEveryStepUnchanged": true
 }
 ```
+
+The four `after*` fields are elided above only because they are byte-for-byte identical to
+`captureBeforePerturbation` (that identity is exactly what `survivedEveryStepUnchanged` asserts) —
+nothing about the `synthetic: true` marker or any other field is hidden; the elision is purely to
+avoid repeating the same six-key object five times.
 
 `survivedEveryStepUnchanged` is a byte-for-byte (`JSON.stringify`) comparison of the captured
 value against itself after each of: tab A navigating to `about:blank` (a genuine cross-origin
@@ -271,18 +310,26 @@ Every other link in that chain is independently verified above:
 
 - The gesture, per Chrome's own docs, grants `activeTab` (reasoned, standard, unambiguous
   language — not this spike's novel claim).
-- Whatever gets written to `storage.session` during that grant survives everything that happens to
-  tab A afterward, including a real service-worker eviction (Finding D, verified).
+- Once *something* is written to `storage.session`, it survives everything that happens to tab A
+  afterward, including a real service-worker eviction (Finding D, verified) — though note Finding D
+  tested this with a harness-seeded synthetic value, not a value written by a genuine
+  `activeTab`-gated capture, because Finding A's gesture never delivered one to test with.
 - Applying to tab B, once tab B has any access at all, needs nothing else from tab A (control
   finding, verified with a real pass).
 - The two mechanisms that might have quietly substituted for the real gesture (open popup by URL;
   call `openPopup()` unprompted) do not actually grant access (Findings B and C, verified).
 
-So the residual risk is narrow: only the very first link (does clicking the actual toolbar icon
-work as Chrome's docs describe) is unconfirmed by this harness, purely because Playwright cannot
-click browser-chrome UI outside the page viewport. It's a two-minute check.
+So the residual risk is: this harness could not drive (1) the real click on the toolbar icon
+itself, and (2) the genuine capture-write that a real `activeTab` grant would then allow — this
+spike had to substitute a synthetic stand-in for (2) precisely because (1) couldn't be driven.
+Both are Playwright-can't-click-browser-chrome limitations, not open questions about the
+architecture: Chrome's own docs are unambiguous that the click grants `activeTab`, and every
+downstream mechanical step the resulting capture would feed into (survival across
+navigation/close/eviction, apply-to-B) is independently verified above using the synthetic
+stand-in. It's still a quick check, just slightly wider than "click the icon" — see the manual
+steps below.
 
-#### Manual verification: the one thing a human must confirm
+#### Manual verification: what a human must still confirm
 
 Against the already-built extension at `apps/extension/.output/chrome-mv3/` (run `pnpm build`
 first if it's stale):
@@ -294,21 +341,28 @@ first if it's stale):
 3. Navigate a tab to any page with visible headings/body text (e.g. `https://github.com` or any
    article page) — this is "tab A."
 4. Click the Typeover toolbar icon. (At this milestone the popup is still scaffolding — M0-6's
-   placeholder — so there's no Copy/Apply UI yet to interact with. What matters for this specific
-   check is only whether the click **itself** succeeds without Chrome logging a permission error
-   in the extension's service-worker console — open `chrome://extensions`, click "service worker"
-   under Typeover's card, and confirm the DevTools console shows no `"Cannot access contents of
-   the page"`-style error after the click.)
+   placeholder — so there's no Copy/Apply UI yet to interact with. That also means this step can
+   only confirm the click **itself** grants access, not that a genuine capture-write follows from
+   it — that second half is exactly what this spike had to substitute a synthetic value for.
+   Confirm the click succeeds without Chrome logging a permission error in the extension's
+   service-worker console — open `chrome://extensions`, click "service worker" under Typeover's
+   card, and confirm the DevTools console shows no `"Cannot access contents of the page"`-style
+   error after the click.)
 5. Open a second tab ("tab B") to a different page, click the Typeover icon there too, and confirm
    the same clean result.
-6. This confirms the gesture itself is live and unblocked; once M2/M3/M4 land the real
-   capture/apply logic behind this same gesture, re-run this exact sequence (click A, navigate/
-   close A, click B) and confirm the applied typography actually appears on B — that is the full
-   end-to-end confirmation this spike's automated findings predict but cannot themselves produce
+6. This confirms the gesture itself is live and unblocked, but **not yet** that a real
+   capture-write from tab A is what ends up in `storage.session` — this spike could only exercise
+   that half with the synthetic stand-in (Finding D). Once M2/M3/M4 land the real capture/apply
+   logic behind this same gesture, re-run this exact sequence (click A, navigate/close A, click B)
+   and confirm the applied typography actually appears on B, sourced from a capture genuinely
+   written during tab A's click — that is the full end-to-end confirmation (both the gesture *and*
+   the real capture-write) this spike's automated findings predict but cannot themselves produce
    before that logic exists.
 
 Expected result, per everything verified above: the click succeeds silently (no permission error),
-because that's precisely the one documented `activeTab`-granting gesture Chrome describes.
+because that's precisely the one documented `activeTab`-granting gesture Chrome describes. The
+fuller confirmation — that a genuine, non-synthetic capture survives the same way the synthetic
+stand-in did in Finding D — waits on M2/M3/M4's real capture logic, per step 6 above.
 
 ## No `<all_urls>` case found for the core flow
 
@@ -358,7 +412,11 @@ qualitative results each time — Finding D's `survivedEveryStepUnchanged` was `
 - **High confidence in Finding D** (storage persistence across navigation/close/switch/eviction):
   four independent checkpoints per run, a real CDP-confirmed worker termination and restart (not a
   timeout-based guess), and a random per-instantiation marker proving genuine module re-evaluation
-  — reproduced identically across 6+ runs.
+  — reproduced identically across 6+ runs. **Caveat:** the value exercised in every run was a
+  harness-seeded synthetic stand-in (`synthetic: true`), not a value captured from tab A through a
+  real `activeTab` grant — see Finding D's full disclosure above. This doesn't lower confidence in
+  the persistence mechanism itself (storage doesn't check payload origin), but it does mean the
+  end-to-end "captured from tab A" path is not what Finding D measured.
 - **High confidence in the apply-mechanics control finding**: a real, successful `insertCSS` call
   with tab A already fully closed, independently confirmed via `getComputedStyle` on tab B.
 - **Medium-high confidence, not full certainty, on the end-to-end real-gesture claim** — this is
