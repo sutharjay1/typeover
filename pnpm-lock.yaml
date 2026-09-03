@@ -36,6 +36,8 @@ importers:
         specifier: 0.21.4
         version: 0.21.4(rolldown@1.2.7)(typescript@7.0.2)(vite@8.2.2(jiti@2.7.0))
 
+  apps/web: {}
+
   packages/biome-config: {}
 
   packages/core:
