@@ -33,6 +33,7 @@ const VISIBLE_STYLE: ComputedTextStyle = {
   display: 'block',
   visibility: 'visible',
   opacity: '1',
+  overflow: 'visible',
   fontFamily: 'Inter, "Helvetica Neue", sans-serif',
   fontWeight: '400',
   fontSize: '16px',
@@ -93,7 +94,16 @@ describe('sampleDocument — element discovery', () => {
       <code>const x = 1;</code>
       <input value="typed value" />
     `;
-    const { getComputedStyle, getBoundingRect } = stubs();
+    const { getComputedStyle, getBoundingRect, setStyle } = stubs();
+    // Give each tag a distinct font-size. All 7 elements would otherwise
+    // share the exact same default `style()` and collapse onto ONE style
+    // signature — which would trip the redundancy quota
+    // (SIGNATURE_REPEAT_QUOTA) added for Important-2 and drop 2 of the 7
+    // tags, a false failure unrelated to what this test is actually
+    // checking (that every representative tag is discovered at all).
+    ['h1', 'p', 'li', 'button', 'a', 'code', 'input'].forEach((tag, index) => {
+      setStyle(byTag(document, tag), style({ fontSize: `${16 + index}px` }));
+    });
 
     const samples = sampleDocument(document, getComputedStyle, getBoundingRect);
     const tags = samples.map((s) => s.tagName).sort();
@@ -158,6 +168,91 @@ describe('sampleDocument — element discovery', () => {
     const samples = sampleDocument(document, getComputedStyle, getBoundingRect);
 
     expect(samples.length).toBe(300);
+  });
+});
+
+describe('sampleDocument — representative-tag pass is cost-bounded (Important-2)', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('does not let a flood of identical-style paragraphs starve distinct styles that appear later', () => {
+    // 950 identical <p> ("body text" flood) followed by 10 <p> each with its
+    // own distinct font-size. Before this fix, an uncapped pass would keep
+    // all 960; a naive "first N in document order" cap would keep 300
+    // consecutive flood copies and never reach the 10 distinct ones at all.
+    const flood = Array.from(
+      { length: 950 },
+      (_, i) => `<p class="flood-${i}">Body copy.</p>`,
+    ).join('');
+    const distinctSizes = [30, 31, 32, 33, 34, 35, 36, 37, 38, 39];
+    const distinct = distinctSizes
+      .map((size) => `<p class="distinct-${size}">Heading-ish, size ${size}</p>`)
+      .join('');
+    document.body.innerHTML = flood + distinct;
+
+    const { getComputedStyle, getBoundingRect, setStyle } = stubs();
+    for (const size of distinctSizes) {
+      setStyle(byTag(document, `.distinct-${size}`), style({ fontSize: `${size}px` }));
+    }
+
+    const samples = sampleDocument(document, getComputedStyle, getBoundingRect);
+
+    // The flood shares one style signature — SIGNATURE_REPEAT_QUOTA caps it
+    // at 5 kept samples, not 950 and not the pass's 300-sample ceiling.
+    const floodSamples = samples.filter((s) => s.fontSize === 16);
+    expect(floodSamples.length).toBe(5);
+
+    // All 10 distinct trailing styles are still present, despite coming
+    // after 950 identical elements in document order.
+    const distinctKept = samples
+      .filter((s) => s.fontSize >= 30)
+      .map((s) => s.fontSize)
+      .sort((a, b) => a - b);
+    expect(distinctKept).toEqual(distinctSizes);
+
+    expect(samples.length).toBe(15);
+  });
+
+  it('enforces a hard ceiling on kept samples when styles are genuinely diverse (backstop)', () => {
+    // 400 <p> elements, each a DISTINCT style (no redundancy for the quota
+    // to filter) — this exercises MAX_REPRESENTATIVE_SAMPLES itself, not the
+    // per-signature quota.
+    document.body.innerHTML = Array.from(
+      { length: 400 },
+      (_, i) => `<p class="p-${i}">text ${i}</p>`,
+    ).join('');
+    const { getComputedStyle, getBoundingRect, setStyle } = stubs();
+    for (let i = 0; i < 400; i++) {
+      setStyle(byTag(document, `.p-${i}`), style({ fontSize: `${10 + i}px` }));
+    }
+
+    const samples = sampleDocument(document, getComputedStyle, getBoundingRect);
+
+    expect(samples.length).toBe(300);
+  });
+
+  it('bounds how many candidates it will even call getComputedStyle on', () => {
+    // 2000 <p> sharing ONE style signature: the redundancy quota caps kept
+    // samples at 5 almost immediately, so if the pass had no separate
+    // candidate ceiling it would still walk (and call getComputedStyle on)
+    // all 2000 elements just to keep discovering "yes, still redundant".
+    // MAX_REPRESENTATIVE_CANDIDATES stops that early.
+    document.body.innerHTML = Array.from({ length: 2000 }, (_, i) => `<p>text ${i}</p>`).join('');
+    const { getComputedStyle: baseGetComputedStyle, getBoundingRect } = stubs();
+    let calls = 0;
+    const getComputedStyle = (element: Element): ComputedTextStyle => {
+      calls++;
+      return baseGetComputedStyle(element);
+    };
+
+    const samples = sampleDocument(document, getComputedStyle, getBoundingRect);
+
+    expect(samples.length).toBe(5);
+    // 1500 candidates + a handful of cached ancestor-opacity reads (the
+    // shared <body> parent), never anywhere near the full 2000 elements.
+    expect(calls).toBeGreaterThan(1000);
+    expect(calls).toBeLessThanOrEqual(1510);
   });
 });
 
@@ -227,25 +322,154 @@ describe('sampleDocument — visibility rules', () => {
     expect(sampleDocument(document, getComputedStyle, getBoundingRect)).toEqual([]);
   });
 
-  it('keeps content scrolled far below the fold (legitimate, not a hiding technique)', () => {
-    document.body.innerHTML = `<p>Footer copy, far down a long page</p>`;
-    const { getComputedStyle, getBoundingRect, setRect } = stubs();
-    // documentElement.scrollHeight is 0 in this bare happy-dom fixture, so
-    // anything past the margin would normally read as "off-canvas" — pick a
-    // position comfortably inside the OFFSCREEN_MARGIN_PX tolerance to model
-    // "below the fold but not a -9999px trick".
-    setRect(byTag(document, 'p'), rect({ top: 4000, bottom: 4040, left: 0, right: 200 }));
+  describe('off-screen judgement (Important-3: genuinely exercises scrollWidth/scrollHeight)', () => {
+    // happy-dom always reports documentElement.scrollWidth/scrollHeight as 0,
+    // so a rect merely inside OFFSCREEN_MARGIN_PX (5000) of the origin would
+    // pass regardless of whether isHiddenOffscreen ever consulted
+    // scrollWidth/scrollHeight at all — that was the bug: the previous test
+    // used a position (top: 4000) inside the flat margin and never actually
+    // stubbed the document's scrollable extent, so it couldn't tell the
+    // scrollWidth/scrollHeight logic apart from no logic at all. These tests
+    // stub documentElement.scrollHeight to a realistic tall-page value and
+    // pick a position that is only "below the fold" once that stub is
+    // honoured — deleting the scrollWidth/scrollHeight logic (falling back
+    // to treating the document as 0-tall) would flip the first assertion
+    // below from included to excluded. That was verified directly: see the
+    // M2-1 "Fix round 1" report for the reproduced failing run with the
+    // logic commented out.
+    function stubTallPage(scrollHeight: number): void {
+      Object.defineProperty(document.documentElement, 'scrollHeight', {
+        value: scrollHeight,
+        configurable: true,
+      });
+    }
+
+    // `document.documentElement` is the SAME object across tests in this
+    // file (only `body.innerHTML` is reset in the outer `beforeEach`) — reset
+    // the stub explicitly each time so one test's tall-page stub can't leak
+    // into the next and mask what's actually being exercised.
+    beforeEach(() => {
+      stubTallPage(0);
+    });
+
+    it('keeps content within a tall page real scrollable extent, below the fold', () => {
+      document.body.innerHTML = `<p>Footer copy, far down a long page</p>`;
+      stubTallPage(20000);
+      const { getComputedStyle, getBoundingRect, setRect } = stubs();
+      // 15000 is far past the flat OFFSCREEN_MARGIN_PX (5000) tolerance from
+      // the origin, but comfortably within the stubbed 20000 scrollHeight
+      // (+ margin) — a real "below the fold on a long page" position.
+      setRect(byTag(document, 'p'), rect({ top: 15000, bottom: 15040, left: 0, right: 200 }));
+
+      const samples = sampleDocument(document, getComputedStyle, getBoundingRect);
+      expect(samples).toHaveLength(1);
+    });
+
+    it('control: the SAME far-below-fold position is excluded without the tall-page scrollHeight', () => {
+      // Same rect as above, but documentElement.scrollHeight is explicitly
+      // 0 (happy-dom's own default) — proving the previous test's
+      // "included" result actually depends on the scrollHeight stub, not
+      // just on landing inside the flat margin.
+      stubTallPage(0);
+      document.body.innerHTML = `<p>Footer copy, far down a long page</p>`;
+      const { getComputedStyle, getBoundingRect, setRect } = stubs();
+      setRect(byTag(document, 'p'), rect({ top: 15000, bottom: 15040, left: 0, right: 200 }));
+
+      expect(sampleDocument(document, getComputedStyle, getBoundingRect)).toEqual([]);
+    });
+
+    it('excludes content beyond even a tall page own scrollable extent plus margin', () => {
+      document.body.innerHTML = `<p>Way past the end of the page</p>`;
+      stubTallPage(20000);
+      const { getComputedStyle, getBoundingRect, setRect } = stubs();
+      // 20000 (stubbed scrollHeight) + 5000 (margin) = 25000 is the cutoff;
+      // 30000 is past it even on this tall page.
+      setRect(byTag(document, 'p'), rect({ top: 30000, bottom: 30040, left: 0, right: 200 }));
+
+      expect(sampleDocument(document, getComputedStyle, getBoundingRect)).toEqual([]);
+    });
+
+    it('excludes an element parked at a classic off-canvas position (-9999px), even on a tall page', () => {
+      document.body.innerHTML = `<p>Hidden via positioning</p>`;
+      stubTallPage(20000);
+      const { getComputedStyle, getBoundingRect, setRect } = stubs();
+      setRect(byTag(document, 'p'), rect({ top: -9999, bottom: -9959, left: -9999, right: -9799 }));
+
+      expect(sampleDocument(document, getComputedStyle, getBoundingRect)).toEqual([]);
+    });
+  });
+});
+
+describe('sampleDocument — ancestor opacity (Important-1: opacity is not inherited)', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('excludes text nested inside an opacity:0 ancestor, even though its own computed opacity is 1', () => {
+    document.body.innerHTML = `
+      <div class="wrapper">
+        <p>Faded out</p>
+      </div>
+    `;
+    const { getComputedStyle, getBoundingRect, setStyle } = stubs();
+    // The <p> itself is never given an override — it reports its OWN
+    // computed opacity as the default 1, exactly like a real browser would
+    // for a child of an opacity:0 ancestor (opacity is not inherited).
+    setStyle(byTag(document, 'div'), style({ opacity: '0' }));
+
+    expect(sampleDocument(document, getComputedStyle, getBoundingRect)).toEqual([]);
+  });
+
+  it('control: the same nested text IS sampled when the ancestor opacity is 1', () => {
+    document.body.innerHTML = `
+      <div class="wrapper">
+        <p>Visible</p>
+      </div>
+    `;
+    const { getComputedStyle, getBoundingRect, setStyle } = stubs();
+    setStyle(byTag(document, 'div'), style({ opacity: '1' }));
 
     const samples = sampleDocument(document, getComputedStyle, getBoundingRect);
     expect(samples).toHaveLength(1);
+    expect(samples[0]?.tagName).toBe('p');
   });
 
-  it('excludes an element parked at a classic off-canvas position (-9999px)', () => {
-    document.body.innerHTML = `<p>Hidden via positioning</p>`;
-    const { getComputedStyle, getBoundingRect, setRect } = stubs();
-    setRect(byTag(document, 'p'), rect({ top: -9999, bottom: -9959, left: -9999, right: -9799 }));
+  it('excludes text several levels below an opacity:0 ancestor', () => {
+    document.body.innerHTML = `
+      <section class="outer">
+        <div class="middle">
+          <span class="inner"><p>Deeply faded</p></span>
+        </div>
+      </section>
+    `;
+    const { getComputedStyle, getBoundingRect, setStyle } = stubs();
+    setStyle(byTag(document, 'section'), style({ opacity: '0' }));
 
     expect(sampleDocument(document, getComputedStyle, getBoundingRect)).toEqual([]);
+  });
+});
+
+describe('sampleDocument — sr-only clip pattern (Minor-5)', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('excludes the standard sr-only pattern (1x1 + overflow:hidden)', () => {
+    document.body.innerHTML = `<p>Screen reader only text</p>`;
+    const { getComputedStyle, getBoundingRect, setStyle, setRect } = stubs();
+    setStyle(byTag(document, 'p'), style({ overflow: 'hidden' }));
+    setRect(byTag(document, 'p'), rect({ width: 1, height: 1, right: 1, bottom: 1 }));
+
+    expect(sampleDocument(document, getComputedStyle, getBoundingRect)).toEqual([]);
+  });
+
+  it('does not exclude a 1x1 element whose overflow is not hidden', () => {
+    document.body.innerHTML = `<p>Tiny but not sr-only</p>`;
+    const { getComputedStyle, getBoundingRect, setRect } = stubs();
+    setRect(byTag(document, 'p'), rect({ width: 1, height: 1, right: 1, bottom: 1 }));
+
+    const samples = sampleDocument(document, getComputedStyle, getBoundingRect);
+    expect(samples).toHaveLength(1);
   });
 });
 

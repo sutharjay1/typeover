@@ -8,5 +8,26 @@
   },
   "files": {
     "includes": ["**", "!**/node_modules", "!**/dist", "!**/.wxt", "!**/.output", "!docs"]
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["packages/core/src/**", "!packages/core/src/**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "document": "packages/core must never reach for the global `document` — inject it as a parameter instead (see packages/core/src/capture/sample.ts's core-boundary rule).",
+                  "window": "packages/core must never reach for the global `window` — inject what you need as a parameter instead.",
+                  "globalThis": "packages/core must never reach for `globalThis` — inject what you need as a parameter instead."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

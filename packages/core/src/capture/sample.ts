@@ -10,12 +10,33 @@
 // or `window` as globals, and never references `chrome.*`/`browser.*` — it
 // takes `document` and a computed-style reader as arguments, so it runs
 // under Vitest with no real browser (`pnpm guard:core` enforces the second
-// half of that mechanically).
+// half of that mechanically). The FIRST half — never reaching for the global
+// `document`/`window` — used to be enforced for free: before this package
+// had DOM lib types, a bare `Document`/`Element` reference was a compile
+// error. Adding `"lib": ["DOM", ...]` to packages/core/tsconfig.json (needed
+// for this very file) removed that accidental guard, and
+// guard-core-no-extension-apis.mjs's plain-text scan structurally can't
+// catch a bare `document.` the way it catches `chrome.`/`browser.` (this
+// file's own legitimate parameter-named `document.` uses are textually
+// identical to a global reference). The guarantee is restored via lint
+// instead: the root `biome.json`'s `overrides` entry for
+// `packages/core/src/**` bans the GLOBAL `document`/`window`/`globalThis`
+// with `noRestrictedGlobals`, while still allowing a same-named function
+// PARAMETER like the one below (the rule only flags unshadowed references).
 //
 // Cost strategy for the (M2-6-owned) 2-second capture budget: rather than
 // walking every node in the document to find text, this sampler
 //   1. uses `document.querySelectorAll` (native, fast) for the representative
-//      tag set called out in the brief, then
+//      tag set called out in the brief, but bounds BOTH how many candidates
+//      it will even inspect (`MAX_REPRESENTATIVE_CANDIDATES`, bounding
+//      `getComputedStyle` reads) and how many it will keep
+//      (`MAX_REPRESENTATIVE_SAMPLES`, bounding the layout-forcing
+//      `getBoundingClientRect` reads) — see "Fix round 1" / Important-2 in
+//      the M2-1 report for why an earlier version of this pass was
+//      completely uncapped, and `SIGNATURE_REPEAT_QUOTA` for how it keeps
+//      the capped budget representative rather than "the first N in document
+//      order" (a long article's first 300 `<p>` tags, all identical body
+//      copy, would otherwise starve every heading/link/button of a sample);
 //   2. walks the rest of the tree once with a `TreeWalker`, whose
 //      `acceptNode` filter rejects entire subtrees that can never hold
 //      author-visible flowed text (`<script>`, `<style>`, `<svg>`, ...) so
@@ -28,6 +49,13 @@
 // not attempt to enforce a wall-clock budget on its own; that is squarely
 // M2-6 orchestration's job across the whole capture pipeline, not one step
 // of it.
+//
+// Visibility itself costs something too: `isOpacityCollapsedAncestor` below
+// walks each candidate's ancestor chain looking for an `opacity: 0` (opacity
+// is not an inherited CSS property, so a child's own computed opacity can't
+// see it — see that function's doc comment). A per-element cache means a
+// long run of siblings under the same wrapper pays for that walk once, not
+// once per sibling.
 
 /**
  * The subset of a resolved computed style this module reads. Deliberately
@@ -51,6 +79,14 @@ export type ComputedTextStyle = {
   display: string;
   visibility: string;
   opacity: string;
+  /**
+   * Read only for the sr-only accessibility pattern check
+   * ({@link isVisuallyHiddenClip}): `width:1px;height:1px;overflow:hidden`
+   * (Bootstrap's `.sr-only`, WordPress's `.screen-reader-text`, Tailwind's
+   * `.sr-only`) hides text from sighted users while keeping it available to
+   * assistive tech. Not used for anything else.
+   */
+  overflow: string;
   fontFamily: string;
   fontWeight: string;
   fontSize: string;
@@ -179,6 +215,45 @@ const SKIP_SUBTREE_TAGS: ReadonlySet<string> = new Set([
  */
 const MAX_EXTRA_SAMPLES = 300;
 
+/**
+ * Upper bound on how many representative-tag candidates the primary pass
+ * will even inspect (i.e. call `getComputedStyle` on), regardless of how
+ * many elements match `REPRESENTATIVE_SELECTOR`. An earlier version of this
+ * module called `getComputedStyle` AND `getBoundingClientRect` — the
+ * expensive, layout-forcing pair — on every single match, unbounded; a long
+ * article's thousands of `<p>` tags, or a nav/index page's thousands of
+ * `<a>`/`<li>` tags, could each force thousands of forced-layout reads. This
+ * bounds the cheaper of the two calls (`getComputedStyle`, needed just to
+ * decide whether an element is even worth sampling); `MAX_REPRESENTATIVE_SAMPLES`
+ * below bounds the expensive one.
+ */
+const MAX_REPRESENTATIVE_CANDIDATES = 1500;
+
+/**
+ * Upper bound on how many samples the primary (representative-tag) pass will
+ * actually KEEP — and therefore how many layout-forcing
+ * `getBoundingClientRect` calls it can make. Mirrors `MAX_EXTRA_SAMPLES`'s
+ * role for the supplemental walk, for the same reason: bounds both this
+ * pass's own cost and the raw material handed to M2-2's clustering. Chosen
+ * to match `MAX_EXTRA_SAMPLES` so the two passes contribute comparable
+ * worst-case cost.
+ */
+const MAX_REPRESENTATIVE_SAMPLES = 300;
+
+/**
+ * How many samples of the SAME coarse style signature (see
+ * `styleSignature`) the primary pass will keep before treating further
+ * copies as redundant and skipping them (cheaply — before the
+ * `getBoundingClientRect` call). Without this, a long article's 1,000
+ * near-identical `<p>` tags would consume the entire
+ * `MAX_REPRESENTATIVE_SAMPLES` budget on 300 copies of the same body-text
+ * style, in document order, before a single `<h2>`, `<a>`, or `<button>`
+ * ever got a chance — a capped-but-not-representative sample. 5 is enough
+ * for M2-2's median-based aggregation (see roles.ts) to have more than one
+ * data point per style without spending the budget on redundant copies.
+ */
+const SIGNATURE_REPEAT_QUOTA = 5;
+
 // Node-type / NodeFilter constants, hardcoded rather than read off the
 // ambient `Node`/`NodeFilter` globals: these are fixed values from the DOM
 // spec (unlikely ever to change), and hardcoding them means this module's
@@ -233,6 +308,81 @@ function isHiddenByStyle(style: ComputedTextStyle): boolean {
   const opacity = Number.parseFloat(style.opacity);
   if (Number.isFinite(opacity) && opacity <= 0) return true;
   return false;
+}
+
+/**
+ * True if `element` or any of its ancestors has a computed `opacity` that
+ * resolves to (effectively) zero.
+ *
+ * `opacity` is deliberately excluded from `isHiddenByStyle` above because,
+ * unlike `visibility`, it is NOT an inherited CSS property: a child of an
+ * `opacity: 0` wrapper reports its OWN computed opacity as `1` (or whatever
+ * it declares) — checking only the sampled element's own style misses this
+ * entirely. This is a common, ordinary hiding technique (fade-in/reveal-on-
+ * scroll libraries, collapsed accordion panels, hidden modals), not an edge
+ * case.
+ *
+ * The rule implemented: walk from `element` up through `parentElement` to
+ * the document root, and treat the element as hidden if ANY ancestor along
+ * the way (including `element` itself, when this is called with the element
+ * under test rather than its parent) has `opacity <= 0`. This is equivalent
+ * to computing the true multiplicative cumulative opacity — each ancestor's
+ * opacity multiplied together — and checking whether that product is zero: a
+ * product of non-negative factors is zero if and only if at least one factor
+ * is zero. So there is no need to actually multiply; an OR up the chain
+ * gives the same yes/no answer for the one thing this module cares about
+ * ("did this element ever really paint"), and lets the walk short-circuit
+ * the instant it finds a zero.
+ *
+ * `cache` memoises the per-element answer: a hidden wrapper around hundreds
+ * of sibling paragraphs would otherwise force a full ancestor walk once per
+ * sibling. Each visited ancestor records its own "am I, or something above
+ * me, hidden" answer, so a later sibling's walk stops the moment it reaches
+ * an already-visited ancestor instead of re-walking the shared prefix.
+ */
+function isOpacityCollapsedAncestor(
+  element: Element,
+  getComputedStyle: ComputedStyleReader,
+  cache: Map<Element, boolean>,
+): boolean {
+  const cached = cache.get(element);
+  if (cached !== undefined) return cached;
+
+  const opacity = Number.parseFloat(getComputedStyle(element).opacity);
+  const ownHidden = Number.isFinite(opacity) && opacity <= 0;
+
+  let result: boolean;
+  if (ownHidden) {
+    result = true;
+  } else {
+    const parent = element.parentElement;
+    result = parent ? isOpacityCollapsedAncestor(parent, getComputedStyle, cache) : false;
+  }
+
+  cache.set(element, result);
+  return result;
+}
+
+/**
+ * True for the standard "visually hidden" accessibility pattern: shrink the
+ * box to a single pixel and clip its overflow so nothing paints, while
+ * keeping the element in flow (and in the accessibility tree) for assistive
+ * tech. Covers Bootstrap's `.sr-only`, WordPress's `.screen-reader-text`, and
+ * Tailwind's `.sr-only` — all three use exactly
+ * `width:1px;height:1px;overflow:hidden` (typically alongside
+ * `clip:rect(0,0,0,0)` or `position:absolute`, neither inspected here). None
+ * of the other checks in this file catch it: it is not
+ * `display:none`/`visibility:hidden`/`opacity:0`, and a 1x1 box is not
+ * zero-size.
+ *
+ * Known, deliberate gap: a variant that relies solely on
+ * `clip-path: inset(50%)` (or `clip`) WITHOUT also shrinking the box to 1x1
+ * is not caught — that would require parsing `clip`/`clip-path` shape
+ * syntax, which this module does not attempt. See the design note at the
+ * bottom of this file.
+ */
+function isVisuallyHiddenClip(style: ComputedTextStyle, rect: ElementRect): boolean {
+  return rect.width <= 1 && rect.height <= 1 && style.overflow === 'hidden';
 }
 
 /**
@@ -354,22 +504,67 @@ function normalizeFontStyle(raw: string): 'normal' | 'italic' | 'oblique' {
   return 'normal';
 }
 
+/**
+ * A coarse "does this look like the same style as that" key, used ONLY to
+ * decide whether a representative-tag candidate is worth the layout-forcing
+ * cost of `getBoundingClientRect` (`SIGNATURE_REPEAT_QUOTA` above) — this is
+ * NOT the real clustering M2-2 (roles.ts) performs on the returned
+ * `TypeSample[]`, and is deliberately cruder than it: font-size is rounded
+ * to the nearest px rather than fuzzy-tolerance-matched. Over-counting two
+ * near-identical sizes as "distinct" here just means a slightly larger, still
+ * representative sample set reaches M2-2, which already knows how to merge
+ * them (roles.ts's own tolerance grouping). The failure mode this function
+ * actually needs to guard against is the opposite: treating two genuinely
+ * different styles as "the same" and starving the diversity budget.
+ */
+function styleSignature(style: ComputedTextStyle): string {
+  const size = Number.parseFloat(style.fontSize);
+  const roundedSize = Number.isFinite(size)
+    ? Math.round(size)
+    : style.fontSize.trim().toLowerCase();
+  const family = parseFontFamilyStack(style.fontFamily)[0] ?? style.fontFamily.trim().toLowerCase();
+  return `${family.trim().toLowerCase()}|${style.fontWeight.trim().toLowerCase()}|${roundedSize}`;
+}
+
 // ---------------------------------------------------------------------------
 // Sampling
 // ---------------------------------------------------------------------------
 
-function sampleElement(
+/**
+ * The cheap half of visibility: style-only checks (own style plus ancestor
+ * opacity) and a text-content check — none of which touch layout. Split out
+ * from {@link finishSample} so the primary representative-tag pass can
+ * reject a hidden/textless/redundant candidate BEFORE paying for the
+ * layout-forcing `getBoundingClientRect` call (see `MAX_REPRESENTATIVE_CANDIDATES`
+ * and `SIGNATURE_REPEAT_QUOTA`).
+ */
+function passesCheapVisibilityChecks(
   element: Element,
-  document: Document,
+  style: ComputedTextStyle,
   getComputedStyle: ComputedStyleReader,
+  opacityCache: Map<Element, boolean>,
+): boolean {
+  if (isHiddenByStyle(style)) return false;
+  const parent = element.parentElement;
+  if (parent && isOpacityCollapsedAncestor(parent, getComputedStyle, opacityCache)) return false;
+  if (!hasRenderableText(element)) return false;
+  return true;
+}
+
+/**
+ * The remaining, layout-dependent half: fetch the bounding rect and, only
+ * once that's unavoidable, finish building the `TypeSample`. Callers must
+ * have already run {@link passesCheapVisibilityChecks} on `element`/`style`.
+ */
+function finishSample(
+  element: Element,
+  style: ComputedTextStyle,
+  document: Document,
   getBoundingRect: BoundingRectReader,
 ): TypeSample | null {
-  const style = getComputedStyle(element);
-  if (isHiddenByStyle(style)) return null;
-  if (!hasRenderableText(element)) return null;
-
   const rect = getBoundingRect(element);
   if (rect.width <= 0 || rect.height <= 0) return null;
+  if (isVisuallyHiddenClip(style, rect)) return null;
   if (isHiddenOffscreen(rect, document)) return null;
 
   const parsedFontSize = Number.parseFloat(style.fontSize);
@@ -393,6 +588,18 @@ function sampleElement(
   };
 }
 
+function sampleElement(
+  element: Element,
+  document: Document,
+  getComputedStyle: ComputedStyleReader,
+  getBoundingRect: BoundingRectReader,
+  opacityCache: Map<Element, boolean>,
+): TypeSample | null {
+  const style = getComputedStyle(element);
+  if (!passesCheapVisibilityChecks(element, style, getComputedStyle, opacityCache)) return null;
+  return finishSample(element, style, document, getBoundingRect);
+}
+
 /**
  * Sample a document's rendered typography.
  *
@@ -412,17 +619,59 @@ export function sampleDocument(
 ): TypeSample[] {
   const samples: TypeSample[] = [];
   const seen = new Set<Element>();
+  const opacityCache = new Map<Element, boolean>();
 
-  const collect = (element: Element): void => {
-    if (seen.has(element)) return;
-    seen.add(element);
-    const sample = sampleElement(element, document, getComputedStyle, getBoundingRect);
-    if (sample) samples.push(sample);
-  };
+  // Primary pass: the representative tag set, bounded two ways — see
+  // `MAX_REPRESENTATIVE_CANDIDATES`/`MAX_REPRESENTATIVE_SAMPLES`/
+  // `SIGNATURE_REPEAT_QUOTA` above, and Important-2 in the M2-1 report for
+  // why an earlier, uncapped version of this loop was a problem.
+  let candidatesConsidered = 0;
+  const signatureCounts = new Map<string, number>();
 
   for (const element of document.querySelectorAll(REPRESENTATIVE_SELECTOR)) {
-    collect(element);
+    if (
+      candidatesConsidered >= MAX_REPRESENTATIVE_CANDIDATES ||
+      samples.length >= MAX_REPRESENTATIVE_SAMPLES
+    ) {
+      break;
+    }
+    candidatesConsidered++;
+    if (seen.has(element)) continue;
+    seen.add(element);
+
+    const style = getComputedStyle(element);
+    if (!passesCheapVisibilityChecks(element, style, getComputedStyle, opacityCache)) continue;
+
+    // Redundancy gate: skip a style signature we've already sampled enough
+    // copies of, BEFORE paying for the layout-forcing getBoundingClientRect
+    // call below — this is what keeps a flood of identical body-text
+    // elements from starving every other style of a sample.
+    const signature = styleSignature(style);
+    const countSoFar = signatureCounts.get(signature) ?? 0;
+    if (countSoFar >= SIGNATURE_REPEAT_QUOTA) continue;
+
+    const sample = finishSample(element, style, document, getBoundingRect);
+    if (sample) {
+      samples.push(sample);
+      signatureCounts.set(signature, countSoFar + 1);
+    }
   }
+
+  // Supplemental pass: everything else that renders flowed text (the
+  // `<div>`/`<span>` styled as a heading case) — capped at MAX_EXTRA_SAMPLES,
+  // unchanged from the original design (see the file header).
+  const collectExtra = (element: Element): void => {
+    if (seen.has(element)) return;
+    seen.add(element);
+    const sample = sampleElement(
+      element,
+      document,
+      getComputedStyle,
+      getBoundingRect,
+      opacityCache,
+    );
+    if (sample) samples.push(sample);
+  };
 
   const root = document.body ?? document.documentElement;
   if (root) {
@@ -440,7 +689,7 @@ export function sampleDocument(
 
     let node = walker.nextNode();
     while (node && extraCount < MAX_EXTRA_SAMPLES) {
-      collect(node as Element);
+      collectExtra(node as Element);
       extraCount++;
       node = walker.nextNode();
     }
@@ -468,3 +717,12 @@ export function sampleDocument(
 // - No icon-font detection (PUA codepoints, denylisted family names). M2-5.
 // - No orchestration/budget enforcement across the whole capture. M2-6 (see
 //   the file header for what this module does to keep its own cost down).
+// - No `clip`/`clip-path` shape parsing. `isVisuallyHiddenClip` catches the
+//   common `width:1px;height:1px;overflow:hidden` sr-only pattern, but a
+//   variant that hides text via `clip-path: inset(50%)` (or `clip:
+//   rect(...)`) alone, without also shrinking the box to 1x1, is NOT
+//   detected — that box can be any size, so "1x1 + overflow:hidden" doesn't
+//   catch it, and this module doesn't parse clip-region syntax to check
+//   whether the clipped-to region is actually empty. Known, deliberate
+//   limitation (M2-1 review, Minor-5) rather than a silent gap: a page using
+//   only that variant will have its sr-only text sampled as if rendered.
