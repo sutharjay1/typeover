@@ -5,6 +5,7 @@ node_modules/
 dist/
 build/
 .turbo/
+*.tsbuildinfo
 
 # WXT (added in a later task, generated at build/dev time)
 .wxt/
