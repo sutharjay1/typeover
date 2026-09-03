@@ -26,6 +26,7 @@ const REQUIRED_HEADER = 'SPDX-License-Identifier: GPL-3.0-or-later';
 //
 //   - packages/*/src           — library source (e.g. @typeover/core)
 //   - apps/extension/entrypoints — WXT entrypoints (background/content/popup)
+//   - apps/extension/src        — extension-side modules (messaging, storage)
 //   - apps/extension/wxt.config.ts — the extension's own build config
 //   - apps/web/build.mjs        — the marketing site's build script
 //   - scripts/                  — guard scripts and other repo tooling
@@ -91,6 +92,9 @@ for (const pkg of readdirSync(packagesDir)) {
 
 // apps/extension/entrypoints
 walk(join(repoRoot, 'apps/extension/entrypoints'), files);
+
+// apps/extension/src
+walk(join(repoRoot, 'apps/extension/src'), files);
 
 // apps/extension/wxt.config.ts (single file, not under entrypoints/src)
 const wxtConfig = join(repoRoot, 'apps/extension/wxt.config.ts');

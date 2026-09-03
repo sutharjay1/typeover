@@ -1,5 +1,16 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": "@typeover/tsconfig/app.json",
-  "include": ["entrypoints", ".wxt/**/*.d.ts"]
+  "compilerOptions": {
+    // This project's `chrome.*` boundary (`src/messaging`, `src/storage`)
+    // uses the real ambient `chrome` global from `@types/chrome`, not WXT's
+    // own `browser` polyfill — see those modules' own comments for why.
+    // Automatic `@types/*` discovery does not pick this up on its own in
+    // this toolchain, so it's listed explicitly. WXT's own ambient globals
+    // (`browser`, `defineBackground`, ...) are unaffected — they come from
+    // `.wxt/**/*.d.ts`, included directly as program files below, not
+    // through this `types` list.
+    "types": ["chrome"]
+  },
+  "include": ["entrypoints", "src", ".wxt/**/*.d.ts"]
 }
