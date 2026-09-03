@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- M1-2 SPIKE — throwaway. A stable, never-reloaded extension page used
+     purely as a vessel for the Playwright harness's `page.evaluate()` calls
+     against chrome.storage/chrome.scripting/chrome.tabs after Finding D's
+     forced service-worker eviction. Deliberately has NO script of its own:
+     Playwright's Worker object for the background service worker turned
+     out (see activetab-lifetime.spike.spec.ts's Finding D comments) not to
+     reliably reflect a fresh execution context across a real restart, but
+     a plain extension Page is tracked robustly by Playwright throughout —
+     and chrome.storage / chrome.scripting / chrome.tabs are all available
+     from any privileged extension context, not just the background, so
+     reading/acting through this page is just as valid a check as going
+     through the worker. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Typeover activeTab spike reader</title>
+  </head>
+  <body>
+    <p>idle reader page</p>
+  </body>
+</html>

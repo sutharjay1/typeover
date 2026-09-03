@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Typeover activeTab Lifetime Spike — apply-mechanics control (throwaway, not shipped)",
+  "description": "M1-2 spike-only CONTROL extension. Unlike ../spike-extension (which mirrors apps/extension's real activeTab-only permission set to test permission ACQUISITION), this one declares persistent host_permissions scoped only to the local fixture server, purely to make the APPLY MECHANICS deterministic and automatable: does chrome.scripting.insertCSS on tab B need anything besides chrome.storage.session, once some tab access to B exists? That question is orthogonal to how access to B was obtained — the same rationale tests/spikes/font-csp/spike-extension/manifest.json documents for M1-1. Not part of the Typeover product build.",
+  "version": "0.0.1",
+  "permissions": ["scripting", "storage"],
+  "host_permissions": ["http://localhost:4173/*"],
+  "background": {
+    "service_worker": "background.js"
+  }
+}

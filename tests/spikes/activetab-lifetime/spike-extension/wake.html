@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- M1-2 SPIKE — throwaway. Single-purpose extension page: send one
+     chrome.runtime.sendMessage PING on load. Used only to force the
+     background service worker to spin back up after the harness kills it
+     via CDP Target.closeTarget, without touching typeover_spike_capture
+     (unlike re-triggering the commands shortcut, which would overwrite the
+     very capture data this spike is trying to prove survives). -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Typeover activeTab spike wake</title>
+  </head>
+  <body>
+    <p id="status">waking…</p>
+    <script>
+      chrome.runtime.sendMessage({ type: 'PING' }, (response) => {
+        document.getElementById('status').textContent = JSON.stringify(response);
+      });
+    </script>
+  </body>
+</html>

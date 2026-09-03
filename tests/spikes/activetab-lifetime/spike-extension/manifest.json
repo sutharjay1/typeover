@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Typeover activeTab Lifetime Spike (throwaway, not shipped)",
+  "description": "M1-2 spike-only extension: mirrors apps/extension's exact permission set (activeTab, scripting, storage; no host_permissions) to test whether the two-tab capture-then-apply flow survives tab-A navigation, tab switching, and service-worker eviction under activeTab alone. Not part of the Typeover product build.",
+  "version": "0.0.1",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": [],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "commands": {
+    "activate-typeover": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y",
+        "mac": "Command+Shift+Y"
+      },
+      "description": "Activate Typeover on the current tab (spike stand-in for the toolbar-click gesture)"
+    }
+  }
+}
