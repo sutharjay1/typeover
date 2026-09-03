@@ -280,6 +280,18 @@
 //       (`Capture.assets: Record<string, never>`), and a change that weakens
 //       that type would not be reported here. It also cannot see a bundled
 //       third-party dependency writing to a persistent area.
+//  L12. THE ALLOWLIST HAS NO EXPORT DISCIPLINE. Rule 2 stops `library.ts`
+//       *importing* from `session.ts`, but not `library.ts` *exporting* the
+//       local area itself (`export const captureArea = chrome.storage.local`)
+//       or an area-prefixed key builder, for another module to consume. The
+//       direct spelling is then written in the one file where it is legal.
+//       Deliberate two-file construction, not a rename — but rule 2 guards the
+//       narrower of the two routes, so treat any new export from `library.ts`
+//       as review-worthy.
+//  L13. ONLY `chrome.storage` IS MODELLED. `localStorage`, IndexedDB and the
+//       Cache API are all reachable from an MV3 service worker and all persist
+//       to disk, and none is matched here. P0-5 is about font bytes reaching
+//       disk; this guard only covers the storage API they are supposed to use.
 //  L11. FALSE POSITIVES ARE BY DESIGN AND ARE NOT A BUG TO BE "FIXED" BY
 //       NARROWING. A comment, doc string, test title, or unrelated code that
 //       happens to match (an object with a `storage.local` shape; a string
@@ -571,6 +583,13 @@ function collectStorageAliases(text) {
 function directAreaPatterns(area) {
   return [
     new RegExp(String.raw`\bstorage${DOT}${area}\b`, 'g'),
+    // Non-adjacent: anything between the `storage` anchor and the area that is
+    // not a statement or line break — a type assertion `(chrome.storage as
+    // unknown as Areas).local`, a non-null assertion `chrome.storage!.local`,
+    // a redundant paren, an interleaved comment. `as unknown as X` is lint-
+    // and format-clean under this repo's Biome config, so adjacency is not a
+    // safe assumption. Bounded and newline-free so it cannot run away.
+    new RegExp(String.raw`\bstorage\b[^;\n]{0,120}?${DOT}${area}\b`, 'g'),
     new RegExp(String.raw`\bstorage${OPEN}(${QUOTE})${area}\1\s*\]`, 'g'),
     new RegExp(String.raw`\[\s*(${QUOTE})storage\1\s*\]${DOT}${area}\b`, 'g'),
     new RegExp(String.raw`\[\s*(${QUOTE})storage\1\s*\]${OPEN}(${QUOTE})${area}\2\s*\]`, 'g'),
@@ -582,6 +601,8 @@ function aliasAreaPatterns(alias, area) {
   const escaped = escapeRegExp(alias);
   return [
     new RegExp(String.raw`\b${escaped}${DOT}${area}\b`, 'g'),
+    // Same non-adjacent case as directAreaPatterns: `(s as any).local`, `s!.local`.
+    new RegExp(String.raw`\b${escaped}\b[^;\n]{0,120}?${DOT}${area}\b`, 'g'),
     new RegExp(String.raw`\b${escaped}${OPEN}(${QUOTE})${area}\1\s*\]`, 'g'),
   ];
 }
