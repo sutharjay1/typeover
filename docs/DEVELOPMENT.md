@@ -73,7 +73,7 @@ Every script below is real, defined in the root
 | `pnpm guard:core:no-extension-apis` | `node scripts/guard-core-no-extension-apis.mjs` | Scans `packages/core/src` for `chrome.`/`browser.` references and fails if any are found. |
 | `pnpm guard:core:zero-deps` | `node scripts/guard-core-zero-deps.mjs` | Fails if `packages/core/package.json` has a non-empty `dependencies` field. |
 | `pnpm guard:license` | `node scripts/guard-license.mjs` | Fails if any first-party source file (`packages/*/src`, `apps/extension/entrypoints`, `apps/extension/wxt.config.ts`, `apps/web/build.mjs`, `scripts/`) is missing the `SPDX-License-Identifier: GPL-3.0-or-later` header in its first three lines. |
-| `pnpm guard:storage` | `node scripts/guard-storage.mjs` (plus its own self-test) | Enforces SPEC P0-5: the extension's `storage.local` area may only be referenced in `apps/extension/src/storage/library.ts` — through *any* receiver (`chrome`, `browser`, `globalThis.chrome`, an alias) and any dot/optional-chain/bracket spelling — that file must not import from `storage/session.ts`, and `setAccessLevel` must never be called anywhere. Scans raw source text under `apps/**` and `packages/**` (excluding `node_modules`, `.wxt`, `.output`, `dist`, `coverage`) — see the next section for the one house rule this implies for anyone editing those files. |
+| `pnpm guard:storage` | `node scripts/guard-storage.mjs` (plus its own self-test) | Enforces SPEC P0-5: the extension's `storage.local` area may only be addressed in `apps/extension/src/storage/library.ts`, and the `sync`/`managed` areas nowhere at all — through *any* receiver (`chrome`, `browser`, `globalThis.chrome`, an alias), any dot/optional-chain/bracket spelling, *and* any WXT area-prefixed key string (`storage.setItem('local:…')`). `library.ts` must not import from `storage/session.ts`, and `setAccessLevel` must never be called anywhere. Scans raw source text under `apps/**` and `packages/**` (excluding dependency and build/generated directories) — see the next section for the one house rule this implies for anyone editing those files. |
 
 ## Why the guards exist
 
@@ -112,15 +112,34 @@ The rule is receiver-agnostic (a reviewer defeated an earlier round with
 every extension file), tolerates optional chaining (`chrome.storage?.local`),
 and covers `'`/`"`/backtick computed keys.
 
-The one consequence: **never spell out the token `storage` immediately
-followed by `local` (in any dot/optional-chain/bracket spelling, with or
-without a `chrome.`/`browser.` prefix) or a `setAccessLevel(...)` call
-verbatim in a comment, doc string, or test description** anywhere under
-`apps/**` or `packages/**`. The guard cannot tell such prose apart from real
-code, by design, so it will flag it the same way. Describe the forbidden
-thing without spelling it out instead — e.g. "the local storage area"
-instead of `chrome.storage.local`. (Files under `docs/`, `scripts/` and
-`tests/` are not scanned, so this document can name the API directly.)
+It also models the *second*, entirely separate way an area can be addressed,
+which defeated a later round: WXT's ambient `storage` API (declared alongside
+`browser` in `.wxt/types/imports.d.ts`) puts the area **in the key string** —
+`storage.setItem('local:font', asset)` writes to `chrome.storage.local` while
+containing no `storage.local` member access for a member-access rule to
+anchor on. So a string literal that *is* a forbidden area name (`'local'`,
+the bare form `snapshot()` takes) or that *begins* with one followed by a
+colon (`` `local:${key}` ``) counts as addressing that area, wherever it
+appears and whatever method consumes it. And the ban covers every
+disk-persisting area, not just `local`: `sync` and `managed` are forbidden
+outright, with no allowlisted file — `sync` additionally replicates
+off-device, so for font bytes it is strictly worse than `local`.
+
+The one consequence: **never spell out, verbatim in a comment, doc string, or
+test description anywhere under `apps/**` or `packages/**`,** either (a) the
+token `storage` immediately followed by `local`, `sync` or `managed` (in any
+dot/optional-chain/bracket spelling, with or without a `chrome.`/`browser.`
+prefix), (b) a string literal that is exactly one of those area names or
+begins with one plus a colon, or (c) a `setAccessLevel(...)` call. The guard
+cannot tell such prose apart from real code, by design, so it will flag it
+the same way. Describe the forbidden thing without spelling it out instead —
+e.g. "the local storage area" instead of `chrome.storage.local`. (Files under
+`docs/`, `scripts/` and `tests/` are not scanned, so this document can name
+the API directly.)
+
+`scripts/guard-storage.mjs`'s header carries the complete, deliberately
+maintained list of what the guard still cannot catch (limits L1–L11) — read
+it before assuming a construct is covered.
 
 ## Running a single test
 

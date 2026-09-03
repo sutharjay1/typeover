@@ -21,6 +21,15 @@
 // and what must not), and the three `library.ts` import spellings a
 // `from`-only pattern missed.
 //
+// Fix round 5 added suites for the class the first four rounds never
+// modelled: a storage area can be addressed *without any member access at
+// all*, because WXT's ambient `storage` API puts the area in the key string
+// (`storage.setItem('local:k', v)`), and because `sync`/`managed` were
+// unguarded in every spelling. Plus the nested-brace destructure, the
+// non-declarator alias forms, the generated-directory exclusions, and an
+// allowlist-exactness test that fails if the allowlist is widened from an
+// exact path to a suffix match.
+//
 // Uses only Node built-ins (`node:test`, `node:assert/strict`, `node:fs`,
 // `node:os`, `node:path`) — no test framework dependency, consistent with
 // this project's zero-runtime-deps guards.
@@ -691,4 +700,371 @@ export async function putFontAsset(asset) {
     assert.equal(hits[0].rule, 'local-outside-library');
     assert.equal(hits[0].line, 1);
   });
+});
+
+// ---------------------------------------------------------------------------
+// Fix round 5, CRITICAL: the WXT `storage` API addresses the area by string
+// key prefix, so a write to a persistent area can contain no `storage` ->
+// area member access whatsoever. `storage` is an ambient global in every
+// scanned extension file (`.wxt/types/imports.d.ts:19`, same generated file
+// that declares `browser`), so this needs no import — and the round-4 rule
+// set, whose sole anchor was that member access, passed it with exit 0 on
+// the real `putFontAsset`.
+// ---------------------------------------------------------------------------
+
+describe('fix round 5: the WXT area-prefixed key string is caught (no member access exists)', () => {
+  const SESSION_PATH = 'apps/extension/src/storage/session.ts';
+
+  it('a backtick key whose prefix names the local area — the exact resurrected P0 bypass', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `export async function putFontAsset(asset) {
+  await storage.setItem(\`local:\${fontAssetKey(asset.fontId)}\`, asset);
+}`,
+    });
+    const hits = violationsFor(violations, SESSION_PATH);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].rule, 'local-outside-library');
+    assert.equal(hits[0].line, 2);
+  });
+
+  for (const [label, source] of [
+    ['storage.setItem with a single-quoted key', `await storage.setItem('local:font', asset);`],
+    ['storage.getItem', `const v = await storage.getItem('local:k');`],
+    ['storage.defineItem', `const item = storage.defineItem('local:k');`],
+    ['storage.setItems', `await storage.setItems([{ key: 'local:k', value: v }]);`],
+    ['storage.getItems', `await storage.getItems(['local:k']);`],
+    ['storage.removeItem', `await storage.removeItem("local:k");`],
+    ['storage.watch', `storage.watch('local:k', cb);`],
+    ['storage.getMeta', `await storage.getMeta('local:k');`],
+    ['storage.snapshot with a bare area name', `const all = await storage.snapshot('local');`],
+    [
+      'storage.restoreSnapshot with a bare area name',
+      `await storage.restoreSnapshot('local', data);`,
+    ],
+    [
+      'a key held in a variable first',
+      `const KEY = 'local:font';\nawait storage.setItem(KEY, asset);`,
+    ],
+    [
+      'an area name held in a variable first',
+      `const AREA = 'local';\nawait storage.snapshot(AREA);`,
+    ],
+    [
+      'the explicit import form of the same global',
+      `import { storage } from '#imports';\nawait storage.setItem('local:k', v);`,
+    ],
+    ['a backtick key with no substitution', 'await storage.setItem(`local:k`, v);'],
+  ]) {
+    it(`catches ${label}`, () => {
+      const violations = scanFixture({ [SESSION_PATH]: source });
+      const hits = violationsFor(violations, SESSION_PATH);
+      assert.ok(hits.length >= 1, `expected a violation for: ${label}`);
+      assert.equal(hits[0].rule, 'local-outside-library');
+    });
+  }
+
+  it('the same key-prefix write is allowed in library.ts (the local area is its job)', () => {
+    const violations = scanFixture({
+      [ALLOWED_LOCAL_PATH]: `await storage.setItem('local:typeover.library', state);`,
+    });
+    assert.deepEqual(violations, []);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Fix round 5, HIGH: `sync` and `managed` are banned outright, everywhere —
+// no allowlist, not even library.ts. `sync` persists to disk, is
+// content-script-readable exactly like the local area, and replicates
+// off-device; for font bytes it is strictly worse than local, and it was
+// reachable by the same one-word rename this guard exists to stop.
+// ---------------------------------------------------------------------------
+
+describe('fix round 5: the sync and managed areas are banned everywhere', () => {
+  const SESSION_PATH = 'apps/extension/src/storage/session.ts';
+
+  for (const area of ['sync', 'managed']) {
+    for (const [label, source] of [
+      [`chrome.storage.${area}.set(...)`, `await chrome.storage.${area}.set({ x: asset });`],
+      [`browser.storage.${area}.set(...)`, `await browser.storage.${area}.set({ x: asset });`],
+      [`chrome.storage['${area}'].set(...)`, `await chrome.storage['${area}'].set({ x: 1 });`],
+      [`chrome.storage?.${area}?.set(...)`, `await chrome.storage?.${area}?.set({ x: 1 });`],
+      [`storage.setItem('${area}:k', ...)`, `await storage.setItem('${area}:k', asset);`],
+      [`storage.snapshot('${area}')`, `await storage.snapshot('${area}');`],
+      [
+        `const { ${area} } = chrome.storage`,
+        `const { ${area} } = chrome.storage;\n${area}.set({ x: 1 });`,
+      ],
+      [
+        `const s = chrome.storage; s.${area}...`,
+        `const s = chrome.storage;\nawait s.${area}.set({ x: 1 });`,
+      ],
+    ]) {
+      it(`catches ${label}`, () => {
+        const violations = scanFixture({ [SESSION_PATH]: source });
+        const hits = violationsFor(violations, SESSION_PATH);
+        assert.ok(hits.length >= 1, `expected a violation for: ${label}`);
+        assert.equal(hits[0].rule, 'forbidden-storage-area');
+      });
+    }
+
+    it(`bans ${area} in library.ts too — the allowlist covers only the local area`, () => {
+      const violations = scanFixture({
+        [ALLOWED_LOCAL_PATH]: `await chrome.storage.${area}.set({ x: 1 });`,
+      });
+      const hits = violationsFor(violations, ALLOWED_LOCAL_PATH);
+      assert.equal(hits.length, 1);
+      assert.equal(hits[0].rule, 'forbidden-storage-area');
+    });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Fix round 5, MEDIUM: a nested brace used to disable the destructure rule
+// entirely — `\{([^{}]*)\}` matched nothing at all once any nested pattern
+// appeared, even with `local` destructured plainly right alongside it, zero
+// hops off `chrome.storage`.
+// ---------------------------------------------------------------------------
+
+describe('fix round 5: a nested brace no longer disables the destructure rule', () => {
+  const SESSION_PATH = 'apps/extension/src/storage/session.ts';
+
+  it('const { session: { get: sGet }, local } = chrome.storage', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `const { session: { get: sGet }, local } = chrome.storage;
+await local.set({ x: 1 });`,
+    });
+    const hits = violationsFor(violations, SESSION_PATH);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].rule, 'local-outside-library');
+    assert.equal(hits[0].line, 1);
+  });
+
+  it('const { local: { set } } = chrome.storage', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `const { local: { set } } = chrome.storage;
+await set({ x: 1 });`,
+    });
+    assert.equal(violationsFor(violations, SESSION_PATH).length, 1);
+  });
+
+  it('two levels of nesting still match', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `const { session: { get: { bind: b } }, local } = chrome.storage;
+void b;
+await local.set({ x: 1 });`,
+    });
+    assert.equal(violationsFor(violations, SESSION_PATH).length, 1);
+  });
+
+  it('a nested destructure that pulls only session out stays clean', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `const { session: { get, set } } = chrome.storage;
+await set({ x: 1 });
+void get;`,
+    });
+    assert.deepEqual(violations, []);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Fix round 5, MEDIUM/LOW: alias capture is anchored on the binding operator
+// (`=` / `:`), not on a `const|let|var` declarator, and alias-of-alias is
+// followed transitively.
+// ---------------------------------------------------------------------------
+
+describe('fix round 5: non-declarator alias forms are caught', () => {
+  const SESSION_PATH = 'apps/extension/src/storage/session.ts';
+
+  it('reassignment: let s; s = chrome.storage; s.local.set(...)', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `let s;
+s = chrome.storage;
+await s.local.set({ x: 1 });`,
+    });
+    const hits = violationsFor(violations, SESSION_PATH);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].line, 3);
+  });
+
+  it('default parameter: function put(s = chrome.storage) { s.local.set(...) }', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `export async function put(asset, s = chrome.storage) {
+  await s.local.set({ x: asset });
+}`,
+    });
+    assert.equal(violationsFor(violations, SESSION_PATH).length, 1);
+  });
+
+  it('object-literal property: const o = { s: chrome.storage }; o.s.local.set(...)', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `const o = { s: chrome.storage };
+await o.s.local.set({ x: 1 });`,
+    });
+    assert.equal(violationsFor(violations, SESSION_PATH).length, 1);
+  });
+
+  it('alias-then-destructure: const s = chrome.storage; const { local } = s;', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `const s = chrome.storage;
+const { local } = s;
+await local.set({ x: 1 });`,
+    });
+    const hits = violationsFor(violations, SESSION_PATH);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].line, 2);
+  });
+
+  it('alias-of-alias: const a = chrome.storage; const b = a; b.local.set(...)', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `const a = chrome.storage;
+const b = a;
+await b.local.set({ x: 1 });`,
+    });
+    const hits = violationsFor(violations, SESSION_PATH);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].line, 3);
+  });
+
+  it('a four-hop alias chain is still followed', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `const a = browser.storage;
+const b = a;
+const c = b;
+const d = c;
+await d.sync.set({ x: 1 });`,
+    });
+    const hits = violationsFor(violations, SESSION_PATH);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].rule, 'forbidden-storage-area');
+    assert.equal(hits[0].line, 5);
+  });
+
+  it('an arrow function is not mistaken for an assignment (=> is not =)', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `const f = (s) => s.session.set({ x: 1 });
+void f;`,
+    });
+    assert.deepEqual(violations, []);
+  });
+
+  // DOCUMENTED RESIDUAL LIMIT L4 — pinned here so the hole is loud rather
+  // than silent. A storage object arriving as an ordinary function parameter
+  // has no textual binding to the parameter name, and linking argument
+  // position to parameter position needs a parser (which fails open — the
+  // failure class that broke rounds 1-3). If a future round closes this,
+  // delete this test AND limit L4 from the guard's header together.
+  it('LIMIT L4 (documented, not endorsed): a plain function parameter is NOT caught', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `async function put(s, asset) {
+  await s.local.set({ x: asset });
+}
+await put(chrome.storage, asset);`,
+    });
+    assert.deepEqual(violations, []);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Fix round 5: the session API — the CORRECT one — must never be flagged.
+// This is the false positive that would break the product rather than merely
+// annoy someone, so it is pinned explicitly in both reach paths.
+// ---------------------------------------------------------------------------
+
+describe('fix round 5: the session area is never flagged', () => {
+  const SESSION_PATH = 'apps/extension/src/storage/session.ts';
+
+  for (const [label, source] of [
+    ['chrome.storage.session.set(...)', `await chrome.storage.session.set({ [k]: asset });`],
+    ['browser.storage.session.get(...)', `await browser.storage.session.get(k);`],
+    ['chrome.storage.session.remove(...)', `await chrome.storage.session.remove(k);`],
+    ['storage.setItem with a session: key', `await storage.setItem(\`session:\${k}\`, asset);`],
+    ['storage.setItem with a quoted session: key', `await storage.setItem('session:font', asset);`],
+    ['storage.snapshot("session")', `await storage.snapshot('session');`],
+    [
+      'const { session } = chrome.storage',
+      `const { session } = chrome.storage;\nawait session.set({ x: 1 });`,
+    ],
+    [
+      'const s = chrome.storage; s.session.set(...)',
+      `const s = chrome.storage;\nawait s.session.set({ x: 1 });`,
+    ],
+    [
+      'a key prefix that merely starts with the same letters',
+      `await storage.setItem('locale:en', v);`,
+    ],
+    ['a longer word starting with an area name', `const localeName = 'en';\nvoid localeName;`],
+    ['the real module key prefixes', `const FONT_KEY = 'typeover.session.font.';\nvoid FONT_KEY;`],
+  ]) {
+    it(`does not flag ${label}`, () => {
+      const violations = scanFixture({ [SESSION_PATH]: source });
+      assert.deepEqual(violations, [], `expected no violation for: ${label}`);
+    });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Fix round 5, LOW: the allowlist is an EXACT path, not a suffix match.
+// Mirrors the `chrome-mock.ts` narrowness test above. Without this,
+// widening `relPath !== ALLOWED_LOCAL_PATH` to
+// `!relPath.endsWith('library.ts')` left the whole suite green.
+// ---------------------------------------------------------------------------
+
+describe('fix round 5: the local-area allowlist is one exact path, not a filename match', () => {
+  for (const relPath of [
+    'apps/web/src/library.ts',
+    'apps/extension/src/other/library.ts',
+    'packages/core/src/storage/library.ts',
+    'apps/extension/entrypoints/library.ts',
+  ]) {
+    it(`still flags a different file also named library.ts: ${relPath}`, () => {
+      const violations = scanFixture({
+        [relPath]: `await chrome.storage.local.set({ x: 1 });`,
+      });
+      assert.equal(violations.length, 1, `expected ${relPath} to be outside the allowlist`);
+      assert.equal(violations[0].file, relPath);
+      assert.equal(violations[0].rule, 'local-outside-library');
+    });
+  }
+
+  it('the allowlisted path itself is still clean', () => {
+    const violations = scanFixture({
+      [ALLOWED_LOCAL_PATH]: `await chrome.storage.local.set({ x: 1 });`,
+    });
+    assert.deepEqual(violations, []);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Fix round 5, LOW: generated trees other frameworks produce are excluded by
+// directory name — and only by DIRECTORY name, so a first-party *file*
+// called `build.mjs` stays scanned (residual limit L7).
+// ---------------------------------------------------------------------------
+
+describe('fix round 5: other frameworks generated trees are excluded', () => {
+  const VIOLATION = `browser.storage.local.set({ x: 1 });`;
+
+  for (const relPath of [
+    'apps/web/.next/static/chunk.js',
+    'apps/web/build/bundle.js',
+    'apps/web/out/index.js',
+    'apps/web/.svelte-kit/output/entry.js',
+    'apps/web/.vercel/output/fn.js',
+    'apps/web/storybook-static/iframe.js',
+    'apps/web/.cache/x.js',
+    'apps/web/.vite/deps/dep.js',
+    'apps/web/.nuxt/app.js',
+    'apps/web/.astro/types.ts',
+  ]) {
+    it(`does not scan ${relPath}`, () => {
+      const violations = scanFixture({ [relPath]: VIOLATION });
+      assert.deepEqual(violations, [], `expected ${relPath} to be out of scan scope`);
+    });
+  }
+
+  for (const relPath of ['apps/web/build.mjs', 'apps/web/out.ts', 'apps/web/src/dist.ts']) {
+    it(`still scans the first-party file ${relPath} (dir names only)`, () => {
+      const violations = scanFixture({ [relPath]: VIOLATION });
+      assert.equal(violations.length, 1, `expected ${relPath} to be scanned`);
+    });
+  }
 });
