@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import { defineConfig } from 'wxt';
 
 // See https://wxt.dev/api/config.html

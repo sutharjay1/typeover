@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Guards the core architectural boundary: packages/core must never reference
 // browser-extension globals (`chrome.*` / `browser.*`). That's what keeps the
 // engine unit-testable without a browser and keeps a Firefox port a config

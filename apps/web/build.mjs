@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Minimal static-site build for typeover.dev's landing + legal pages.
 //
 // No generator, no dependencies — the whole site is a landing page plus

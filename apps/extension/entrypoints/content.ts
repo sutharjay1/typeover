@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Scaffolding placeholder (M0-6). The content script will grow into the
 // capture + apply executors: capturing user keystrokes/formatting on a page
 // via `@typeover/core`'s capture module, and applying recorded actions back

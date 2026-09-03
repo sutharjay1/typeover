@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Guards the second half of the core boundary: packages/core must ship with
 // zero runtime dependencies. The engine is meant to be a small, portable,
 // dependency-free library — this keeps it that way mechanically rather than

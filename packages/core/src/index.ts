@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // @typeover/core — the extension-agnostic engine. This barrel is the only
 // public entry point; consumers (browser extension, tests, tooling) should
 // import from here rather than reaching into submodules directly.
