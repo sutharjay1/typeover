@@ -6,7 +6,8 @@ export default defineConfig({
   manifestVersion: 3,
   manifest: {
     name: 'Typeover',
-    description: 'Type once, apply everywhere: replay your keystrokes and formatting across sites.',
+    description:
+      'Copy the typography from any website and try it on your own — live, in the browser.',
     version: '0.0.1',
     // SPEC.md §6.6: broad host permissions slow down Chrome Web Store review
     // significantly (hours vs. weeks). Request the narrowest permission set
