@@ -4,7 +4,7 @@ Copy the typography from any website and try it on your own — live, in the bro
 
 **Status: in development.** Typeover is not yet published to the Chrome Web Store. This
 repository tracks the build from foundation through launch; see
-[`docs/plans/`](./docs/plans/) for the milestone plan.
+[`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) for how the pieces fit together.
 
 ## What it is
 
