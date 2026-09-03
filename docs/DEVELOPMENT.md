@@ -1,0 +1,148 @@
+# Development
+
+The daily loop for working on Typeover: getting the repo running, what each
+workspace and script is for, how to run one test instead of the whole suite,
+and the two rules a reviewer rejects on sight.
+
+For installing prerequisites and producing a loadable Chrome build, see
+[`docs/BUILD.md`](./BUILD.md) first — this document assumes that's done.
+
+## Clone and run
+
+```sh
+pnpm install
+pnpm build
+```
+
+That's the whole loop for "does the workspace build." From there:
+
+```sh
+pnpm --filter extension build   # rebuild just the extension after a change
+pnpm test                       # run unit tests
+pnpm lint                       # check formatting/lint
+```
+
+There is no `pnpm dev` script at the workspace root yet. Inside
+`apps/extension` itself, `pnpm --filter extension dev` runs `wxt` in watch
+mode if you want live rebuilds while iterating on the extension shell.
+
+## Workspace layout
+
+```
+typeover/
+├─ apps/
+│  ├─ extension/          WXT · Chrome MV3 today, Firefox planned (M9)
+│  │  ├─ wxt.config.ts    manifest: name, permissions, host_permissions
+│  │  └─ entrypoints/     background.ts · content.ts · popup/
+│  └─ web/                static informational site (landing, PRIVACY, FONT-LICENSING) → GitHub Pages
+├─ packages/
+│  ├─ core/               @typeover/core — the extension-agnostic engine (stubs as of M0)
+│  │  └─ src/              capture/ · apply/ · fonts/ · tokens/ · types/
+│  ├─ tsconfig/            @typeover/tsconfig — shared strict TS presets (base/lib/app)
+│  └─ biome-config/        @typeover/biome-config — shared lint/format config
+├─ tests/
+│  ├─ e2e/                 Playwright specs + the extension-loading fixture
+│  ├─ fixtures/            static pages served during e2e (see below)
+│  └─ server.mjs           zero-dependency static server for the fixtures
+└─ scripts/                guard-*.mjs — mechanical checks CI and `pnpm guard:*` run
+```
+
+`packages/core` is the only package with product logic in it, and it's
+currently stub modules (`export {}` in each of `capture/`, `apply/`,
+`fonts/`, `tokens/`, `types/`) — capture/apply/font-transfer land in later
+milestones (see the Technical Design's milestone table). `apps/extension`'s
+entrypoints are similarly scaffolding: `background.ts` and `content.ts` are
+empty `defineBackground`/`defineContentScript` calls, and the popup renders a
+static "Typeover" heading and nothing else yet.
+
+## Scripts
+
+Every script below is real, defined in the root
+[`package.json`](../package.json), and runs from the repo root.
+
+| Script | Runs | What it does |
+| --- | --- | --- |
+| `pnpm lint` | `biome check .` | Lint + format check across the whole workspace via Biome. |
+| `pnpm format` | `biome format --write .` | Applies Biome's formatter in place. |
+| `pnpm format:check` | `biome format .` | Format check only, no writes (what CI runs). |
+| `pnpm typecheck` | `turbo run typecheck` | `tsc --noEmit` (or `tsc -b` for `core`) in every package, in dependency order, cached by Turborepo. |
+| `pnpm test` | `turbo run test` | Runs each package's test script — currently Vitest in `packages/core` against `happy-dom`. A package with no `test` script is skipped, not a failure. |
+| `pnpm test:e2e` | `pnpm --filter extension build && playwright test` | Builds the extension, then runs the Playwright e2e suite against the built `.output/chrome-mv3/` directory. |
+| `pnpm build` | `turbo run build` | Builds every package/app in dependency order (`wxt build` for the extension, `tsc -b` for `core`, the static-site build for `web`). |
+| `pnpm guard:core` | `guard:core:no-extension-apis` + `guard:core:zero-deps` | Both boundary checks on `packages/core`, in sequence. |
+| `pnpm guard:core:no-extension-apis` | `node scripts/guard-core-no-extension-apis.mjs` | Scans `packages/core/src` for `chrome.`/`browser.` references and fails if any are found. |
+| `pnpm guard:core:zero-deps` | `node scripts/guard-core-zero-deps.mjs` | Fails if `packages/core/package.json` has a non-empty `dependencies` field. |
+| `pnpm guard:license` | `node scripts/guard-license.mjs` | Fails if any first-party source file (`packages/*/src`, `apps/extension/entrypoints`, `apps/extension/wxt.config.ts`, `apps/web/build.mjs`, `scripts/`) is missing the `SPDX-License-Identifier: GPL-3.0-or-later` header in its first three lines. |
+
+## Why the guards exist
+
+**`pnpm guard:core`** enforces the single most load-bearing architectural
+decision in the project (Technical Design §3): `packages/core` must never
+reference `chrome.*`/`browser.*` and must ship zero runtime dependencies.
+That boundary is what makes the capture engine testable with plain Vitest
+against a `Document`, instead of needing a full browser launch for every
+change to a role-clustering or icon-detection heuristic — and it's what
+keeps a Firefox port a build-configuration change rather than a fork of the
+engine. It's checked by a plain-text/JSON scan (`scripts/guard-core-*.mjs`),
+not a lint rule, specifically so it can't be silenced by disabling a linter.
+
+**`pnpm guard:license`** enforces the project's licensing position
+(SPEC §8.1): every first-party source file carries its own SPDX header, so
+the license that governs the code is machine-checkable per file rather than
+resting only on the root `LICENSE` file. It currently covers
+`packages/*/src`, `apps/extension/entrypoints/*`,
+`apps/extension/wxt.config.ts`, `apps/web/build.mjs`, and `scripts/*` — JSON
+files and Markdown docs (including this one) are deliberately excluded, since
+they aren't source and don't have a standard comment syntax to carry the
+header in.
+
+## Running a single test
+
+**Vitest** (inside `packages/core`, or via a workspace filter from the root):
+
+```sh
+pnpm --filter @typeover/core exec vitest run -t "<test name or pattern>"
+# or, with a path filter — e.g. the barrel smoke test that exists today:
+pnpm --filter @typeover/core exec vitest run src/index.test.ts
+```
+
+**Playwright** (a single e2e test by name, once `pnpm --filter extension
+build` has produced `.output/chrome-mv3/`):
+
+```sh
+pnpm --filter extension build
+pnpm exec playwright test -g "extension popup renders"
+```
+
+`-g` matches against the test title (from `test('...', ...)` in
+`tests/e2e/*.spec.ts`), the same as Playwright's own `--grep`.
+
+## Fixtures
+
+`tests/fixtures/` holds the static pages the e2e suite (and, going forward,
+capture/apply integration tests) runs against, served locally by
+`tests/server.mjs` on `http://localhost:4173` during `pnpm test:e2e`. Five
+fixtures, one per hazard the capture/apply pipeline has to survive:
+
+| Fixture | What it exercises |
+| --- | --- |
+| `icon-fonts/` | A page using an icon font (e.g. Font Awesome–style glyphs) — capture must exclude it from the type token set, and apply must not clobber the target page's own icon font with tofu (P0-4). |
+| `strict-csp/` | A page serving a strict `font-src` CSP header — the open spike question (Technical Design §13) of whether that blocks `data:`-URI font injection via `insertCSS`. |
+| `shadow-dom/` | A page using shadow DOM in its own content — capture must still find and sample the right elements, and the injected revert-pill UI (itself a closed shadow root) must coexist with it. |
+| `self-hosted-webfont/` | A page loading a same-origin `@font-face` — the straightforward case for the "fetch bytes in the source page's context" transfer approach. |
+| `google-fonts/` | A page loading a font from Google Fonts — exercises the CDN-with-permissive-CORS branch of font transfer, and rung 2 of the SPEC §6.4 fallback chain if bytes aren't available. |
+
+## The two rules a reviewer rejects on sight
+
+1. **No `chrome.*`/`browser.*` inside `packages/core`.** If a PR adds one,
+   `pnpm guard:core:no-extension-apis` fails and CI fails with it — this
+   isn't a style opinion, it's the boundary the whole testing strategy is
+   built on (Technical Design §3).
+2. **Never interpolate an untrusted captured string directly into CSS.** Any
+   code building a stylesheet from a `Capture`'s family names or other
+   captured values must go through a fixed property whitelist and a typed
+   serialiser (quoted + escaped family names, re-serialised numerics), never
+   plain string concatenation/interpolation — this is the mitigation for the
+   project's one real cross-origin vulnerability class (Technical Design
+   §7.1). A PR that builds a CSS string with a captured value spliced in
+   directly should be rejected regardless of how narrow the change looks.
