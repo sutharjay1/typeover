@@ -74,6 +74,18 @@
 // and "the most common cluster" are different questions, and body text is
 // defined by ubiquity, not magnitude.
 //
+// Fix round 2: "count" here means `clusterOccurrenceCount` (sum of each kept
+// sample's `TypeSample.occurrences`), NOT `cluster.samples.length`. Once
+// sample.ts started capping how many samples of a repeated style it keeps
+// (`SIGNATURE_REPEAT_QUOTA`, for layout-cost reasons), `samples.length`
+// stopped reflecting true element volume for any heavily-repeated style —
+// including body copy, which is almost always the MOST heavily repeated
+// style on the page. A page with 200 `<p>` (capped to 5 kept samples) and an
+// 8-element footer `<a>` cluster (also capped to 5, since it's under the
+// quota) used to look like a tie decided by document order; `occurrences`
+// restores the true 200-vs-8 comparison. See sample.ts's `TypeSample.occurrences`
+// doc comment for the accounting.
+//
 // ---------------------------------------------------------------------------
 // Representative token per cluster
 // ---------------------------------------------------------------------------
@@ -150,10 +162,38 @@ const HEADING_MIN_RATIO = 1.15;
  */
 const DISPLAY_JUMP_RATIO = 1.3;
 
-/** Tags treated as UI chrome by function, not appearance — see the file
+/**
+ * Tags treated as UI chrome by function, not appearance — see the file
  * header for why `ui` is the one role allowed to use tag as a signal.
  * `<a>` is deliberately excluded: it is used constantly for plain in-flow
- * body links, so tag alone would misclassify ordinary link text as UI. */
+ * body links, so tag alone would misclassify ordinary link text as UI.
+ *
+ * Fix round 2 asked whether this set is too narrow, given that a repeated
+ * non-UI secondary cluster (a footer's 8 `<a>`s, a sidebar's repeated `<li>`
+ * nav) is now capped by the same `SIGNATURE_REPEAT_QUOTA` as body copy and
+ * competes head-to-head with it (that head-to-head competition is exactly
+ * what `occurrences` above fixes — the true-volume accounting doesn't care
+ * whether the competing cluster is UI-ish or not). Left UNCHANGED here,
+ * deliberately:
+ *   - Widening it to include `<a>`/`<li>` would misclassify the much more
+ *     common case of ordinary in-flow body links and list items as `ui`
+ *     (exactly the failure mode the existing `<a>`-exclusion comment above
+ *     already documents) — a nav's `<li>` and an article's `<li>` are
+ *     structurally identical from this module's point of view; only
+ *     surrounding context (e.g. is it inside a `<nav>`/`<footer>`) could
+ *     disambiguate them, and that's DOM-structure information this module
+ *     deliberately doesn't have (`TypeSample` carries no ancestry).
+ *   - With `occurrences` now fixed, misclassifying a footer nav as `body`
+ *     (rather than `ui`) is a much smaller failure than the round-1 bug: the
+ *     true body cluster still wins on volume, so the footer nav simply gets
+ *     no role at all (dropped, since it won't win `body` and isn't
+ *     heading-scale) rather than actively displacing the real body token.
+ *   - If this DOES need fixing later, the right lever is probably an
+ *     ancestor-tag check threaded through from sample.ts (e.g. "is this
+ *     element inside a `<nav>`/`<footer>`/`<aside>`"), not widening `UI_TAGS`
+ *     — that's a structural signal, not a tag-identity one, and would need a
+ *     `TypeSample` field addition of its own to carry it here.
+ */
 const UI_TAGS: ReadonlySet<string> = new Set(['button', 'input', 'select', 'textarea', 'label']);
 
 /** A cluster counts as UI only if at least half its samples are UI-tagged —
@@ -323,9 +363,28 @@ function buildClusters(samples: readonly TypeSample[]): Cluster[] {
   return clusters;
 }
 
+/**
+ * A cluster's true element volume — the sum of each kept sample's
+ * `occurrences` (see that field's doc comment in sample.ts), NOT
+ * `cluster.samples.length`. Fix round 2: `sample.ts`'s `SIGNATURE_REPEAT_QUOTA`
+ * caps how many samples of a heavily-repeated style are ever KEPT (for
+ * layout-cost reasons), independent of how many real elements actually share
+ * that style. Counting `.length` here would silently re-introduce the exact
+ * bug this round fixes: a capped 5-sample body-copy cluster would look
+ * identical in "count" to a capped 5-sample secondary cluster (e.g. a footer
+ * nav), even when the body cluster represents hundreds of real elements and
+ * the footer represents only the handful it's capped at. Summing
+ * `occurrences` restores the true relative volume regardless of capping.
+ */
+function clusterOccurrenceCount(cluster: Cluster): number {
+  return cluster.samples.reduce((sum, s) => sum + s.occurrences, 0);
+}
+
 function isUiCluster(cluster: Cluster): boolean {
-  const uiCount = cluster.samples.filter((s) => UI_TAGS.has(s.tagName)).length;
-  return uiCount / cluster.samples.length >= UI_MAJORITY_THRESHOLD;
+  const uiCount = cluster.samples
+    .filter((s) => UI_TAGS.has(s.tagName))
+    .reduce((sum, s) => sum + s.occurrences, 0);
+  return uiCount / clusterOccurrenceCount(cluster) >= UI_MAJORITY_THRESHOLD;
 }
 
 /** The sample in `samples` whose `fontSize` is closest to `targetSize` — see
@@ -344,15 +403,22 @@ function pickAnchorSample(samples: readonly TypeSample[], targetSize: number): T
   return best;
 }
 
-/** The most-repeated cluster by element count — the "body/ui/mono" proxy for
- * "most representative"; see "Why count, not size, for body" above. Ties
- * keep whichever cluster was encountered first, which is deterministic for a
+/** The most-repeated cluster by TRUE element volume (`clusterOccurrenceCount`,
+ * not `samples.length` — see that function's doc comment for why the
+ * distinction matters post-fix-round-2) — the "body/ui/mono" proxy for "most
+ * representative"; see "Why count, not size, for body" above. Ties keep
+ * whichever cluster was encountered first, which is deterministic for a
  * given input (clusters are built in a fixed order: ascending size, then Map
  * insertion order within a size band). */
 function pickLargestByCount(clusters: readonly Cluster[]): Cluster | undefined {
   let best: Cluster | undefined;
+  let bestCount = Number.NEGATIVE_INFINITY;
   for (const cluster of clusters) {
-    if (!best || cluster.samples.length > best.samples.length) best = cluster;
+    const count = clusterOccurrenceCount(cluster);
+    if (!best || count > bestCount) {
+      best = cluster;
+      bestCount = count;
+    }
   }
   return best;
 }

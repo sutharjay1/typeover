@@ -202,6 +202,10 @@ describe('sampleDocument — representative-tag pass is cost-bounded (Important-
     // at 5 kept samples, not 950 and not the pass's 300-sample ceiling.
     const floodSamples = samples.filter((s) => s.fontSize === 16);
     expect(floodSamples.length).toBe(5);
+    // Fix round 2: cost stays capped at 5 KEPT samples, but the TRUE count of
+    // 950 real elements is not lost — it's folded into `occurrences` so a
+    // downstream consumer (roles.ts) still sees the real volume, not just 5.
+    expect(floodSamples.reduce((sum, s) => sum + s.occurrences, 0)).toBe(950);
 
     // All 10 distinct trailing styles are still present, despite coming
     // after 950 identical elements in document order.
@@ -210,6 +214,10 @@ describe('sampleDocument — representative-tag pass is cost-bounded (Important-
       .map((s) => s.fontSize)
       .sort((a, b) => a - b);
     expect(distinctKept).toEqual(distinctSizes);
+    // Each distinct style appeared exactly once — occurrences reflects that.
+    for (const s of samples.filter((sample) => sample.fontSize >= 30)) {
+      expect(s.occurrences).toBe(1);
+    }
 
     expect(samples.length).toBe(15);
   });

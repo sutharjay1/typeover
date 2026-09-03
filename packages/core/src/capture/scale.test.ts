@@ -17,6 +17,7 @@ function sample(overrides: Partial<TypeSample> = {}): TypeSample {
     lineHeight: 1.5,
     letterSpacing: 0,
     fontStyle: 'normal',
+    occurrences: 1,
     ...overrides,
   };
 }

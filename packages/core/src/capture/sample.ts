@@ -163,6 +163,36 @@ export type TypeSample = {
   /** em (letter-spacing ÷ font-size). `normal` (and happy-dom's `''`) is `0`. */
   letterSpacing: number;
   fontStyle: 'normal' | 'italic' | 'oblique';
+  /**
+   * How many real, cheap-visibility-passing elements this ONE kept sample
+   * represents for volume-counting purposes (see "Fix round 2" below). For
+   * the overwhelming majority of samples this is `1` — each kept sample
+   * stands only for the element it came from.
+   *
+   * It is greater than `1` only for a representative-tag-pass sample that
+   * survived `SIGNATURE_REPEAT_QUOTA`'s redundancy gate: once that quota is
+   * hit for a given coarse style signature, further same-signature elements
+   * are skipped WITHOUT being turned into samples (that's the whole point of
+   * the quota — it bounds `getBoundingClientRect` cost). But roles.ts's
+   * body-vs-everything-else clustering depends on relative VOLUME, not on
+   * `TypeSample[].length` — a 950-`<p>` body-copy flood capped to 5 kept
+   * samples must still outweigh an 8-element footer-link cluster that happens
+   * to also be capped to 5 (see the M2-1 fix-round-2 report / SIGNATURE_REPEAT_QUOTA's
+   * doc comment for the full "why").
+   *
+   * The fix: `sampleDocument` tallies the TRUE number of elements that passed
+   * the cheap (non-layout) visibility checks for each style signature, even
+   * the ones it declines to turn into a full sample once the quota is hit.
+   * That true total is then folded entirely into ONE of the kept samples for
+   * that signature (deterministically, the first one kept, in document
+   * order) — its `occurrences` is set to `trueCount - (keptCount - 1)`, and
+   * every other kept sample of that signature keeps the default `1`. Summing
+   * `occurrences` across any group of samples (a whole cluster, say) then
+   * always equals the true number of elements it represents, with no
+   * external map or lookup needed: `roles.ts` (and any future consumer) just
+   * needs to sum this field instead of counting `.length`.
+   */
+  occurrences: number;
 };
 
 // ---------------------------------------------------------------------------
@@ -585,6 +615,10 @@ function finishSample(
     lineHeight: normalizeLineHeight(style.lineHeight, fontSize),
     letterSpacing: normalizeLetterSpacing(style.letterSpacing, fontSize),
     fontStyle: normalizeFontStyle(style.fontStyle),
+    // Default; the representative-tag pass in `sampleDocument` overwrites
+    // this on exactly one kept sample per redundant style signature once the
+    // pass's true per-signature totals are known (see `TypeSample.occurrences`).
+    occurrences: 1,
   };
 }
 
@@ -625,8 +659,22 @@ export function sampleDocument(
   // `MAX_REPRESENTATIVE_CANDIDATES`/`MAX_REPRESENTATIVE_SAMPLES`/
   // `SIGNATURE_REPEAT_QUOTA` above, and Important-2 in the M2-1 report for
   // why an earlier, uncapped version of this loop was a problem.
+  //
+  // Fix round 2: the quota bounds COST (how many samples we keep / how many
+  // layout-forcing rect reads we pay for), but roles.ts's clustering needs
+  // undistorted relative VOLUME (how many real elements actually share a
+  // style) — those are not the same number once a style is repeated more
+  // than `SIGNATURE_REPEAT_QUOTA` times. So this pass tracks two counts per
+  // coarse style signature: `keptBySignature` (samples actually kept — what
+  // gates the quota and the layout-forcing read, unchanged from before) and
+  // `trueOccurrenceCounts` (every candidate that passed the cheap, non-layout
+  // visibility checks, INCLUDING ones skipped once the quota was hit). After
+  // the loop, the true total for each signature is folded into one kept
+  // sample's `occurrences` field — see `TypeSample.occurrences`'s doc comment
+  // for the exact accounting and why it sums correctly.
   let candidatesConsidered = 0;
-  const signatureCounts = new Map<string, number>();
+  const keptBySignature = new Map<string, TypeSample[]>();
+  const trueOccurrenceCounts = new Map<string, number>();
 
   for (const element of document.querySelectorAll(REPRESENTATIVE_SELECTOR)) {
     if (
@@ -642,19 +690,35 @@ export function sampleDocument(
     const style = getComputedStyle(element);
     if (!passesCheapVisibilityChecks(element, style, getComputedStyle, opacityCache)) continue;
 
-    // Redundancy gate: skip a style signature we've already sampled enough
+    // This candidate really is a rendered element of this style, whether or
+    // not the quota below lets it become a full sample — count it.
+    const signature = styleSignature(style);
+    trueOccurrenceCounts.set(signature, (trueOccurrenceCounts.get(signature) ?? 0) + 1);
+
+    // Redundancy gate: skip a style signature we've already KEPT enough
     // copies of, BEFORE paying for the layout-forcing getBoundingClientRect
     // call below — this is what keeps a flood of identical body-text
-    // elements from starving every other style of a sample.
-    const signature = styleSignature(style);
-    const countSoFar = signatureCounts.get(signature) ?? 0;
-    if (countSoFar >= SIGNATURE_REPEAT_QUOTA) continue;
+    // elements from starving every other style of a sample. Cost-wise this
+    // is unchanged from round 1.
+    const keptForSignature = keptBySignature.get(signature) ?? [];
+    if (keptForSignature.length >= SIGNATURE_REPEAT_QUOTA) continue;
 
     const sample = finishSample(element, style, document, getBoundingRect);
     if (sample) {
       samples.push(sample);
-      signatureCounts.set(signature, countSoFar + 1);
+      keptForSignature.push(sample);
+      keptBySignature.set(signature, keptForSignature);
     }
+  }
+
+  // Fold each signature's true total into its first kept sample. See
+  // `TypeSample.occurrences` for why this sums correctly no matter how many
+  // (0 to `SIGNATURE_REPEAT_QUOTA`) samples of that signature were kept.
+  for (const [signature, keptForSignature] of keptBySignature) {
+    const carrier = keptForSignature[0];
+    if (!carrier) continue; // unreachable: a Map entry here is only ever created non-empty
+    const trueCount = trueOccurrenceCounts.get(signature) ?? keptForSignature.length;
+    carrier.occurrences = trueCount - (keptForSignature.length - 1);
   }
 
   // Supplemental pass: everything else that renders flowed text (the

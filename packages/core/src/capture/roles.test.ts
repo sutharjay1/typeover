@@ -5,7 +5,12 @@
 // defaults, overridable per test.
 import { describe, expect, it } from 'vitest';
 import { deriveTypeRoles } from './roles.js';
-import type { TypeSample } from './sample.js';
+import {
+  type ComputedTextStyle,
+  type ElementRect,
+  sampleDocument,
+  type TypeSample,
+} from './sample.js';
 
 function sample(overrides: Partial<TypeSample> = {}): TypeSample {
   return {
@@ -18,6 +23,7 @@ function sample(overrides: Partial<TypeSample> = {}): TypeSample {
     lineHeight: 1.5,
     letterSpacing: 0,
     fontStyle: 'normal',
+    occurrences: 1,
     ...overrides,
   };
 }
@@ -323,5 +329,100 @@ describe('deriveTypeRoles — a normal page produces all five roles when evidenc
     ];
     const tokens = deriveTypeRoles(samples);
     expect(rolesOf(tokens)).toEqual(['body', 'display', 'heading', 'mono', 'ui']);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Fix round 2 — the SIGNATURE_REPEAT_QUOTA / occurrences flip case.
+//
+// `SIGNATURE_REPEAT_QUOTA` in sample.ts caps how many samples of ANY heavily-
+// repeated style get KEPT, at 5 — including body copy itself, which is
+// almost always the most heavily repeated style on a real page. A repeated
+// *secondary* cluster (a footer's `<a>`s, a nav's `<li>`s) that also exceeds
+// the quota gets capped to the same 5, and — because `<a>` is deliberately
+// NOT in `UI_TAGS` — competes on equal footing with the capped body cluster.
+// Pre-fix, `pickLargestByCount` compared `cluster.samples.length` (5 vs 5:
+// a tie), broken by "whichever cluster sample.ts's clustering built first" —
+// document-order/size-order dependent, unrelated to which style is actually
+// body text. This end-to-end test (real `sampleDocument` output fed straight
+// into `deriveTypeRoles`, exactly the M2-1→M2-2 pipeline) reproduces that
+// exact flip and asserts it no longer happens.
+describe('deriveTypeRoles — body survives sample.ts quota capping (fix round 2 flip case)', () => {
+  const VISIBLE_STYLE: ComputedTextStyle = {
+    display: 'block',
+    visibility: 'visible',
+    opacity: '1',
+    overflow: 'visible',
+    fontFamily: 'Inter, sans-serif',
+    fontWeight: '400',
+    fontSize: '16px',
+    lineHeight: '1.5',
+    letterSpacing: 'normal',
+    fontStyle: 'normal',
+  };
+  const VISIBLE_RECT: ElementRect = {
+    top: 0,
+    left: 0,
+    right: 200,
+    bottom: 40,
+    width: 200,
+    height: 40,
+  };
+
+  function buildFixture() {
+    // 200 <p> sharing one style — the real body copy, a large flood that
+    // SIGNATURE_REPEAT_QUOTA will cap to 5 kept samples.
+    const body = Array.from(
+      { length: 200 },
+      (_, i) => `<p class="body-${i}">Body copy paragraph number ${i}.</p>`,
+    ).join('');
+    // 8 <a> sharing a DIFFERENT, smaller/distinct style — a footer nav link
+    // cluster. 8 also exceeds the quota (5), so it too gets capped to 5 kept
+    // samples: exactly the "5 vs 5" collision the round-2 review flagged.
+    // Not UI-tagged (UI_TAGS excludes <a> deliberately), so it competes as
+    // plain body-ish text, not as `ui`.
+    const footer = Array.from(
+      { length: 8 },
+      (_, i) => `<a class="footer-${i}" href="#">Footer link ${i}</a>`,
+    ).join('');
+    document.body.innerHTML = body + footer;
+
+    const getComputedStyle = (element: Element): ComputedTextStyle => {
+      const tag = element.tagName.toLowerCase();
+      if (tag === 'p') return { ...VISIBLE_STYLE, fontFamily: 'Georgia, serif', fontSize: '16px' };
+      if (tag === 'a')
+        return { ...VISIBLE_STYLE, fontFamily: 'Arial, sans-serif', fontSize: '13px' };
+      return VISIBLE_STYLE;
+    };
+    const getBoundingRect = (_element: Element): ElementRect => VISIBLE_RECT;
+    return { getComputedStyle, getBoundingRect };
+  }
+
+  it('sampleDocument caps both clusters to the same kept-sample count (the setup for the bug)', () => {
+    const { getComputedStyle, getBoundingRect } = buildFixture();
+    const samples = sampleDocument(document, getComputedStyle, getBoundingRect);
+
+    const bodyKept = samples.filter((s) => s.tagName === 'p');
+    const footerKept = samples.filter((s) => s.tagName === 'a');
+    // Both capped to the SIGNATURE_REPEAT_QUOTA (5), despite 200 vs 8 real
+    // elements — confirming the premise: without occurrence data, these two
+    // clusters are indistinguishable by `.length`.
+    expect(bodyKept).toHaveLength(5);
+    expect(footerKept).toHaveLength(5);
+    // But the true volume survives via `occurrences`.
+    expect(bodyKept.reduce((sum, s) => sum + s.occurrences, 0)).toBe(200);
+    expect(footerKept.reduce((sum, s) => sum + s.occurrences, 0)).toBe(8);
+  });
+
+  it('deriveTypeRoles picks the true body style (200 real elements), not the capped-to-the-same-size footer cluster (8)', () => {
+    const { getComputedStyle, getBoundingRect } = buildFixture();
+    const samples = sampleDocument(document, getComputedStyle, getBoundingRect);
+
+    const tokens = deriveTypeRoles(samples);
+    const body = tokens.find((t) => t.role === 'body');
+
+    expect(body).toBeDefined();
+    expect(body?.family).toBe('Georgia');
+    expect(body?.size).toBe(16);
   });
 });
