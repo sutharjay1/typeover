@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+.turbo/
+
+# WXT (added in a later task, generated at build/dev time)
+.wxt/
+.output/
+
+# Test / coverage
+coverage/
+playwright-report/
+test-results/
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Editor / OS
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Untracked docs — design doc and implementation plan are deliberately not committed
+docs/superpowers/
+docs/plans/
+
+# Agent scratch
+.superpowers/
