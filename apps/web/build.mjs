@@ -1,10 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Minimal static-site build for typeover.dev's landing + legal pages.
+// Minimal static-site build for Typeover's landing + legal pages.
 //
 // No generator, no dependencies — the whole site is a landing page plus
 // three short Markdown documents, which does not earn a build tool. This
 // script renders Markdown to static HTML with an inline stylesheet. The
 // output needs no client-side JavaScript to be read.
+//
+// No hosting root is confirmed yet (private repo; a custom domain is only a
+// "check availability" item in SPEC, and no CNAME exists). GitHub Pages may
+// end up serving this as a project page under a subpath (e.g.
+// /typeover/) rather than at a domain root, so every internal link below is
+// relative — it must resolve correctly under both a domain root and a
+// project subpath.
 
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -28,7 +35,8 @@ function escapeHtml(text) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 /** Inline Markdown: **bold**, *italic*, [text](url), all on already-escaped text. */
@@ -145,24 +153,44 @@ ${bodyHtml}
 `;
 }
 
-function legalPageHtml(page, contentHtml) {
+// Each legal page is written to two locations at different depths relative
+// to the site root — `PAGE.html` (depth 0, alongside index.html) and
+// `PAGE/index.html` (depth 1) — so the URL is stable whether it's linked as
+// `/PRIVACY` or `/PRIVACY.html`. Internal links must be relative (see the
+// header comment), and relative paths differ by depth, so `depth` picks the
+// right number of `../` hops back to the site root.
+function siteLinks(depth) {
+  const up = depth === 0 ? '' : '../';
+  return {
+    home: depth === 0 ? './' : '../',
+    privacy: `${up}PRIVACY/`,
+    fontLicensing: `${up}FONT-LICENSING/`,
+    security: `${up}SECURITY/`,
+  };
+}
+
+function legalPageHtml(page, contentHtml, depth) {
+  const links = siteLinks(depth);
   const body = `${contentHtml}
 <nav class="links">
-  <a href="/">Home</a>
-  <a href="/PRIVACY">Privacy</a>
-  <a href="/FONT-LICENSING">Font Licensing</a>
-  <a href="/SECURITY">Security</a>
+  <a href="${links.home}">Home</a>
+  <a href="${links.privacy}">Privacy</a>
+  <a href="${links.fontLicensing}">Font Licensing</a>
+  <a href="${links.security}">Security</a>
 </nav>`;
   return layout({ title: page.title, bodyHtml: body });
 }
 
+// Always rendered at the site root (index.html and the 404.html fallback),
+// so it always uses depth 0.
 function indexHtml() {
+  const links = siteLinks(0);
   const body = `<h1>Typeover</h1>
 <p class="lede">Copy the typography from any website and try it on your own — live, in the browser.</p>
 <nav class="links">
-  <a href="/PRIVACY">Privacy</a>
-  <a href="/FONT-LICENSING">Font Licensing</a>
-  <a href="/SECURITY">Security</a>
+  <a href="${links.privacy}">Privacy</a>
+  <a href="${links.fontLicensing}">Font Licensing</a>
+  <a href="${links.security}">Security</a>
 </nav>`;
   return layout({ title: 'Typeover', bodyHtml: body });
 }
@@ -176,14 +204,15 @@ async function build() {
   for (const page of pages) {
     const markdown = await readFile(join(contentDir, page.source), 'utf8');
     const contentHtml = markdownToHtml(markdown);
-    const html = legalPageHtml(page, contentHtml);
     // Written both as PAGE.html (direct link target) and PAGE/index.html
     // (clean-URL target), so the privacy URL is stable regardless of which
-    // form the store listing and GitHub Pages end up serving.
-    await writeFile(join(outDir, `${page.slug}.html`), html, 'utf8');
+    // form the store listing and GitHub Pages end up serving. Rendered
+    // separately per location (depth 0 vs depth 1) since their relative
+    // links back to the site root differ.
+    await writeFile(join(outDir, `${page.slug}.html`), legalPageHtml(page, contentHtml, 0), 'utf8');
     const pageDir = join(outDir, page.slug);
     await mkdir(pageDir, { recursive: true });
-    await writeFile(join(pageDir, 'index.html'), html, 'utf8');
+    await writeFile(join(pageDir, 'index.html'), legalPageHtml(page, contentHtml, 1), 'utf8');
   }
 
   // GitHub Pages 404 fallback: same as home so a stray path doesn't dead-end.
