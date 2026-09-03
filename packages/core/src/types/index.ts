@@ -2,4 +2,4 @@
 // types: shared TypeScript types and interfaces used across the capture,
 // apply, fonts, and tokens modules. Implemented incrementally as those
 // modules are built out.
-export {};
+export * from './capture.js';
