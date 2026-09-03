@@ -47,10 +47,66 @@
 // there) — scanning raw text the way guard-core-*.mjs deliberately does
 // would make this guard fail on its own documentation. `stripNoise` blanks
 // `//` and `/* */` comments entirely, and blanks quoted-string contents
-// *unless* the string is immediately preceded by `[` (a computed-member
-// bracket) — which is exactly the case where a quoted string is itself part
-// of the code being scanned for (`chrome.storage['local']`,
-// `foo['setAccessLevel'](...)`), not prose.
+// *unless* the string is immediately preceded by a computed-member `[` or
+// the word `from` — which is exactly the case where a quoted string is
+// itself part of the code being scanned for (`chrome.storage['local']`,
+// `foo['setAccessLevel'](...)`, an import specifier), not prose.
+//
+// ---------------------------------------------------------------------------
+// Fix round 2 (M1-5 review, second pass): round 1's own `stripNoise` had a
+// Critical bug. It had no concept of a regex literal, so a `'`/`"` inside
+// one — most innocuously the extremely common `/['"]/` or an apostrophe
+// like `/can't/` — made the scanner believe a string had just opened. It
+// then scanned forward for a matching quote, never found one, and blanked
+// *every remaining character to end of file* as "string content." A
+// reviewer reproduced the original P0 bypass hidden this way: one harmless
+// regex line above a real `session` → `local` swap on `putFontAsset` made
+// `scanRepo()` return zero violations. No deliberate act was required —
+// any ordinary future regex containing a quote character, anywhere earlier
+// in a file, silently disabled the guard for the rest of that file. That
+// is a guard failing *open*, which is the worst possible failure mode for
+// a privacy guard, so three things changed:
+//
+//   1. A `'`/`"` string can no longer swallow past its own line. Real JS
+//      string literals can't contain a raw newline, so `stripNoise` now
+//      looks for the closing quote only up to the next `\n`; if it isn't
+//      there, the character was never a string start in the first place —
+//      it's left as ordinary text and scanning continues normally. This
+//      alone bounds the worst case to "misreads part of one line," never
+//      "loses the rest of the file." Template literals (backtick) *can*
+//      span lines and are handled as their own case below.
+//   2. `stripNoise` now recognises an obvious regex-literal start — a `/`
+//      where a value is expected: after `=`, `(`, `,`, `[`, `:`, `return`,
+//      `&&`, `||`, `!`, or at the start of a line — and copies it through
+//      verbatim up to its closing unescaped `/` (honouring `[...]`
+//      character classes), so the quote characters inside never reach the
+//      string-handling code at all. This is deliberately heuristic (a `/`
+//      after an identifier or `)` is left as division, the far more common
+//      case); when unsure, it falls through to ordinary-character handling
+//      rather than guessing wrong in the unsafe direction. Between this and
+//      (1), a stray quote inside a regex can no longer eat any code at all
+//      in the common cases, and is bounded to its own line even in the
+//      contrived cases neither heuristic recognises.
+//   3. `stripNoise` now fails closed instead of open: if it reaches
+//      end-of-file inside an unterminated template literal or block
+//      comment — a construct it cannot safely resolve — it throws
+//      `GuardAnalysisError` naming the file and starting line, which `main`
+//      turns into a non-zero exit and a "cannot safely analyse, refusing to
+//      pass" message instead of silently reporting whatever partial scan it
+//      managed. See `scripts/guard-storage.test.mjs` for the fixtures that
+//      pin both the regex-literal fix and the fail-closed behaviour down.
+//
+// A simpler alternative was considered and rejected: deleting the
+// string-stripper entirely and scanning raw source (accepting that a
+// string that literally contains "chrome.storage.local" would flag as a
+// false positive for a human to glance at). That *is* simpler and would
+// have been preferred per this guard's own bias toward the safer design —
+// but it isn't safe against the real tree: `storage/session.test.ts` and
+// `storage/library.test.ts` both have test descriptions whose prose
+// mentions the other file's forbidden API by name (e.g. "writes only to
+// chrome.storage.local, never chrome.storage.session"), which would
+// self-trigger `local-outside-library` in files that do nothing wrong. So
+// the stripper stays, hardened as described above, rather than removed.
 //
 // What this still cannot catch (residual limits, stated honestly):
 //   - Any dynamic construction that only assembles the property name at
@@ -65,6 +121,13 @@
 //     an opaque string span, so a chrome.storage access hidden inside a
 //     `${...}` expression is not scanned. Not a realistic way to write this
 //     code by accident.
+//   - The regex-literal heuristic is position-based only, looking at the
+//     single preceding significant character; a same-line construction
+//     that pairs an odd number of quote characters across a regex literal
+//     and adjacent real code in a way the heuristic doesn't recognise could
+//     still misparse that one line (never more than that line — see fix
+//     round 2 point 1 above). This requires a contrived, deliberate
+//     same-line construction, not an innocent edit.
 //   - A second alias chain longer than one hop (e.g. `const a = s; const b =
 //     a; b.local`) — only a direct alias of `chrome.storage` (or of
 //     `chrome.storage.local` itself) is tracked, not alias-of-an-alias.
@@ -125,15 +188,84 @@ function lineNumberAt(contents, index) {
 }
 
 /**
- * Blank out `//` line comments, `/* *\/` block comments, and quoted-string
- * *contents* (single, double, and template-literal strings alike), while
- * preserving line numbers (every stripped character that isn't a newline
- * becomes a single space) so later `lineNumberAt` calls stay accurate.
+ * Thrown by `stripNoise` when it reaches end-of-file inside a construct it
+ * cannot safely resolve (an unterminated template literal or block
+ * comment). This is this guard's fail-closed mechanism (see header, "Fix
+ * round 2"): when the scanner can't confidently tell what the rest of a
+ * file contains, that must be a hard error a human sees, never a silent
+ * "here's what we managed to scan" fallback. `main` catches this and exits
+ * non-zero; `scanRepo` re-throws it with the offending file's repo-relative
+ * path prefixed onto the message.
+ */
+export class GuardAnalysisError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'GuardAnalysisError';
+  }
+}
+
+/**
+ * Best-effort test for "the `/` about to be scanned starts a regex
+ * literal, not a division operator." Looks only at the single significant
+ * character already emitted just before it (or "start of line"/"start of
+ * file"), per the position list in this file's header (Fix round 2, point
+ * 2). Deliberately cheap and deliberately biased toward false negatives:
+ * missing a real regex literal here just means its quote characters fall
+ * through to the ordinary line-bounded string handling below, which by
+ * itself can never swallow more than the rest of that one line — so
+ * getting this wrong is safe in both directions.
+ */
+function isRegexLiteralPosition(out) {
+  let j = out.length - 1;
+  while (j >= 0 && (out[j] === ' ' || out[j] === '\t')) j--;
+  if (j < 0 || out[j] === '\n') return true; // start of file or start of line
+  const ch = out[j];
+  if (ch === '=' || ch === '(' || ch === ',' || ch === '[' || ch === ':' || ch === '!') return true;
+  if (ch === '&' && out[j - 1] === '&') return true;
+  if (ch === '|' && out[j - 1] === '|') return true;
+  const tail = out.slice(Math.max(0, j - 6), j + 1).join('');
+  return /\breturn$/.test(tail);
+}
+
+/**
+ * Blank out `//` line comments and `/* *\/` block comments entirely, and
+ * blank quoted-string *contents* (single- and double-quoted strings, and
+ * template literals), while preserving line numbers (every stripped
+ * character that isn't a newline becomes a single space) so later
+ * `lineNumberAt` calls stay accurate.
  *
- * Two exceptions, where a quoted string is left untouched because it's code
- * this guard needs to see rather than prose:
- *   - immediately preceded (ignoring whitespace) by `[` — a computed-member
- *     bracket (`chrome.storage['local']`, `x['setAccessLevel'](...)`);
+ * Three cases get special handling, in this order, before a character is
+ * treated as an ordinary single- or double-quoted string:
+ *   - An obvious regex-literal start (`isRegexLiteralPosition`, above) is
+ *     copied through verbatim to its closing unescaped `/` (honouring
+ *     `[...]` character classes), so a quote *inside* the regex — the
+ *     round-1 bypass (`/can't/`, `/['"]/`) — never reaches the
+ *     string-handling code below at all.
+ *   - A single/double-quoted string's closing quote is searched for only
+ *     up to the next `\n`. Real JS strings can't contain a raw newline, so
+ *     if the quote doesn't close on the same line, it was never a string
+ *     start in the first place — the character is left as ordinary text
+ *     and scanning continues normally from the next character. This is
+ *     what stops an unrecognised regex-literal quote from swallowing past
+ *     end of line, belt-and-braces with the point above.
+ *   - A template literal (backtick) *can* span multiple lines, so it's
+ *     scanned to its closing backtick with no line bound — but reaching
+ *     end-of-file first throws `GuardAnalysisError` (fail closed) rather
+ *     than silently truncating.
+ *
+ * A quoted string is preserved untouched (not blanked) when it's code this
+ * guard needs to see rather than prose:
+ *   - immediately preceded (ignoring whitespace) by a computed-member `[`
+ *     — `chrome.storage['local']`, `x['setAccessLevel'](...)` — but only
+ *     when that `[` is itself immediately preceded by an identifier
+ *     character or `)`/`]` (i.e. it can plausibly be the object of a
+ *     subscript). A `[` that opens a plain array literal instead
+ *     (`['chrome', 'storage', 'local']`) doesn't match, so its elements are
+ *     treated as ordinary strings — tightened from fix round 1 per the
+ *     M1-5 review's Minor: not exploitable either way (the structural
+ *     patterns below still require the literal `chrome`/`storage` tokens
+ *     regardless), but no reason to leave it silently imprecise once
+ *     noticed;
  *   - immediately preceded by the word `from` — an import/re-export module
  *     specifier (`import { x } from './session.js'`), needed by the
  *     library.ts-imports-from-session.ts check.
@@ -163,45 +295,131 @@ export function stripNoise(source) {
 
     // Block comment — same one-output-character-per-source-character rule,
     // including the opening `/*` and closing `*/` delimiters themselves.
+    // Fail closed (Fix round 2) if `*/` never arrives.
     if (ch === '/' && next === '*') {
+      const startLine = lineNumberAt(source, i);
       out.push(' ', ' ');
       i += 2;
       while (i < n && !(source[i] === '*' && source[i + 1] === '/')) {
         out.push(source[i] === '\n' ? '\n' : ' ');
         i++;
       }
-      if (i < n) {
-        out.push(' ', ' '); // the closing `*/`
-        i += 2;
+      if (i >= n) {
+        throw new GuardAnalysisError(
+          `unterminated block comment starting at line ${startLine} — cannot safely analyse, refusing to pass`,
+        );
       }
+      out.push(' ', ' '); // the closing `*/`
+      i += 2;
       continue;
     }
 
-    // Quoted string (single, double, or template literal).
-    if (ch === "'" || ch === '"' || ch === '`') {
+    // Regex literal (Fix round 2, point 2) — attempted only where a value
+    // is expected, and only committed to if a closing `/` is actually
+    // found before end of line. Passed through verbatim (not blanked):
+    // there's nothing unsafe about leaving a regex's own text visible, and
+    // doing so avoids re-processing the quote characters it may contain.
+    if (ch === '/' && next !== '/' && next !== '*' && isRegexLiteralPosition(out)) {
+      let k = i + 1;
+      let inClass = false;
+      let closed = false;
+      while (k < n && source[k] !== '\n') {
+        if (source[k] === '\\') {
+          k += 2;
+          continue;
+        }
+        if (source[k] === '[') inClass = true;
+        else if (source[k] === ']') inClass = false;
+        else if (source[k] === '/' && !inClass) {
+          closed = true;
+          break;
+        }
+        k++;
+      }
+      if (closed) {
+        let end = k + 1;
+        while (end < n && /[a-zA-Z]/.test(source[end])) end++; // trailing flags, e.g. /x/gi
+        for (let m = i; m < end; m++) out.push(source[m]);
+        i = end;
+        continue;
+      }
+      // Not resolvable as a regex literal on this line — fall through and
+      // let `/` (and whatever follows) be handled as ordinary text below.
+    }
+
+    // Single/double-quoted string — bounded to the current line (Fix round
+    // 2, point 1). See this function's JSDoc for why.
+    if (ch === "'" || ch === '"') {
       const quote = ch;
+      let k = i + 1;
+      let closed = false;
+      while (k < n && source[k] !== '\n') {
+        if (source[k] === '\\') {
+          k += 2;
+          continue;
+        }
+        if (source[k] === quote) {
+          closed = true;
+          break;
+        }
+        k++;
+      }
+
+      if (!closed) {
+        // Not a string start after all — leave this one character as
+        // ordinary text and let the main loop re-evaluate from the next
+        // character normally (it might itself open a comment, a regex, or
+        // nothing special at all).
+        out.push(ch);
+        i++;
+        continue;
+      }
+
       let j = out.length - 1;
       while (j >= 0 && (out[j] === ' ' || out[j] === '\n' || out[j] === '\t')) j--;
       const tail = out.slice(Math.max(0, j - 40), j + 1).join('');
-      const preserve = /\[$/.test(tail) || /\bfrom$/.test(tail);
+      const preserveBracket = /[A-Za-z0-9_$)\]]\s*\[$/.test(tail);
+      const preserve = preserveBracket || /\bfrom$/.test(tail);
 
-      const start = i;
-      i++;
-      while (i < n && source[i] !== quote) {
-        if (source[i] === '\\') {
-          i += 2;
-          continue;
-        }
-        i++;
-      }
-      i = Math.min(i + 1, n); // consume closing quote, if any
-
-      const raw = source.slice(start, i);
+      const end = k + 1; // include the closing quote
+      const raw = source.slice(i, end);
       if (preserve) {
         out.push(raw);
       } else {
-        for (const rawCh of raw) out.push(rawCh === '\n' ? '\n' : ' ');
+        for (let m = 0; m < raw.length; m++) out.push(' '); // raw contains no '\n' — scan above stops at the first one
       }
+      i = end;
+      continue;
+    }
+
+    // Template literal — unlike `'`/`"` above, this CAN legitimately span
+    // multiple lines, so it's scanned with no line bound. Fail closed (Fix
+    // round 2) if the closing backtick never arrives, rather than treating
+    // the rest of the file as string contents.
+    if (ch === '`') {
+      const startLine = lineNumberAt(source, i);
+      let k = i + 1;
+      let closed = false;
+      while (k < n) {
+        if (source[k] === '\\') {
+          k += 2;
+          continue;
+        }
+        if (source[k] === '`') {
+          closed = true;
+          break;
+        }
+        k++;
+      }
+      if (!closed) {
+        throw new GuardAnalysisError(
+          `unterminated template literal starting at line ${startLine} — cannot safely analyse, refusing to pass`,
+        );
+      }
+      const end = k + 1;
+      const raw = source.slice(i, end);
+      for (const rawCh of raw) out.push(rawCh === '\n' ? '\n' : ' ');
+      i = end;
       continue;
     }
 
@@ -398,7 +616,15 @@ export function scanRepo(repoRoot) {
     if (EXCLUDED_PATHS.has(relPath)) continue;
 
     const raw = readFileSync(fullPath, 'utf8');
-    const clean = stripNoise(raw);
+    let clean;
+    try {
+      clean = stripNoise(raw);
+    } catch (err) {
+      if (err instanceof GuardAnalysisError) {
+        throw new GuardAnalysisError(`${relPath}: ${err.message}`);
+      }
+      throw err;
+    }
 
     for (const index of findSetAccessLevelViolations(clean)) {
       violations.push({
@@ -440,7 +666,18 @@ export function scanRepo(repoRoot) {
 function main() {
   const scriptDir = fileURLToPath(new URL('.', import.meta.url));
   const repoRoot = join(scriptDir, '..');
-  const violations = scanRepo(repoRoot);
+
+  let violations;
+  try {
+    violations = scanRepo(repoRoot);
+  } catch (err) {
+    if (err instanceof GuardAnalysisError) {
+      console.error('guard-storage: FAILED');
+      console.error(`  ${err.message}`);
+      process.exit(1);
+    }
+    throw err;
+  }
 
   if (violations.length > 0) {
     console.error('guard-storage: FAILED');

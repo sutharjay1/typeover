@@ -19,7 +19,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, sep } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { ALLOWED_LOCAL_PATH, scanRepo, stripNoise } from './guard-storage.mjs';
+import { ALLOWED_LOCAL_PATH, GuardAnalysisError, scanRepo, stripNoise } from './guard-storage.mjs';
 
 const tempRoots = [];
 
@@ -308,12 +308,140 @@ describe('packages/ is scanned', () => {
 });
 
 // ---------------------------------------------------------------------------
+// Fix round 2 regression: a quote-bearing regex literal must never let
+// stripNoise swallow the rest of the file. This is the reviewer's exact
+// reproduction of the round-1 Critical bypass — a fixture with an
+// innocuous regex line (containing an unpaired quote) above a real
+// `chrome.storage.local.set(...)` violation used to make `scanRepo()`
+// return zero violations. It must not, ever again.
+// ---------------------------------------------------------------------------
+
+describe('fix round 2: a quote-bearing regex literal does not hide a later violation', () => {
+  const SESSION_PATH = 'apps/extension/src/storage/session.ts';
+
+  it("an apostrophe inside /can't/ does not swallow the rest of the file", () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `const apostropheRe = /can't/;
+export async function putFontAsset(asset) {
+  await chrome.storage.local.set({ [asset.fontId]: asset });
+}`,
+    });
+    const hits = violationsFor(violations, SESSION_PATH);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].rule, 'local-outside-library');
+    assert.equal(hits[0].line, 3);
+  });
+
+  it('the input-sanitisation idiom /[\'"]/ does not swallow the rest of the file', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `const quoteRe = /['"]/;
+export async function putFontAsset(asset) {
+  await chrome.storage.local.set({ [asset.fontId]: asset });
+}`,
+    });
+    const hits = violationsFor(violations, SESSION_PATH);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].rule, 'local-outside-library');
+    assert.equal(hits[0].line, 3);
+  });
+
+  it('the exact reviewer reproduction: both regexes together, then the swapped call', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `// sanitisation helpers used elsewhere in this module
+const apostropheRe = /can't/;
+const quoteRe = /['"]/;
+
+export async function putFontAsset(asset) {
+  // BUG (simulated): should be chrome.storage.session
+  await chrome.storage.local.set({ [asset.fontId]: asset });
+}`,
+    });
+    const hits = violationsFor(violations, SESSION_PATH);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].rule, 'local-outside-library');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Fix round 2: fail closed on anything stripNoise cannot safely resolve,
+// rather than silently scanning whatever it managed to get through.
+// ---------------------------------------------------------------------------
+
+describe('fix round 2: fails closed on unparseable constructs', () => {
+  const SESSION_PATH = 'apps/extension/src/storage/session.ts';
+
+  it('an unterminated template literal makes scanRepo throw GuardAnalysisError', () => {
+    assert.throws(
+      () =>
+        scanFixture({
+          [SESSION_PATH]: `const label = \`unterminated template literal
+export async function putFontAsset(asset) {
+  await chrome.storage.local.set({ [asset.fontId]: asset });
+}`,
+        }),
+      (err) => {
+        assert.ok(err instanceof GuardAnalysisError);
+        assert.match(err.message, /cannot safely analyse, refusing to pass/);
+        assert.match(err.message, new RegExp(SESSION_PATH.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+        return true;
+      },
+    );
+  });
+
+  it('an unterminated block comment makes scanRepo throw GuardAnalysisError', () => {
+    assert.throws(
+      () =>
+        scanFixture({
+          [SESSION_PATH]: `/* this comment never closes
+export async function putFontAsset(asset) {
+  await chrome.storage.local.set({ [asset.fontId]: asset });
+}`,
+        }),
+      (err) => {
+        assert.ok(err instanceof GuardAnalysisError);
+        assert.match(err.message, /cannot safely analyse, refusing to pass/);
+        return true;
+      },
+    );
+  });
+
+  it('stripNoise itself throws directly for an unterminated template literal', () => {
+    assert.throws(() => stripNoise('const x = `abc'), GuardAnalysisError);
+  });
+
+  it('stripNoise itself throws directly for an unterminated block comment', () => {
+    assert.throws(() => stripNoise('/* abc'), GuardAnalysisError);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Fix round 2 Minor: the bracket-preserve check must not treat a plain
+// array literal's leading `[` as a computed-member access.
+// ---------------------------------------------------------------------------
+
+describe('fix round 2 minor: array literals are not mistaken for computed-member brackets', () => {
+  it('a plain array of strings does not get preserved as a member-access chain', () => {
+    const violations = scanFixture({
+      'apps/extension/src/storage/session.ts': `const words = ['chrome', 'storage', 'local'];`,
+    });
+    // The array holds the word "local" as a plain string element, not
+    // `chrome.storage.local` or `chrome.storage['local']` — no structural
+    // pattern should match it.
+    assert.deepEqual(violations, []);
+  });
+});
+
+// ---------------------------------------------------------------------------
 // stripNoise itself: must never change the string's length, or every match
 // index found against the stripped text would point at the wrong offset in
 // the original when converted to a line number.
 // ---------------------------------------------------------------------------
 
 describe('stripNoise preserves string length (required for correct line numbers)', () => {
+  // Deliberately excludes unterminated constructs (a dangling block comment
+  // or template literal) — since fix round 2, those throw `GuardAnalysisError`
+  // instead of returning a same-length string; see the "fails closed on
+  // unparseable constructs" suite above for that behaviour.
   const samples = [
     'plain code, no comments or strings',
     '// a line comment\nconst x = 1;',
@@ -324,7 +452,8 @@ describe('stripNoise preserves string length (required for correct line numbers)
     'const x = `a template ${literal} string`;',
     `const x = 'it\\'s got an escape';`,
     "chrome.storage['local']",
-    '/* unterminated block comment',
+    "/can't/",
+    '/[\'"]/',
   ];
 
   for (const sample of samples) {
