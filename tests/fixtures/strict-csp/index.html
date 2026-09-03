@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Strict CSP fixture</title>
+    <!--
+      The server (tests/server.mjs) sends a real
+      `Content-Security-Policy: font-src 'self'` response header for this
+      route - that's the primary enforcement mechanism this fixture exists
+      to exercise. This <meta http-equiv> mirrors it only as a fallback for
+      any consumer that reads the page's markup without seeing HTTP headers
+      (e.g. a static view of this file); the two must be kept in sync.
+    -->
+    <meta http-equiv="Content-Security-Policy" content="font-src 'self'" />
+    <style>
+      /* Allowed under font-src 'self': a same-origin @font-face. */
+      @font-face {
+        font-family: 'Typeover Test Sans';
+        src: url('/assets/typeover-test-sans.woff2') format('woff2');
+        font-weight: 400;
+        font-style: normal;
+        font-display: block;
+      }
+      /* Blocked under font-src 'self': `data:` is a distinct scheme from
+       * 'self' and is not covered by it, so the browser must refuse to load
+       * this font resource and report a CSP violation. A future test can
+       * load this page, listen for the `securitypolicyviolation` event (or
+       * a console CSP warning), and assert it fires for the `data:` font
+       * but the same-origin font above loads without one. */
+      @font-face {
+        font-family: 'Typeover Test Sans Blocked';
+        src: url('data:font/woff2;base64,AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==') format('woff2');
+        font-weight: 400;
+        font-style: normal;
+        font-display: block;
+      }
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 2rem;
+      }
+      #allowed {
+        font-family: 'Typeover Test Sans', sans-serif;
+      }
+      #blocked {
+        font-family: 'Typeover Test Sans Blocked', sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Strict CSP fixture (font-src 'self')</h1>
+    <p id="allowed">This text uses a same-origin @font-face - allowed under font-src 'self'.</p>
+    <p id="blocked">This text requests a data: @font-face - blocked under font-src 'self'.</p>
+    <script>
+      // Surface CSP font-src violations as a page-visible list so a future
+      // test can assert on it without needing to hook `console` output.
+      window.__cspViolations = [];
+      document.addEventListener('securitypolicyviolation', (event) => {
+        window.__cspViolations.push({
+          violatedDirective: event.violatedDirective,
+          blockedURI: event.blockedURI,
+        });
+      });
+    </script>
+  </body>
+</html>

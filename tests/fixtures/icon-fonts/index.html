@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Icon fonts fixture</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 2rem;
+      }
+      /*
+       * Font Awesome usage, simulated without redistributing Font Awesome's
+       * font binary: this declares the real Font Awesome family name (what a
+       * family-name denylist matches against) on an element whose text
+       * content is a real Font Awesome Private Use Area codepoint (what a
+       * PUA-range check at U+E000-U+F8FF matches against). No @font-face is
+       * registered for this family, so the codepoint below renders as a
+       * fallback "tofu" glyph visually - that's fine, since the DOM state
+       * (computed font-family + PUA codepoint) is what the icon-font
+       * detector under future test actually inspects, not the rendered
+       * pixels.
+       */
+      .fa-icon {
+        font-family: 'Font Awesome 6 Free', sans-serif;
+        font-weight: 900;
+      }
+      /* Material Icons' classic codepoint-based usage (as opposed to the
+       * ligature-based usage below): same idea, different denylisted family
+       * name and a different PUA codepoint. */
+      .material-icon-codepoint {
+        font-family: 'Material Icons', sans-serif;
+      }
+      /* Material Symbols' ligature-based usage: the family name is still on
+       * the icon-font denylist, but the "icon" is spelled out as an ASCII
+       * ligature name rather than a PUA codepoint. Included so a detector
+       * that also matches on family name alone (not just PUA codepoints)
+       * has something to find. */
+      .material-icon-ligature {
+        font-family: 'Material Symbols Outlined', sans-serif;
+      }
+      /* Control element: ordinary text in an ordinary font. A future
+       * detector test should assert this does NOT get flagged as an icon. */
+      .not-an-icon {
+        font-family: system-ui, sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Icon fonts fixture</h1>
+    <p>
+      Font Awesome (PUA codepoint, "home" = U+F015):
+      <i class="fa-icon" id="fa-home" aria-hidden="true">&#xf015;</i>
+    </p>
+    <p>
+      Material Icons (PUA codepoint, "settings" = U+E8B8):
+      <span class="material-icon-codepoint" id="material-settings" aria-hidden="true">&#xe8b8;</span>
+    </p>
+    <p>
+      Material Symbols (ligature name, not a PUA codepoint):
+      <span class="material-icon-ligature" id="material-symbols-search" aria-hidden="true">search</span>
+    </p>
+    <p id="not-an-icon">Plain text in a plain font - should not be detected as an icon.</p>
+
+    <!--
+      Offline / no-redistribution note (see task-m0-13-report.md for detail):
+      this fixture does not hotlink Font Awesome or Material Symbols from a
+      CDN and does not embed their font binaries, both of which are
+      non-redistributable and would break the "offline and dependency-free"
+      requirement for this harness. It simulates real icon-font usage by
+      giving elements the exact computed font-family a denylist would match
+      and, for the PUA cases, a real icon codepoint in U+E000-U+F8FF as text
+      content - the two signals a font-family-denylist + PUA-codepoint
+      detector reads via getComputedStyle(el).fontFamily and the codepoints
+      in el.textContent.
+    -->
+  </body>
+</html>

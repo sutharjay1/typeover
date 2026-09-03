@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Shadow DOM fixture</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 2rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Shadow DOM fixture</h1>
+    <p>Light DOM text, outside any shadow root, for contrast.</p>
+    <div id="open-host"></div>
+    <div id="closed-host"></div>
+    <script>
+      const openHost = document.getElementById('open-host');
+      const openRoot = openHost.attachShadow({ mode: 'open' });
+      openRoot.innerHTML = '<p id="open-text">Text inside an OPEN shadow root.</p>';
+
+      const closedHost = document.getElementById('closed-host');
+      const closedRoot = closedHost.attachShadow({ mode: 'closed' });
+      closedRoot.innerHTML = '<p id="closed-text">Text inside a CLOSED shadow root.</p>';
+
+      // Playwright locators pierce open shadow roots automatically, but a
+      // closed root's `shadowRoot` property is null from the outside by
+      // design - there is no standard way back in. Stash the reference on
+      // the host element under a name that only a test (via page.evaluate)
+      // would think to read, so future capture/apply-against-shadow-content
+      // tests can reach the closed root deliberately without this being an
+      // accidental public API.
+      closedHost.__closedShadowRootForTesting = closedRoot;
+    </script>
+  </body>
+</html>

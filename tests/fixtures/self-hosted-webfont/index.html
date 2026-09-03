@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Self-hosted webfont fixture</title>
+    <style>
+      /*
+       * A tiny, self-authored @font-face (tests/fixtures/assets/typeover-test-sans.woff2,
+       * ~340 bytes - three rectangle glyphs for "A"/"B"/"C", no redistributed
+       * design, generated with fontTools) loaded from the same origin. This
+       * represents the "self-hosted webfont" case: a @font-face whose src is
+       * a same-origin url(), as opposed to a third-party CDN (google-fonts
+       * fixture) or an icon font (icon-fonts fixture).
+       */
+      @font-face {
+        font-family: 'Typeover Test Sans';
+        src: url('/assets/typeover-test-sans.woff2') format('woff2');
+        font-weight: 400;
+        font-style: normal;
+        font-display: block;
+      }
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 2rem;
+      }
+      #sample {
+        font-family: 'Typeover Test Sans', sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Self-hosted webfont fixture</h1>
+    <p id="sample">ABC ABC ABC - styled with a same-origin, self-hosted @font-face webfont.</p>
+  </body>
+</html>

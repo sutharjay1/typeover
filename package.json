@@ -2,6 +2,7 @@
   "name": "typeover",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@10.10.0",
   "engines": {
     "node": "22.22.3"
@@ -12,6 +13,7 @@
     "format:check": "biome format .",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "test:e2e": "pnpm --filter extension build && playwright test",
     "build": "turbo run build",
     "guard:core": "pnpm run guard:core:no-extension-apis && pnpm run guard:core:zero-deps",
     "guard:core:no-extension-apis": "node scripts/guard-core-no-extension-apis.mjs",
@@ -20,6 +22,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.12",
+    "@playwright/test": "1.62.1",
     "@typeover/biome-config": "workspace:*",
     "@typeover/tsconfig": "workspace:*",
     "turbo": "2.10.12",

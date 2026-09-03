@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Google Fonts fixture</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap"
+    />
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 2rem;
+      }
+      #sample {
+        font-family: 'Inter', sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Google Fonts fixture</h1>
+    <p id="sample">
+      This paragraph declares the Google Fonts family "Inter" via a
+      &lt;link&gt; stylesheet to fonts.googleapis.com.
+    </p>
+
+    <!--
+      Offline-determinism note (see task-m0-13-report.md for detail): this
+      fixture deliberately references a live fonts.googleapis.com URL so a
+      future test has a realistic target for the "family available on
+      Google Fonts" fallback path. The e2e suite must stay deterministic and
+      offline, so no test may navigate to this page and let that request
+      hit the real network and decide the outcome. Instead, a future test
+      should take control of the network before navigating, e.g.:
+
+        await page.route('https://fonts.googleapis.com/**', (route) =>
+          route.fulfill({
+            status: 200,
+            contentType: 'text/css',
+            body: "@font-face { font-family: 'Inter'; src: local('Arial'); }",
+          }),
+        );
+        // or: route.abort() to exercise the "Google Fonts unreachable" path
+
+      and assert on the extension's behavior for each of the fulfilled /
+      aborted outcomes, rather than depending on Google's servers actually
+      being reachable.
+    -->
+  </body>
+</html>
