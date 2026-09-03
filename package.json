@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.10.0",
+  "license": "GPL-3.0-or-later",
   "engines": {
     "node": "22.22.3"
   },
