@@ -1,12 +1,12 @@
 name: CI
 
-# Gates every push and pull request on the full check suite: lint, typecheck,
+# Gates every push (any branch) and pull request on the full check suite: lint, typecheck,
 # test, build, and the M0-5/M0-8 guards. This is the workflow a branch
 # protection rule should require (job: "checks").
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
     branches: [main]
 
