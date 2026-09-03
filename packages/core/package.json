@@ -11,11 +11,15 @@
   ],
   "scripts": {
     "build": "tsc -b",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage"
   },
   "devDependencies": {
     "@typeover/tsconfig": "workspace:*",
-    "typescript": "7.0.2"
+    "@vitest/coverage-v8": "5.0.0",
+    "happy-dom": "20.13.2",
+    "typescript": "7.0.2",
+    "vitest": "5.0.0"
   },
   "dependencies": {}
 }
