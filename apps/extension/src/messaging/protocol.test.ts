@@ -61,6 +61,26 @@ describe('sendTypeoverMessage', () => {
   });
 });
 
+describe('sendTypeoverMessage — type safety', () => {
+  it('rejects a type not in MessageContract at compile time (pins the M1-4 guarantee)', () => {
+    // This function is never called at runtime — it exists purely so a
+    // `pnpm typecheck` failure is the signal, not a test assertion. The
+    // M1-4 report verified this guarantee once, via a scratch file that was
+    // then deleted (`sendTypeoverMessage('apply/exfiltrate', ...)` failed
+    // `tsc` with "not assignable to parameter of type 'keyof
+    // MessageContract'"), so nothing regression-proofed it afterwards. If
+    // `sendTypeoverMessage`'s `type` parameter is ever loosened to accept an
+    // unlisted string, this `@ts-expect-error` directive stops being needed
+    // and `tsc` fails on *that* — an "unused '@ts-expect-error' directive"
+    // error — making the regression a compile failure either way.
+    function neverCalled() {
+      // @ts-expect-error — 'apply/exfiltrate' is not a key of MessageContract.
+      sendTypeoverMessage('apply/exfiltrate', {});
+    }
+    expect(typeof neverCalled).toBe('function');
+  });
+});
+
 describe('assertNeverMessage', () => {
   it('throws — it exists purely to make an unhandled union member a compile error', () => {
     // @ts-expect-error — deliberately calling with a non-`never` value to exercise the runtime body.

@@ -135,7 +135,21 @@ export async function saveCapture(capture: Capture): Promise<string> {
   state.order.unshift(id);
   while (state.order.length > MAX_LIBRARY_ENTRIES) {
     const evictedId = state.order.pop();
-    if (evictedId !== undefined) delete state.entries[evictedId];
+    if (evictedId !== undefined) {
+      // TODO(M4): must call removeFontAsset (storage/session.ts) for each of
+      // this evicted entry's fonts[].id before dropping it here. Right now
+      // eviction only touches chrome.storage.local (this entry's metadata) —
+      // the corresponding FontAsset rows this entry referenced are orphaned
+      // in chrome.storage.session and never cleaned up. Not a privacy leak
+      // (bytes never reach disk — session storage is memory-backed and
+      // cleared on browser restart), but it leaks against the 10MB session
+      // quota until then. Deliberately not fixed here: library.ts and
+      // session.ts are independent by design (M1-5), and this task's guard
+      // enforces that library.ts must not import from session.ts at all —
+      // wiring the two together is M2/M4's job, once capture+assets are
+      // actually connected. See the M1-4/M1-5 report's "Concerns for M2" #2.
+      delete state.entries[evictedId];
+    }
   }
   await writeState(state);
   return id;
