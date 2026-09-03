@@ -73,6 +73,7 @@ Every script below is real, defined in the root
 | `pnpm guard:core:no-extension-apis` | `node scripts/guard-core-no-extension-apis.mjs` | Scans `packages/core/src` for `chrome.`/`browser.` references and fails if any are found. |
 | `pnpm guard:core:zero-deps` | `node scripts/guard-core-zero-deps.mjs` | Fails if `packages/core/package.json` has a non-empty `dependencies` field. |
 | `pnpm guard:license` | `node scripts/guard-license.mjs` | Fails if any first-party source file (`packages/*/src`, `apps/extension/entrypoints`, `apps/extension/wxt.config.ts`, `apps/web/build.mjs`, `scripts/`) is missing the `SPDX-License-Identifier: GPL-3.0-or-later` header in its first three lines. |
+| `pnpm guard:storage` | `node scripts/guard-storage.mjs` (plus its own self-test) | Enforces SPEC P0-5: `chrome.storage.local` may only be referenced in `apps/extension/src/storage/library.ts`, that file must not import from `storage/session.ts`, and `setAccessLevel` must never be called anywhere. Scans raw source text under `apps/extension/{src,entrypoints}` and `packages/` — see the next section for the one house rule this implies for anyone editing those files. |
 
 ## Why the guards exist
 
@@ -95,6 +96,24 @@ resting only on the root `LICENSE` file. It currently covers
 files and Markdown docs (including this one) are deliberately excluded, since
 they aren't source and don't have a standard comment syntax to carry the
 header in.
+
+**`pnpm guard:storage`** enforces the M1-5 storage split (SPEC P0-5): font
+bytes must only ever be written to `chrome.storage.session`, never
+`chrome.storage.local`. It scans each source file's *raw* text with plain
+regexes — no comment/string stripping — because every attempt at a
+hand-rolled lexer for that (three of them, across two prior review rounds)
+turned out to have a fail-*open* hole: a way to make the guard silently
+report zero violations on a tree that has a real one. A privacy guard that's
+occasionally too strict is an annoyance; one that's sometimes too lenient is
+a silent leak, so the guard now has no parser state to have a hole in.
+
+The one consequence: **never spell out `chrome.storage.local` (in any
+dot/bracket spelling) or a `setAccessLevel(...)` call verbatim in a comment,
+doc string, or test description** anywhere under `apps/extension/{src,
+entrypoints}` or `packages/`. The guard cannot tell such prose apart from
+real code, by design, so it will flag it the same way. Describe the
+forbidden thing without spelling it out instead — e.g. "the local storage
+area" instead of "chrome.storage.local".
 
 ## Running a single test
 

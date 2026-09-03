@@ -41,7 +41,7 @@ describe('storage/library — capture metadata, capped at 20 with LRU eviction',
     handles = installFakeChrome();
   });
 
-  it('writes only to chrome.storage.local, never chrome.storage.session', async () => {
+  it('writes only to the local storage area, never the session one', async () => {
     await saveCapture(makeCapture('https://a.example'));
     expect(handles.session.snapshot()).toEqual({});
     expect(Object.keys(handles.local.snapshot())).toHaveLength(1);
@@ -146,7 +146,7 @@ describe('storage/library — capture metadata, capped at 20 with LRU eviction',
     };
     // Corrupt the stored capture directly, bypassing this module's own
     // writers — simulating a stale schema from a prior build reaching
-    // chrome.storage.local.
+    // the local storage area.
     const entry = raw.entries[id];
     expect(entry).toBeDefined();
     if (entry !== undefined) {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Font bytes and applied-CSS handles — the two things design doc §7.2/§7.4
-// require to live in `chrome.storage.session`, never `chrome.storage.local`:
+// require to live in the session storage area, never the local one (see
+// `storage/library.ts` for what belongs there instead):
 //
 //   - font bytes (P0-5 / design doc §7.2): "Leave `storage.session` at its
 //     default `TRUSTED_CONTEXTS` access level so content scripts cannot read
@@ -36,7 +37,7 @@ const FONT_FORMATS: ReadonlySet<FontFormat> = new Set(['woff2', 'woff', 'ttf', '
  * A capture's font bytes, base64-encoded (design doc §6: transferred to a
  * target page as a `data:` URI). `fontId` matches a `FontDescriptor.id` from
  * the `Capture` this asset belongs to — `storage/library.ts` holds that
- * `Capture`, in `chrome.storage.local`, and never the bytes themselves.
+ * `Capture`, in the local storage area, and never the bytes themselves.
  */
 export type FontAsset = {
   fontId: string;

@@ -1,13 +1,17 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Fixture-driven self-test for scripts/guard-storage.mjs — makes the guard's
-// own detection logic testable, per the M1-5 "Fix round 1" review: the guard
-// bites the reviewer's real bypass now, but that alone doesn't prove the
-// *other* realistic spellings are caught, or that legitimate prose/library.ts
-// usage stays clean. This file builds small fixture repos on disk (each just
-// the handful of files a given case needs, under `os.tmpdir()`) and calls
-// `scanRepo` directly against them — no need to spawn a child process or
-// touch the real repo tree.
+// Fixture-driven self-test for scripts/guard-storage.mjs.
+//
+// Fix round 3 rewrote this file for the raw-text-scanning design (see
+// guard-storage.mjs's own header for the full rationale): there is no
+// stripper left to test, so every case here builds a small fixture repo on
+// disk (each just the handful of files a given case needs, under
+// `os.tmpdir()`) and calls `scanRepo` directly against it, asserting on
+// violations found in *raw* source text. The three permanent regression
+// tests near the bottom of this file are the round-2 reviewer's exact
+// working exit-0 reproductions against the now-deleted stripper — they must
+// report a violation forever, because a raw-text scan has no code path left
+// that could hide them.
 //
 // Uses only Node built-ins (`node:test`, `node:assert/strict`, `node:fs`,
 // `node:os`, `node:path`) — no test framework dependency, consistent with
@@ -19,7 +23,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, sep } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { ALLOWED_LOCAL_PATH, GuardAnalysisError, scanRepo, stripNoise } from './guard-storage.mjs';
+import { ALLOWED_LOCAL_PATH, scanRepo } from './guard-storage.mjs';
 
 const tempRoots = [];
 
@@ -187,64 +191,7 @@ export async function writeState(state) {
 });
 
 // ---------------------------------------------------------------------------
-// Documentation prose must not trip the guard — this is the regression the
-// old lexical check never had to worry about, but a naive "scan raw text for
-// the substring chrome.storage.local" rewrite of the structural rule would
-// fail on the project's own real comments and test descriptions.
-// ---------------------------------------------------------------------------
-
-describe('comments and prose strings mentioning chrome.storage.local do not trip the guard', () => {
-  const SESSION_PATH = 'apps/extension/src/storage/session.ts';
-
-  it('a line comment mentioning chrome.storage.local is ignored', () => {
-    const violations = scanFixture({
-      [SESSION_PATH]: `// Font bytes must live in chrome.storage.session, never chrome.storage.local.
-export async function putFontAsset(asset) {
-  await chrome.storage.session.set({ x: asset });
-}`,
-    });
-    assert.deepEqual(violations, []);
-  });
-
-  it('a block comment mentioning chrome.storage.local is ignored', () => {
-    const violations = scanFixture({
-      [SESSION_PATH]: `/**
- * Store bytes. Only ever writes to chrome.storage.session, in
- * \`chrome.storage.local\`, and never the bytes themselves.
- */
-export async function putFontAsset(asset) {
-  await chrome.storage.session.set({ x: asset });
-}`,
-    });
-    assert.deepEqual(violations, []);
-  });
-
-  it('a test description string mentioning chrome.storage.local is ignored', () => {
-    const violations = scanFixture({
-      'apps/extension/src/storage/session.test.ts': `describe('session', () => {
-  it('writes font assets only to chrome.storage.session, never chrome.storage.local', async () => {
-    await chrome.storage.session.set({ x: 1 });
-  });
-});`,
-    });
-    assert.deepEqual(violations, []);
-  });
-
-  it('still catches a real violation on the very next line after such a comment', () => {
-    const violations = scanFixture({
-      [SESSION_PATH]: `// Font bytes must live in chrome.storage.session, never chrome.storage.local.
-export async function putFontAsset(asset) {
-  await chrome.storage.local.set({ x: asset });
-}`,
-    });
-    const hits = violationsFor(violations, SESSION_PATH);
-    assert.equal(hits.length, 1);
-    assert.equal(hits[0].line, 3);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// setAccessLevel — definitions vs. calls.
+// setAccessLevel — definitions vs. calls, and near-miss identifiers.
 // ---------------------------------------------------------------------------
 
 describe('setAccessLevel', () => {
@@ -265,6 +212,26 @@ describe('setAccessLevel', () => {
     });
     assert.equal(violations.length, 1);
     assert.equal(violations[0].rule, 'set-access-level');
+  });
+
+  it('a longer identifier that merely starts with setAccessLevel is not flagged', () => {
+    // e.g. a test helper's `setAccessLevelCallCount()` — the pattern requires
+    // `(` immediately (whitespace aside) after the literal word, which this
+    // is not, so raw-text scanning does not need a stripper to get this
+    // right.
+    const violations = scanFixture({
+      'apps/extension/src/storage/session.test.ts': `expect(handles.session.setAccessLevelCallCount()).toBe(0);`,
+    });
+    assert.deepEqual(violations, []);
+  });
+
+  it('prose naming setAccessLevel without a call is not flagged', () => {
+    // Mirrors the real session.ts header comment: names the method to say it
+    // must never be called, but never writes `setAccessLevel(`.
+    const violations = scanFixture({
+      'apps/extension/src/storage/session.ts': `// THIS MODULE MUST NEVER CALL chrome.storage.session.setAccessLevel.`,
+    });
+    assert.deepEqual(violations, []);
   });
 });
 
@@ -308,157 +275,102 @@ describe('packages/ is scanned', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Fix round 2 regression: a quote-bearing regex literal must never let
-// stripNoise swallow the rest of the file. This is the reviewer's exact
-// reproduction of the round-1 Critical bypass — a fixture with an
-// innocuous regex line (containing an unpaired quote) above a real
-// `chrome.storage.local.set(...)` violation used to make `scanRepo()`
-// return zero violations. It must not, ever again.
+// Raw-text scanning: prose/comments that spell out the forbidden API DO trip
+// the guard now, by design (see guard-storage.mjs's header, "PROSE RULE").
+// This is the deliberate trade-off round 3 made — no false negatives, a
+// handful of false positives that get reworded once. Pin the shape of that
+// trade-off down so a future change doesn't silently reintroduce a stripper
+// (and its fail-open risk) to make these "pass".
 // ---------------------------------------------------------------------------
 
-describe('fix round 2: a quote-bearing regex literal does not hide a later violation', () => {
+describe('raw-text scanning: prose spelling out the forbidden API is flagged, by design', () => {
   const SESSION_PATH = 'apps/extension/src/storage/session.ts';
 
-  it("an apostrophe inside /can't/ does not swallow the rest of the file", () => {
+  it('a line comment mentioning chrome.storage.local IS flagged (reword the prose instead)', () => {
     const violations = scanFixture({
-      [SESSION_PATH]: `const apostropheRe = /can't/;
+      [SESSION_PATH]: `// Font bytes must live in session storage, never chrome.storage.local.
 export async function putFontAsset(asset) {
-  await chrome.storage.local.set({ [asset.fontId]: asset });
+  await chrome.storage.session.set({ x: asset });
 }`,
     });
     const hits = violationsFor(violations, SESSION_PATH);
     assert.equal(hits.length, 1);
     assert.equal(hits[0].rule, 'local-outside-library');
-    assert.equal(hits[0].line, 3);
+    assert.equal(hits[0].line, 1);
   });
 
-  it('the input-sanitisation idiom /[\'"]/ does not swallow the rest of the file', () => {
+  it('rewording to avoid the literal spelling keeps the same file clean', () => {
     const violations = scanFixture({
-      [SESSION_PATH]: `const quoteRe = /['"]/;
+      [SESSION_PATH]: `// Font bytes must live in the session storage area, never the local one.
 export async function putFontAsset(asset) {
-  await chrome.storage.local.set({ [asset.fontId]: asset });
+  await chrome.storage.session.set({ x: asset });
+}`,
+    });
+    assert.deepEqual(violations, []);
+  });
+
+  it('still catches a real violation on the very next line after such a comment', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `// Font bytes must live in the session storage area, never the local one.
+export async function putFontAsset(asset) {
+  await chrome.storage.local.set({ x: asset });
 }`,
     });
     const hits = violationsFor(violations, SESSION_PATH);
     assert.equal(hits.length, 1);
-    assert.equal(hits[0].rule, 'local-outside-library');
     assert.equal(hits[0].line, 3);
   });
+});
 
-  it('the exact reviewer reproduction: both regexes together, then the swapped call', () => {
+// ---------------------------------------------------------------------------
+// Fix round 3 permanent regressions: the round-2 reviewer's exact working
+// exit-0 reproductions against the (now-deleted) stripper. Each of these
+// used to make `scanRepo()` return zero violations on a tree that has a real
+// one; a raw-text scan has no code path that could hide any of them, but
+// they stay here forever as the concrete proof of that, and as a tripwire if
+// anyone ever reintroduces a stripper.
+// ---------------------------------------------------------------------------
+
+describe('fix round 3: permanent regressions for the round-2 stripper bypasses', () => {
+  const SESSION_PATH = 'apps/extension/src/storage/session.ts';
+
+  it('=> missing from a regex-position heuristic no longer matters: arrow-function regex + real violation + later JSDoc', () => {
     const violations = scanFixture({
-      [SESSION_PATH]: `// sanitisation helpers used elsewhere in this module
-const apostropheRe = /can't/;
-const quoteRe = /['"]/;
+      [SESSION_PATH]: `const isTok = (s) => /can't/.test(s) ? '/*' : '';
 
 export async function putFontAsset(asset) {
   // BUG (simulated): should be chrome.storage.session
   await chrome.storage.local.set({ [asset.fontId]: asset });
+}
+
+/** jsdoc unrelated to the bug above, that a phantom-string bypass used to consume as its "closing" comment */
+export function unrelated() {}`,
+    });
+    const hits = violationsFor(violations, SESSION_PATH);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].rule, 'local-outside-library');
+  });
+
+  it('phantom-template-literal variant: regex with apostrophe, then a backtick inside a line comment', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `const isTok = (s) => /can't/.test(s);
+// a stray backtick in a comment: \`
+export async function putFontAsset(asset) {
+  await chrome.storage.local.set({ [asset.fontId]: asset });
 }`,
     });
     const hits = violationsFor(violations, SESSION_PATH);
     assert.equal(hits.length, 1);
     assert.equal(hits[0].rule, 'local-outside-library');
   });
-});
 
-// ---------------------------------------------------------------------------
-// Fix round 2: fail closed on anything stripNoise cannot safely resolve,
-// rather than silently scanning whatever it managed to get through.
-// ---------------------------------------------------------------------------
-
-describe('fix round 2: fails closed on unparseable constructs', () => {
-  const SESSION_PATH = 'apps/extension/src/storage/session.ts';
-
-  it('an unterminated template literal makes scanRepo throw GuardAnalysisError', () => {
-    assert.throws(
-      () =>
-        scanFixture({
-          [SESSION_PATH]: `const label = \`unterminated template literal
-export async function putFontAsset(asset) {
-  await chrome.storage.local.set({ [asset.fontId]: asset });
-}`,
-        }),
-      (err) => {
-        assert.ok(err instanceof GuardAnalysisError);
-        assert.match(err.message, /cannot safely analyse, refusing to pass/);
-        assert.match(err.message, new RegExp(SESSION_PATH.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-        return true;
-      },
-    );
-  });
-
-  it('an unterminated block comment makes scanRepo throw GuardAnalysisError', () => {
-    assert.throws(
-      () =>
-        scanFixture({
-          [SESSION_PATH]: `/* this comment never closes
-export async function putFontAsset(asset) {
-  await chrome.storage.local.set({ [asset.fontId]: asset });
-}`,
-        }),
-      (err) => {
-        assert.ok(err instanceof GuardAnalysisError);
-        assert.match(err.message, /cannot safely analyse, refusing to pass/);
-        return true;
-      },
-    );
-  });
-
-  it('stripNoise itself throws directly for an unterminated template literal', () => {
-    assert.throws(() => stripNoise('const x = `abc'), GuardAnalysisError);
-  });
-
-  it('stripNoise itself throws directly for an unterminated block comment', () => {
-    assert.throws(() => stripNoise('/* abc'), GuardAnalysisError);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// Fix round 2 Minor: the bracket-preserve check must not treat a plain
-// array literal's leading `[` as a computed-member access.
-// ---------------------------------------------------------------------------
-
-describe('fix round 2 minor: array literals are not mistaken for computed-member brackets', () => {
-  it('a plain array of strings does not get preserved as a member-access chain', () => {
+  it("single ordinary line hides the violation on its own: const put = (k, v) => /'/.test(k) && chrome.storage.local.set(...)", () => {
     const violations = scanFixture({
-      'apps/extension/src/storage/session.ts': `const words = ['chrome', 'storage', 'local'];`,
+      [SESSION_PATH]: `const put = (k, v) => /'/.test(k) && chrome.storage.local.set({ 'k': v });`,
     });
-    // The array holds the word "local" as a plain string element, not
-    // `chrome.storage.local` or `chrome.storage['local']` — no structural
-    // pattern should match it.
-    assert.deepEqual(violations, []);
+    const hits = violationsFor(violations, SESSION_PATH);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].rule, 'local-outside-library');
+    assert.equal(hits[0].line, 1);
   });
-});
-
-// ---------------------------------------------------------------------------
-// stripNoise itself: must never change the string's length, or every match
-// index found against the stripped text would point at the wrong offset in
-// the original when converted to a line number.
-// ---------------------------------------------------------------------------
-
-describe('stripNoise preserves string length (required for correct line numbers)', () => {
-  // Deliberately excludes unterminated constructs (a dangling block comment
-  // or template literal) — since fix round 2, those throw `GuardAnalysisError`
-  // instead of returning a same-length string; see the "fails closed on
-  // unparseable constructs" suite above for that behaviour.
-  const samples = [
-    'plain code, no comments or strings',
-    '// a line comment\nconst x = 1;',
-    '/* a block\n comment spanning lines */\nconst x = 1;',
-    `const x = 'a single-quoted string';`,
-    'const x = "a double-quoted string";',
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: intentional — plain string holding literal source text for stripNoise, not a mistaken template literal.
-    'const x = `a template ${literal} string`;',
-    `const x = 'it\\'s got an escape';`,
-    "chrome.storage['local']",
-    "/can't/",
-    '/[\'"]/',
-  ];
-
-  for (const sample of samples) {
-    it(`preserves length for: ${JSON.stringify(sample.slice(0, 40))}`, () => {
-      assert.equal(stripNoise(sample).length, sample.length);
-    });
-  }
 });

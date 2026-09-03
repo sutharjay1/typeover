@@ -17,7 +17,7 @@ describe('storage/session — font bytes and applied-CSS handles', () => {
     handles = installFakeChrome();
   });
 
-  it('writes font assets only to chrome.storage.session, never chrome.storage.local', async () => {
+  it('writes font assets only to the session storage area, never the local one', async () => {
     await putFontAsset({ fontId: 'inter-400-normal', format: 'woff2', base64: 'ZmFrZSBieXRlcw==' });
 
     expect(handles.local.snapshot()).toEqual({});
