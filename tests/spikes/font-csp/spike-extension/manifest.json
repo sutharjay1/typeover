@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Typeover CSP Spike (throwaway, not shipped)",
+  "description": "M1-1 spike-only extension: calls chrome.scripting.insertCSS from a real MV3 background service worker to test whether a target page's font-src CSP blocks a data: @font-face. Not part of the Typeover product build.",
+  "version": "0.0.1",
+  "permissions": ["scripting", "tabs"],
+  "host_permissions": ["http://localhost:4173/*", "https://github.com/*", "https://stripe.com/*"],
+  "background": {
+    "service_worker": "background.js"
+  }
+}
