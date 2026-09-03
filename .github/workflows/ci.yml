@@ -1,7 +1,7 @@
 name: CI
 
 # Gates every push (any branch) and pull request on the full check suite: lint, typecheck,
-# test, build, and the M0-5/M0-8 guards. This is the workflow a branch
+# test, build, and the M0-5/M0-8/M1-5 guards. This is the workflow a branch
 # protection rule should require (job: "checks").
 
 on:
@@ -56,3 +56,6 @@ jobs:
 
       - name: Guard license
         run: pnpm guard:license
+
+      - name: Guard storage
+        run: pnpm guard:storage

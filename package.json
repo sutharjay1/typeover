@@ -21,7 +21,8 @@
     "guard:core": "pnpm run guard:core:no-extension-apis && pnpm run guard:core:zero-deps",
     "guard:core:no-extension-apis": "node scripts/guard-core-no-extension-apis.mjs",
     "guard:core:zero-deps": "node scripts/guard-core-zero-deps.mjs",
-    "guard:license": "node scripts/guard-license.mjs"
+    "guard:license": "node scripts/guard-license.mjs",
+    "guard:storage": "node scripts/guard-storage.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.12",
