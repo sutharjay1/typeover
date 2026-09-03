@@ -73,7 +73,7 @@ Every script below is real, defined in the root
 | `pnpm guard:core:no-extension-apis` | `node scripts/guard-core-no-extension-apis.mjs` | Scans `packages/core/src` for `chrome.`/`browser.` references and fails if any are found. |
 | `pnpm guard:core:zero-deps` | `node scripts/guard-core-zero-deps.mjs` | Fails if `packages/core/package.json` has a non-empty `dependencies` field. |
 | `pnpm guard:license` | `node scripts/guard-license.mjs` | Fails if any first-party source file (`packages/*/src`, `apps/extension/entrypoints`, `apps/extension/wxt.config.ts`, `apps/web/build.mjs`, `scripts/`) is missing the `SPDX-License-Identifier: GPL-3.0-or-later` header in its first three lines. |
-| `pnpm guard:storage` | `node scripts/guard-storage.mjs` (plus its own self-test) | Enforces SPEC P0-5: `chrome.storage.local` may only be referenced in `apps/extension/src/storage/library.ts`, that file must not import from `storage/session.ts`, and `setAccessLevel` must never be called anywhere. Scans raw source text under `apps/extension/{src,entrypoints}` and `packages/` — see the next section for the one house rule this implies for anyone editing those files. |
+| `pnpm guard:storage` | `node scripts/guard-storage.mjs` (plus its own self-test) | Enforces SPEC P0-5: the extension's `storage.local` area may only be referenced in `apps/extension/src/storage/library.ts` — through *any* receiver (`chrome`, `browser`, `globalThis.chrome`, an alias) and any dot/optional-chain/bracket spelling — that file must not import from `storage/session.ts`, and `setAccessLevel` must never be called anywhere. Scans raw source text under `apps/**` and `packages/**` (excluding `node_modules`, `.wxt`, `.output`, `dist`, `coverage`) — see the next section for the one house rule this implies for anyone editing those files. |
 
 ## Why the guards exist
 
@@ -107,13 +107,20 @@ report zero violations on a tree that has a real one. A privacy guard that's
 occasionally too strict is an annoyance; one that's sometimes too lenient is
 a silent leak, so the guard now has no parser state to have a hole in.
 
-The one consequence: **never spell out `chrome.storage.local` (in any
-dot/bracket spelling) or a `setAccessLevel(...)` call verbatim in a comment,
-doc string, or test description** anywhere under `apps/extension/{src,
-entrypoints}` or `packages/`. The guard cannot tell such prose apart from
-real code, by design, so it will flag it the same way. Describe the
-forbidden thing without spelling it out instead — e.g. "the local storage
-area" instead of "chrome.storage.local".
+The rule is receiver-agnostic (a reviewer defeated an earlier round with
+`browser.storage.local`, which WXT makes available as an ambient global in
+every extension file), tolerates optional chaining (`chrome.storage?.local`),
+and covers `'`/`"`/backtick computed keys.
+
+The one consequence: **never spell out the token `storage` immediately
+followed by `local` (in any dot/optional-chain/bracket spelling, with or
+without a `chrome.`/`browser.` prefix) or a `setAccessLevel(...)` call
+verbatim in a comment, doc string, or test description** anywhere under
+`apps/**` or `packages/**`. The guard cannot tell such prose apart from real
+code, by design, so it will flag it the same way. Describe the forbidden
+thing without spelling it out instead — e.g. "the local storage area"
+instead of `chrome.storage.local`. (Files under `docs/`, `scripts/` and
+`tests/` are not scanned, so this document can name the API directly.)
 
 ## Running a single test
 

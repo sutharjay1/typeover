@@ -13,6 +13,14 @@
 // report a violation forever, because a raw-text scan has no code path left
 // that could hide them.
 //
+// Fix round 4 added suites for the five under-specified pattern gaps a
+// reviewer found once the pattern set became the sole line of defense:
+// receiver-agnostic matching (`browser.storage.local` and friends — the
+// resurrected P0 bypass), optional chaining, template-literal computed keys,
+// the widened scan scope (pinned in *both* directions — what must be scanned
+// and what must not), and the three `library.ts` import spellings a
+// `from`-only pattern missed.
+//
 // Uses only Node built-ins (`node:test`, `node:assert/strict`, `node:fs`,
 // `node:os`, `node:path`) — no test framework dependency, consistent with
 // this project's zero-runtime-deps guards.
@@ -155,6 +163,82 @@ export async function saveCapture() {
     assert.equal(hits.filter((v) => v.rule === 'session-import-in-library').length, 1);
   });
 
+  it('flags a re-export (export ... from)', () => {
+    const violations = scanFixture({
+      [ALLOWED_LOCAL_PATH]: `export { getFontAsset } from './session.js';`,
+    });
+    assert.equal(
+      violationsFor(violations, ALLOWED_LOCAL_PATH).filter(
+        (v) => v.rule === 'session-import-in-library',
+      ).length,
+      1,
+    );
+  });
+
+  it('flags a type-only import', () => {
+    const violations = scanFixture({
+      [ALLOWED_LOCAL_PATH]: `import type { FontAsset } from './session.js';`,
+    });
+    assert.equal(
+      violationsFor(violations, ALLOWED_LOCAL_PATH).filter(
+        (v) => v.rule === 'session-import-in-library',
+      ).length,
+      1,
+    );
+  });
+
+  // Fix round 4, MEDIUM: three direct spellings that a `from`-only pattern
+  // missed entirely.
+  it('flags a side-effect import (no `from`)', () => {
+    const violations = scanFixture({
+      [ALLOWED_LOCAL_PATH]: `import './session.js';`,
+    });
+    assert.equal(
+      violationsFor(violations, ALLOWED_LOCAL_PATH).filter(
+        (v) => v.rule === 'session-import-in-library',
+      ).length,
+      1,
+    );
+  });
+
+  it('flags a dynamic import()', () => {
+    const violations = scanFixture({
+      [ALLOWED_LOCAL_PATH]: `export async function load() {
+  const mod = await import('./session.js');
+  return mod;
+}`,
+    });
+    const hits = violationsFor(violations, ALLOWED_LOCAL_PATH).filter(
+      (v) => v.rule === 'session-import-in-library',
+    );
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].line, 2);
+  });
+
+  it('flags a require()', () => {
+    const violations = scanFixture({
+      [ALLOWED_LOCAL_PATH]: `const { getFontAsset } = require('./session');`,
+    });
+    assert.equal(
+      violationsFor(violations, ALLOWED_LOCAL_PATH).filter(
+        (v) => v.rule === 'session-import-in-library',
+      ).length,
+      1,
+    );
+  });
+
+  it('flags a template-literal dynamic import specifier', () => {
+    const violations = scanFixture({
+      [ALLOWED_LOCAL_PATH]: 'const mod = await import(`./session.js`);',
+    });
+    assert.equal(
+      violationsFor(violations, ALLOWED_LOCAL_PATH).filter(
+        (v) => v.rule === 'session-import-in-library',
+      ).length,
+      1,
+    );
+  });
+
   it('does not flag an import from an unrelated module', () => {
     const violations = scanFixture({
       [ALLOWED_LOCAL_PATH]: `import { parseCapture } from '@typeover/core';
@@ -261,7 +345,195 @@ describe('chrome-mock.ts is excluded from every check, by exact path', () => {
 });
 
 // ---------------------------------------------------------------------------
-// packages/ is scanned too, not just apps/extension.
+// Fix round 4, CRITICAL: the local-area rule is receiver-agnostic. `browser`
+// is an ambient global in every scanned file (WXT declares it in
+// `.wxt/types/imports.d.ts`, which the extension tsconfig includes), so
+// `browser.storage.local` is a live bypass, not a hypothetical Firefox
+// concern. Every receiver spelling must be caught, exactly as the
+// setAccessLevel rule has always been receiver-agnostic.
+// ---------------------------------------------------------------------------
+
+describe('fix round 4: the local-area rule is receiver-agnostic', () => {
+  const SESSION_PATH = 'apps/extension/src/storage/session.ts';
+
+  it('browser.storage.local.set(...) — the exact resurrected P0 bypass', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `export async function putFontAsset(asset) {
+  await browser.storage.local.set({ [asset.fontId]: asset });
+}`,
+    });
+    const hits = violationsFor(violations, SESSION_PATH);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].rule, 'local-outside-library');
+    assert.equal(hits[0].line, 2);
+  });
+
+  it('globalThis.chrome.storage.local.set(...)', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `globalThis.chrome.storage.local.set({ x: 1 });`,
+    });
+    assert.equal(violationsFor(violations, SESSION_PATH).length, 1);
+  });
+
+  it('self.browser.storage.local.set(...)', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `self.browser.storage.local.set({ x: 1 });`,
+    });
+    assert.equal(violationsFor(violations, SESSION_PATH).length, 1);
+  });
+
+  it("browser['storage']['local'].set(...)", () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `browser['storage']['local'].set({ x: 1 });`,
+    });
+    assert.equal(violationsFor(violations, SESSION_PATH).length, 1);
+  });
+
+  it("browser['storage'].local.set(...)", () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `browser['storage'].local.set({ x: 1 });`,
+    });
+    assert.equal(violationsFor(violations, SESSION_PATH).length, 1);
+  });
+
+  it('const { local } = browser.storage — destructure off a browser receiver', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `const { local } = browser.storage;
+local.set({ x: 1 });`,
+    });
+    const hits = violationsFor(violations, SESSION_PATH);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].line, 1);
+  });
+
+  it('const b = browser.storage; b.local.set(...) — alias off a browser receiver', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `const b = browser.storage;
+b.local.set({ x: 1 });`,
+    });
+    const hits = violationsFor(violations, SESSION_PATH);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].line, 2);
+  });
+
+  it('const { local: area } = globalThis.browser.storage — renamed destructure, chained receiver', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `const { local: area } = globalThis.browser.storage;
+area.set({ x: 1 });`,
+    });
+    assert.equal(violationsFor(violations, SESSION_PATH).length, 1);
+  });
+
+  it('a bare storage.local (no receiver at all) is caught', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `storage.local.set({ x: 1 });`,
+    });
+    assert.equal(violationsFor(violations, SESSION_PATH).length, 1);
+  });
+
+  it('setAccessLevel stays receiver-agnostic on a browser receiver', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `await browser.storage.session.setAccessLevel({ accessLevel: 'x' });`,
+    });
+    const hits = violationsFor(violations, SESSION_PATH);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].rule, 'set-access-level');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Fix round 4, HIGH: optional chaining is an innocent spelling, so `?.` must
+// be accepted everywhere `.` is.
+// ---------------------------------------------------------------------------
+
+describe('fix round 4: optional chaining does not bypass the guard', () => {
+  const SESSION_PATH = 'apps/extension/src/storage/session.ts';
+
+  it('chrome.storage?.local.set(...)', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `await chrome.storage?.local.set({ x: 1 });`,
+    });
+    assert.equal(violationsFor(violations, SESSION_PATH).length, 1);
+  });
+
+  it('chrome?.storage?.local?.set(...)', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `await chrome?.storage?.local?.set({ x: 1 });`,
+    });
+    assert.equal(violationsFor(violations, SESSION_PATH).length, 1);
+  });
+
+  it("chrome.storage?.['local'].set(...)", () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `await chrome.storage?.['local'].set({ x: 1 });`,
+    });
+    assert.equal(violationsFor(violations, SESSION_PATH).length, 1);
+  });
+
+  it('const s = browser?.storage; s?.local.set(...)', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `const s = browser?.storage;
+s?.local.set({ x: 1 });`,
+    });
+    const hits = violationsFor(violations, SESSION_PATH);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].line, 2);
+  });
+
+  it('sess?.setAccessLevel(...)', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `sess?.setAccessLevel({ accessLevel: 'x' });`,
+    });
+    const hits = violationsFor(violations, SESSION_PATH);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].rule, 'set-access-level');
+  });
+
+  it("sess?.['setAccessLevel'](...)", () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: `sess?.['setAccessLevel']({ accessLevel: 'x' });`,
+    });
+    const hits = violationsFor(violations, SESSION_PATH);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].rule, 'set-access-level');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Fix round 4, MEDIUM: template-literal computed keys.
+// ---------------------------------------------------------------------------
+
+describe('fix round 4: template-literal computed keys are caught', () => {
+  const SESSION_PATH = 'apps/extension/src/storage/session.ts';
+
+  it('chrome.storage[`local`].set(...)', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: 'await chrome.storage[`local`].set({ x: 1 });',
+    });
+    assert.equal(violationsFor(violations, SESSION_PATH).length, 1);
+  });
+
+  it('browser[`storage`][`local`].set(...)', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: 'await browser[`storage`][`local`].set({ x: 1 });',
+    });
+    assert.equal(violationsFor(violations, SESSION_PATH).length, 1);
+  });
+
+  it('sess[`setAccessLevel`](...)', () => {
+    const violations = scanFixture({
+      [SESSION_PATH]: 'await sess[`setAccessLevel`]({ accessLevel: 1 });',
+    });
+    const hits = violationsFor(violations, SESSION_PATH);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].rule, 'set-access-level');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Fix round 4, HIGH: scan scope. All first-party source under apps/** and
+// packages/**, and nothing generated. The boundary is pinned in both
+// directions — what must be scanned, and what must not be.
 // ---------------------------------------------------------------------------
 
 describe('packages/ is scanned', () => {
@@ -271,6 +543,52 @@ describe('packages/ is scanned', () => {
     });
     assert.equal(violations.length, 1);
     assert.equal(violations[0].file, 'packages/core/src/oops.ts');
+  });
+});
+
+describe('fix round 4: scan scope covers all first-party source under apps/ and packages/', () => {
+  const VIOLATION = `browser.storage.local.set({ x: 1 });`;
+
+  for (const relPath of [
+    'apps/extension/src/storage/session.ts',
+    'apps/extension/entrypoints/background.ts',
+    'apps/extension/entrypoints/popup/main.ts',
+    'apps/extension/wxt.config.ts',
+    'apps/extension/vitest.config.ts',
+    'apps/web/build.mjs',
+    'apps/web/src/thing.ts',
+    'apps/some-future-app/index.cjs',
+    'packages/core/src/oops.ts',
+  ]) {
+    it(`scans ${relPath}`, () => {
+      const violations = scanFixture({ [relPath]: VIOLATION });
+      assert.equal(violations.length, 1, `expected ${relPath} to be scanned`);
+      assert.equal(violations[0].file, relPath);
+    });
+  }
+
+  for (const relPath of [
+    'apps/extension/node_modules/some-pkg/index.js',
+    'apps/extension/.wxt/types/imports.d.ts',
+    'apps/extension/.output/chrome-mv3/background.js',
+    'apps/extension/coverage/lcov-report/block.js',
+    'apps/web/dist/bundle.js',
+    'packages/core/dist/index.js',
+    'scripts/guard-something.mjs',
+    'tests/e2e/apply.spec.ts',
+    'playwright.config.ts',
+  ]) {
+    it(`does not scan ${relPath}`, () => {
+      const violations = scanFixture({ [relPath]: VIOLATION });
+      assert.deepEqual(violations, [], `expected ${relPath} to be out of scan scope`);
+    });
+  }
+
+  it('a non-source file under a scanned directory is ignored', () => {
+    const violations = scanFixture({
+      'apps/web/content/privacy.md': `We never call chrome.storage.local.set(...) with font bytes.`,
+    });
+    assert.deepEqual(violations, []);
   });
 });
 
