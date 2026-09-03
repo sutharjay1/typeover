@@ -1,0 +1,67 @@
+name: Bug report
+description: Report something in Typeover that isn't working as expected.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. If this is about a specific site where
+        capturing or applying a font went wrong, please use the **Font capture/apply
+        problem** template instead — it asks for the details that actually help debug that
+        class of issue.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug you ran into.
+      placeholder: Tell us what happened.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Steps so we can reproduce the behavior.
+      placeholder: |
+        1. Go to '...'
+        2. Click on '...'
+        3. See error
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      description: e.g. Chrome 128.0.6613.84
+      placeholder: Chrome 128.0.6613.84
+    validations:
+      required: true
+
+  - type: input
+    id: extension-version
+    attributes:
+      label: Typeover extension version
+      description: Found on the extension's details page (chrome://extensions).
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Screenshots, console errors, or anything else that might help.
+    validations:
+      required: false

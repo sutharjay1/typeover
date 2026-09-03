@@ -1,0 +1,88 @@
+name: Font capture/apply problem
+description: Capturing or applying typography on a specific site went wrong (tofu, wrong font, failed capture, failed revert).
+title: "[Font]: "
+labels:
+  - font-compatibility
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is the most useful bug report you can file for Typeover — capturing
+        typography from one site and applying it to another is the core feature, and it's
+        the thing most likely to break on any given pair of sites. The fields below are
+        the details we need to reproduce it; please fill in as many as you can.
+
+  - type: input
+    id: source-url
+    attributes:
+      label: Source site URL
+      description: The page you captured typography *from*. Include the full URL.
+      placeholder: https://example.com/some-page
+    validations:
+      required: true
+
+  - type: input
+    id: target-url
+    attributes:
+      label: Target site URL
+      description: The page you applied the captured typography *to*. Include the full URL.
+      placeholder: https://example.org/another-page
+    validations:
+      required: true
+
+  - type: dropdown
+    id: failure-mode
+    attributes:
+      label: What went wrong?
+      description: Pick the option that best matches what you saw.
+      options:
+        - Tofu / missing glyphs (boxes instead of characters)
+        - Wrong font applied (not what was captured)
+        - Capture failed (nothing was captured, or an error occurred)
+        - Revert failed (original typography didn't come back)
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: failure-details
+    attributes:
+      label: Describe what you saw
+      description: What happened, and what you expected instead. If you picked "Other" above, describe the failure mode here.
+    validations:
+      required: true
+
+  - type: input
+    id: font-names
+    attributes:
+      label: Font name(s) involved
+      description: The font family name(s) shown in the capture/apply UI, if known.
+      placeholder: e.g. "Inter", "Helvetica Neue", "system-ui fallback"
+    validations:
+      required: false
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      description: e.g. Chrome 128.0.6613.84
+      placeholder: Chrome 128.0.6613.84
+    validations:
+      required: true
+
+  - type: input
+    id: extension-version
+    attributes:
+      label: Typeover extension version
+      description: Found on the extension's details page (chrome://extensions).
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Screenshots (of the tofu/wrong rendering), console errors, or anything else that would help.
+    validations:
+      required: false
