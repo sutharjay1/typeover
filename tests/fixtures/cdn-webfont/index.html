@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cross-origin CDN webfont fixture</title>
+    <style>
+      /*
+       * M3-1. A webfont loaded from a DIFFERENT ORIGIN that permits it with
+       * `Access-Control-Allow-Origin: *` — the shape of every Google Fonts
+       * page, where the CSS comes from fonts.googleapis.com and the font
+       * file from fonts.gstatic.com, which answers `access-control-allow-
+       * origin: *`.
+       *
+       * The origin is real, not simulated. `http://127.0.0.1:4173` and
+       * `http://localhost:4173` are distinct origins served by the same
+       * tests/server.mjs process, so the browser applies genuine CORS to this
+       * @font-face load AND to the content script's later re-fetch of the same
+       * URL. The permissive header comes from that server's EXTRA_HEADERS
+       * entry for `cdn-assets`.
+       *
+       * WHAT THIS FIXTURE PROVES: that a cross-origin font file served with a
+       * permissive CORS header is fetchable from the source page's content
+       * script under the page's own grant. That is the mechanism the "Google
+       * Fonts CDN fonts fetch successfully" acceptance criterion is about.
+       *
+       * WHAT IT DOES NOT PROVE: anything about fonts.gstatic.com
+       * specifically. It does not exercise Google's redirects, their HTTP/3
+       * stack, their UA-conditional CSS, or the possibility that they change
+       * their CORS posture. Pointing an e2e at the live CDN would prove those
+       * and would also make CI depend on Google's uptime and on the network
+       * being reachable — the tests/fixtures/google-fonts/ fixture carries a
+       * long-standing note saying exactly that, and no test may navigate to it
+       * and let a live request decide an outcome. This fixture is the
+       * deterministic stand-in; the real-CDN case belongs in a manual or
+       * nightly check, not in `pnpm test:e2e`.
+       */
+      @font-face {
+        font-family: 'Typeover CDN Sans';
+        src: url('http://127.0.0.1:4173/cdn-assets/typeover-test-sans.woff2') format('woff2');
+        font-weight: 400;
+        font-style: normal;
+        font-display: block;
+      }
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 2rem;
+      }
+      #sample {
+        font-family: 'Typeover CDN Sans', sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Cross-origin CDN webfont fixture</h1>
+    <p id="sample">
+      ABC ABC ABC - styled with a cross-origin @font-face served with a permissive CORS header.
+    </p>
+  </body>
+</html>

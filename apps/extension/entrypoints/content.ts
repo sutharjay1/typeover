@@ -49,6 +49,7 @@
 // per-mode manifest would need. The whole static list goes away when M4
 // replaces it with `chrome.scripting.registerContentScripts`.
 import { captureDependencies, createCaptureMessageHandler } from '../src/capture/execute.js';
+import { createFontFetchMessageHandler, fontFetchContext } from '../src/fonts/index.js';
 import { registerMessageRouter } from '../src/messaging/guards.js';
 
 export default defineContentScript({
@@ -63,6 +64,26 @@ export default defineContentScript({
     // The dependency thunk closes over `window` and is re-run per request so
     // each capture is stamped with its own `capturedAt` and reads the
     // document as it is at that moment.
-    registerMessageRouter(createCaptureMessageHandler(() => captureDependencies(window)));
+    //
+    // ONE `registerMessageRouter` CALL, and it must stay one. That function's
+    // listener returns `true` ("a response is coming") unconditionally, for
+    // every message, and Chrome delivers the first `sendResponse` to win — so
+    // a second router registered here would race this one and its
+    // `unknown-message-type` reply would sometimes beat a real response. New
+    // content-script endpoints are therefore composed onto this single
+    // handler, as M3-1's font fetcher is below: `createFontFetchMessageHandler`
+    // answers `font/fetch-request` and delegates every other type to the
+    // capture handler, which stays the terminal one.
+    //
+    // The font fetch runs HERE, in the page's own context, and not in the
+    // service worker — SPEC §6.4 and FONT-LICENSING.md both turn on that: only
+    // this context inherits the CORS grant the page's own font loading already
+    // relies on.
+    registerMessageRouter(
+      createFontFetchMessageHandler(
+        fontFetchContext(window),
+        createCaptureMessageHandler(() => captureDependencies(window)),
+      ),
+    );
   },
 });

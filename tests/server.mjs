@@ -54,7 +54,47 @@ const EXTRA_HEADERS = {
   'permissive-csp': {
     'Content-Security-Policy': "font-src 'self' data:",
   },
+  // M3-1: the CORS-PERMITTING font CDN. Stands in for fonts.gstatic.com,
+  // which answers `access-control-allow-origin: *` on its font files — that
+  // header, and nothing else, is what makes a cross-origin webfont loadable
+  // by a page and re-fetchable by a content script running in it.
+  //
+  // Cross-origin is real here, not simulated: `http://127.0.0.1:4173` and
+  // `http://localhost:4173` are different origins served by this one process,
+  // so a fixture page on `localhost` fetching from `127.0.0.1` is a genuine
+  // cross-origin request that Chromium subjects to real CORS.
+  //
+  // The `Cache-Control` overrides the `no-store` default below (this object is
+  // spread last) so that a font the fixture page has already loaded is
+  // actually in the HTTP cache when the content script re-fetches it — the
+  // property SPEC §6.4 relies on, and something the default would make
+  // untestable.
+  'cdn-assets': {
+    'Access-Control-Allow-Origin': '*',
+    'Cache-Control': 'public, max-age=300',
+  },
 };
+
+// M3-1: redirect routes, for the "a font URL 302s somewhere else" case that
+// real CDNs produce constantly. Keyed by exact request pathname.
+/** @type {Record<string, string>} */
+const REDIRECTS = {
+  // Same-origin hop.
+  '/redirect-assets/typeover-test-sans.woff2': '/assets/typeover-test-sans.woff2',
+  // Cross-origin hop, to the CORS-permitting stand-in CDN. `fetch` applies the
+  // CORS check at EVERY hop, so this only succeeds because the final response
+  // carries the header — which is exactly the property under test.
+  '/redirect-assets/cross-origin.woff2':
+    'http://127.0.0.1:4173/cdn-assets/typeover-test-sans.woff2',
+};
+
+// M3-1: how many times each pathname has been served, readable at
+// `/__requests?path=...`. A cache HIT is invisible from the client side — the
+// response looks identical whether it came from the network or the disk cache
+// — so the only honest way to assert "the re-fetch did not go to the network"
+// is to ask the server whether it saw a second request.
+/** @type {Map<string, number>} */
+const requestCounts = new Map();
 
 /**
  * @param {string} path
@@ -79,6 +119,40 @@ export const server = createServer((req, res) => {
 async function handleRequest(req, res) {
   const url = new URL(req.url ?? '/', `http://localhost:${PORT}`);
   let pathname = decodeURIComponent(url.pathname);
+
+  // Read-only introspection, before anything is counted, so asking the
+  // question never changes the answer.
+  if (pathname === '/__requests') {
+    const path = url.searchParams.get('path') ?? '';
+    res
+      .writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+        // Same-process, different-origin reads (127.0.0.1 vs localhost) have
+        // to be allowed for a test to ask about either origin's traffic.
+        'Access-Control-Allow-Origin': '*',
+      })
+      .end(JSON.stringify({ path, count: requestCounts.get(path) ?? 0 }));
+    return;
+  }
+
+  requestCounts.set(pathname, (requestCounts.get(pathname) ?? 0) + 1);
+
+  const redirectTo = REDIRECTS[pathname];
+  if (redirectTo !== undefined) {
+    res
+      .writeHead(302, {
+        Location: redirectTo,
+        'Cache-Control': 'no-store',
+        // The redirect response itself is subject to CORS when the request is
+        // cross-origin, so it needs the header too — a CDN that redirects
+        // sends one on both hops.
+        'Access-Control-Allow-Origin': '*',
+      })
+      .end();
+    return;
+  }
+
   if (pathname.endsWith('/')) pathname += 'index.html';
 
   const filePath = normalize(join(FIXTURES_ROOT, pathname));

@@ -317,8 +317,17 @@ export function runCapture(resolveDependencies: () => CaptureDependencies): Capt
  * unconditionally), and Chrome delivers the first `sendResponse` to win. So a
  * second `registerMessageRouter` call in this same content script would race
  * this one, and this handler's `unknown-message-type` would sometimes beat
- * the real apply response. Apply belongs in THIS handler as another branch,
- * not in a second router.
+ * the real apply response. Apply belongs on the SAME router as this one, not
+ * in a second router.
+ *
+ * M3-1 took that route without editing this file: `fonts/message.ts`'s
+ * `createFontFetchMessageHandler` WRAPS this handler, answering
+ * `font/fetch-request` itself and delegating everything else here, and
+ * `entrypoints/content.ts` still calls `registerMessageRouter` exactly once.
+ * So this handler is now the TERMINAL one in a chain rather than the only one
+ * — its `unknown-message-type` still means "no route for this type in the
+ * content script", but only after every wrapper has declined. Apply can be
+ * added the same way, or as another branch here.
  */
 export function createCaptureMessageHandler(
   resolveDependencies: () => CaptureDependencies,
@@ -329,7 +338,7 @@ export function createCaptureMessageHandler(
       type: 'error',
       error: {
         code: 'unknown-message-type',
-        message: `the content script routes capture/request only; it was sent ${message.type}`,
+        message: `the content script has no route for ${message.type}`,
       },
     };
   };

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cached cross-origin CDN webfont fixture</title>
+    <style>
+      /*
+       * M3-1, the CACHE-HIT case. Identical in shape to index.html in this
+       * directory but pointing at its OWN font file, so that the fixture
+       * server's per-path request counter for `cached.woff2` is touched by
+       * exactly one test and a "did a second request reach the network?"
+       * assertion cannot be raced by another test running in parallel.
+       *
+       * The `cdn-assets` responses carry `Cache-Control: public, max-age=300`
+       * (tests/server.mjs), overriding that server's `no-store` default, so
+       * this page's own @font-face load populates the HTTP cache and the
+       * content script's later fetch of the same URL can be served from it.
+       */
+      @font-face {
+        font-family: 'Typeover Cached CDN Sans';
+        src: url('http://127.0.0.1:4173/cdn-assets/cached.woff2') format('woff2');
+        font-weight: 400;
+        font-style: normal;
+        font-display: block;
+      }
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 2rem;
+      }
+      #sample {
+        font-family: 'Typeover Cached CDN Sans', sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Cached cross-origin CDN webfont fixture</h1>
+    <p id="sample">
+      ABC ABC ABC - styled with a cross-origin @font-face served with a permissive CORS header.
+    </p>
+  </body>
+</html>
