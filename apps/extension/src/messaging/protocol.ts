@@ -17,6 +17,10 @@
 //     `@font-face` source's bytes, fetched under that page's own CORS grant
 //     (SPEC §6.4). The one round trip that MUST originate a network request in
 //     the content script and never in the service worker.
+//   - Google Fonts fallback (M3-5): a content script is asked to fetch one
+//     face's stylesheet from fonts.googleapis.com — SPEC §6.4 rung 2, under
+//     §8.3's user-initiated carve-out. The request message IS the user action:
+//     nothing in the extension's lifecycle sends it, and a page cannot.
 //   - apply: popup asks the background worker to read a stored capture's
 //     bytes back out of session storage and inject them into a target tab
 //     (design doc §6, "popup: Apply").
@@ -36,8 +40,9 @@
 // `apply/response` failure path (a `blocked-by-target-csp`-flavoured
 // `MessageError`, once M4 produces one) carries that outcome instead of a
 // dedicated message shape.
-import type { Capture, TypeRole } from '@typeover/core';
+import type { Capture, FontStyle, TypeRole } from '@typeover/core';
 import type { FontFetchFailureKind } from '../fonts/fetch.js';
+import type { GoogleFontsLoadFailureKind } from '../fonts/google.js';
 
 // ---------------------------------------------------------------------------
 // Errors
@@ -153,6 +158,86 @@ export type FontFetchFailureReport = {
 export type FontFetchResponseMessage =
   | { type: 'font/fetch-response'; ok: true; report: FontFetchReport }
   | { type: 'font/fetch-response'; ok: false; failure: FontFetchFailureReport };
+
+// ---------------------------------------------------------------------------
+// Google Fonts fallback (M3-5)
+// ---------------------------------------------------------------------------
+
+/**
+ * Sent to the content script of the page rung 2 will serve, asking it to
+ * fetch one face's Google Fonts stylesheet — SPEC §6.4 rung 2, under SPEC
+ * §8.3's user-initiated carve-out.
+ *
+ * THIS MESSAGE IS THE USER ACTION, and that is the whole design. Nothing in
+ * the extension's own lifecycle sends it: no page load, no capture, no
+ * background task. It originates from an extension context acting on
+ * something the user clicked, and a web page cannot originate it at all
+ * (`externally_connectable` is not declared, so `chrome.runtime.onMessage`
+ * is not reachable from a page). See `fonts/google.ts`'s header.
+ *
+ * The three fields are the FACE, not a URL — deliberately. A sender cannot
+ * name the address to be fetched: `@typeover/core` builds that from its own
+ * verified catalogue, so no message can point this extension at an arbitrary
+ * host, and no message can reach a commercial family Google would otherwise
+ * serve from its restricted delivery path. The timeout is module policy in
+ * `fonts/google.ts`, not a request field, for the reason
+ * `FontFetchRequestMessage` gives.
+ */
+export type FontGoogleRequestMessage = {
+  type: 'font/google-request';
+  /** `FontDescriptor.family`, matched against core's catalogue by identity fold. */
+  family: string;
+  /** `FontDescriptor.weight`. Matched exactly — Google's endpoint 400s on a weight a family lacks. */
+  weight: number;
+  style: FontStyle;
+};
+
+/**
+ * The stylesheet, as CSS TEXT.
+ *
+ * Unlike `FontFetchReport`, this response carries the actual payload, and it
+ * can: `chrome.runtime` messaging serialises as JSON, which mangles an
+ * `ArrayBuffer` into `{}` but carries a string intact. So rung 2 has none of
+ * rung 1's message-boundary problem — no base64 envelope to design, nothing
+ * for M4 to reassemble. `css` goes straight into an `insertCSS` payload.
+ *
+ * It is already validated when it arrives: the content script ran it through
+ * `@typeover/core`'s `sanitizeGoogleFontsStylesheet`, which accepts nothing
+ * but `@font-face` blocks whose every `url()` resolves to fonts.gstatic.com,
+ * and REBUILDS the text from what it checked.
+ */
+export type FontGoogleStylesheet = {
+  /** The CSS2 URL the stylesheet came from — what goes in `TransferOutcome.url`. */
+  url: string;
+  css: string;
+  faceCount: number;
+};
+
+/**
+ * A rung-2 failure on the wire. `kind` is `fonts/google.ts`'s closed
+ * `GoogleFontsLoadFailureKind`; `message` is the user-facing sentence (P0-6).
+ *
+ * `decidedLocally` is not diagnostics. It says whether this verdict cost a
+ * network request, which is the property SPEC §8.3 constrains and the one
+ * M3-5's acceptance criteria measure — a caller (and a test) can assert "no
+ * egress happened" from the response itself rather than by inspecting a
+ * network log.
+ */
+export type FontGoogleFailureReport = {
+  kind: GoogleFontsLoadFailureKind;
+  message: string;
+  decidedLocally: boolean;
+};
+
+/**
+ * A face rung 2 cannot serve comes back on this response's own `ok: false`
+ * branch, never as a `ProtocolErrorMessage` — the handler understood the
+ * request perfectly. And it is emphatically NOT a rung-4 verdict: rung 3 is
+ * still untried. See `fonts/google.ts`'s failure union.
+ */
+export type FontGoogleResponseMessage =
+  | { type: 'font/google-response'; ok: true; stylesheet: FontGoogleStylesheet }
+  | { type: 'font/google-response'; ok: false; failure: FontGoogleFailureReport };
 
 // ---------------------------------------------------------------------------
 // Font storage (M3-4)
@@ -310,6 +395,8 @@ export type TypeoverMessage =
   | CaptureResponseMessage
   | FontFetchRequestMessage
   | FontFetchResponseMessage
+  | FontGoogleRequestMessage
+  | FontGoogleResponseMessage
   | FontStoreRequestMessage
   | FontStoreResponseMessage
   | ApplyRequestMessage
@@ -331,6 +418,7 @@ export type TypeoverMessageType = TypeoverMessage['type'];
 export type MessageContract = {
   'capture/request': { request: CaptureRequestMessage; response: CaptureResponseMessage };
   'font/fetch-request': { request: FontFetchRequestMessage; response: FontFetchResponseMessage };
+  'font/google-request': { request: FontGoogleRequestMessage; response: FontGoogleResponseMessage };
   'font/store-request': { request: FontStoreRequestMessage; response: FontStoreResponseMessage };
   'apply/request': { request: ApplyRequestMessage; response: ApplyResponseMessage };
   'revert/request': { request: RevertRequestMessage; response: RevertResponseMessage };

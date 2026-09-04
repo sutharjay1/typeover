@@ -37,6 +37,17 @@ not a mistake in the test.
 | github.com (live, 2026-09-03) | `font-src github.githubassets.com` (no `'self'`, no `data:`) | **Blocked** |
 | stripe.com (live, 2026-09-03) | `font-src https://b.stripecdn.com 'self'` (no `data:`) | **Blocked** |
 
+**Follow-up (M3-5):** the obvious next question — does rung 2 (Google Fonts) die to the same
+`font-src` that kills rung 1? — is answered in
+[`2026-09-google-fonts-csp.md`](./2026-09-google-fonts-csp.md). Short version: **they are governed
+by the same directive but are not a single point of failure, and neither dominates.** Both fail on
+`font-src 'self'` and on a bare `default-src 'self'`; rung 1 renders where rung 2 is blocked
+(`font-src 'self' data:`), and rung 2 renders where rung 1 is blocked (`font-src 'self' <font CDN>`,
+which is what every site that uses Google Fonts sends). That spike also records a finding this one's
+guidance for M4-7 should be read alongside: `document.fonts.check()` returns `true` when the family
+is not declared at all, so it is only a usable block detector in the case this spike measured (the
+face exists and errored), not in the case where the rule never took effect.
+
 **Raw evidence:** the full per-target JSON results (base64 font payloads elided) are committed at
 [`docs/spikes/evidence/2026-09-font-src-csp.json`](./evidence/2026-09-font-src-csp.json), written
 directly by the harness on every `pnpm spike:csp` run — this file, not the condensed prose below,

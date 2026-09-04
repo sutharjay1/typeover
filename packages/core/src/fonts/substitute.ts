@@ -220,6 +220,26 @@ export type FreeFontTarget = {
    * on Google Fonts needs a delivery route designed for it before it can be
    * listed here. This is why, for example, Microsoft's Selawik (SIL OFL 1.1,
    * metric-compatible with Segoe UI, and otherwise an ideal target) is absent.
+   *
+   * ONE NOTION, TWO RECORDINGS. Since M3-5, `fonts/google.ts` holds the
+   * catalogue that makes this flag operational — the verified family list and
+   * the CSS2 URL rung 2 actually uses. This field is not a second opinion
+   * about it: `google.test.ts` asserts every `FreeSubstituteFamily` appears in
+   * `GOOGLE_FONTS_CATALOGUE`, so the two cannot drift. This field stays
+   * because a reviewer reading a target row should see the claim inline
+   * rather than having to cross-reference another file, and because it is the
+   * field the "how to add a target" procedure below tells a contributor to
+   * fill in.
+   *
+   * A WARNING FOR THAT PROCEDURE, learned the expensive way in M3-5: "I
+   * searched fonts.google.com and got a result" is NOT sufficient evidence.
+   * The public CSS2 endpoint answers 200 for Helvetica, Helvetica Neue,
+   * Proxima Nova, Times New Roman, Georgia, Avenir and Consolas — every one
+   * of them a row in the table below — plus Verdana, which is not a row.
+   * It serves them from Google's RESTRICTED product-licensed path
+   * (`gstatic.com/l/font?kit=…`) rather than the open catalogue's
+   * (`gstatic.com/s/…`). See google.ts's header for the check that
+   * distinguishes them.
    */
   onGoogleFonts: boolean;
   metrics: FontMetrics;

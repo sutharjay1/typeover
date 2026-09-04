@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Font-CDN-allowing CSP fixture</title>
+    <!--
+      M3-5. The server (tests/server.mjs) sends a real
+      `Content-Security-Policy: font-src 'self' http://127.0.0.1:4173`
+      response header for this route.
+
+      THIS IS THE SHAPE EVERY SITE THAT ITSELF USES A THIRD-PARTY FONT CDN
+      SENDS. A page using Google Fonts writes `font-src 'self'
+      https://fonts.gstatic.com`; this fixture is that, with the local
+      cross-origin stand-in (127.0.0.1:4173, a genuinely different origin from
+      the localhost:4173 this page is served from) in gstatic's place.
+
+      Its job in the M3-5 spike is to be the case where the two rungs
+      DISAGREE IN RUNG 2'S FAVOUR:
+
+        - rung 1 (a `data:` @font-face) is BLOCKED, because `data:` is absent
+          from the source list — exactly the M1-1 finding.
+        - rung 2 (an @font-face, or an @import, naming the font CDN) is
+          ALLOWED, because the CDN's origin is named.
+
+      That combination is what makes rung 2 worth having rather than a second
+      way to lose: it is not a general escape from rung 1's CSP problem, but
+      it is not subject to the same one either. The mirror-image case is
+      tests/fixtures/permissive-csp/ (`font-src 'self' data:`), where rung 1
+      renders and rung 2 is blocked.
+
+      No <meta http-equiv> mirror here, deliberately. The M1-1 spike measured
+      that real sites (github.com, stripe.com) deliver CSP as a response
+      header only, and the earlier fixtures' meta tags exist as a
+      static-viewing convenience that has to be kept in sync by hand. A
+      fixture added after that finding does not need the second copy; the
+      header is the enforcement mechanism and the only one.
+    -->
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 2rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Font-CDN-allowing CSP fixture (font-src 'self' http://127.0.0.1:4173)</h1>
+    <p>No page content depends on a custom font; the M3-5 spike injects its own probes here.</p>
+  </body>
+</html>

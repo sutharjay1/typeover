@@ -54,6 +54,23 @@ const EXTRA_HEADERS = {
   'permissive-csp': {
     'Content-Security-Policy': "font-src 'self' data:",
   },
+  // M3-5: the shape every site that itself uses a third-party font CDN sends
+  // (`font-src 'self' https://fonts.gstatic.com`), with the local
+  // cross-origin stand-in in gstatic's place. `data:` is absent, so rung 1 is
+  // blocked here while rung 2 is allowed — the mirror image of
+  // `permissive-csp` above, and the case that shows the two rungs fail
+  // independently rather than together. See tests/fixtures/font-cdn-csp/.
+  'font-cdn-csp': {
+    'Content-Security-Policy': "font-src 'self' http://127.0.0.1:4173",
+  },
+  // M3-5: same font-src allowance, but `default-src 'self'` now covers
+  // style-src, so a cross-origin STYLESHEET is blocked while the font file it
+  // would have named is not. Isolates rung 2's first CSP hurdle (fetching
+  // fonts.googleapis.com's CSS) from its second (fetching gstatic's binary),
+  // which rung 1 does not have at all. See tests/fixtures/import-style-csp/.
+  'import-style-csp': {
+    'Content-Security-Policy': "default-src 'self'; font-src 'self' http://127.0.0.1:4173",
+  },
   // M3-1: the CORS-PERMITTING font CDN. Stands in for fonts.gstatic.com,
   // which answers `access-control-allow-origin: *` on its font files — that
   // header, and nothing else, is what makes a cross-origin webfont loadable

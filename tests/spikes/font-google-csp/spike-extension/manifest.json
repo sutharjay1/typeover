@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Typeover Google Fonts CSP Spike (throwaway, not shipped)",
+  "description": "M3-5 spike-only extension: calls chrome.scripting.insertCSS from a real MV3 background service worker to measure whether a target page's CSP blocks rung 2 (a Google-Fonts-shaped cross-origin @font-face, and an @import of a cross-origin stylesheet) the way it blocks rung 1's data: font. Not part of the Typeover product build.",
+  "version": "0.0.1",
+  "permissions": ["scripting", "tabs"],
+  "host_permissions": ["http://localhost:4173/*", "https://example.com/*", "https://github.com/*"],
+  "background": {
+    "service_worker": "background.js"
+  }
+}

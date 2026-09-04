@@ -49,7 +49,12 @@
 // per-mode manifest would need. The whole static list goes away when M4
 // replaces it with `chrome.scripting.registerContentScripts`.
 import { captureDependencies, createCaptureMessageHandler } from '../src/capture/execute.js';
-import { createFontFetchMessageHandler, fontFetchContext } from '../src/fonts/index.js';
+import {
+  createFontFetchMessageHandler,
+  createGoogleFontsMessageHandler,
+  fontFetchContext,
+  googleFontsContext,
+} from '../src/fonts/index.js';
 import { registerMessageRouter } from '../src/messaging/guards.js';
 
 export default defineContentScript({
@@ -79,10 +84,27 @@ export default defineContentScript({
     // service worker — SPEC §6.4 and FONT-LICENSING.md both turn on that: only
     // this context inherits the CORS grant the page's own font loading already
     // relies on.
+    //
+    // M3-5's rung-2 loader composes on the same way M3-1's fetcher does. It
+    // makes NO request unless a `font/google-request` arrives — nothing here
+    // calls it, and a page cannot send it (`externally_connectable` is not
+    // declared), which is what makes SPEC §8.3's "initiated by the user's
+    // action" a structural property rather than a convention.
+    //
+    // Registering it here rather than in the service worker is a privacy
+    // decision, not a CORS one: fonts.googleapis.com answers
+    // `access-control-allow-origin: *` so the worker could fetch it too, but
+    // the request would then carry `Origin: chrome-extension://<id>` and
+    // identify this installation to Google on every fallback. From here it
+    // carries the page's own origin — "the same request the source site was
+    // already making", in SPEC §8.3's words. See src/fonts/google.ts.
     registerMessageRouter(
-      createFontFetchMessageHandler(
-        fontFetchContext(window),
-        createCaptureMessageHandler(() => captureDependencies(window)),
+      createGoogleFontsMessageHandler(
+        googleFontsContext(window),
+        createFontFetchMessageHandler(
+          fontFetchContext(window),
+          createCaptureMessageHandler(() => captureDependencies(window)),
+        ),
       ),
     );
   },

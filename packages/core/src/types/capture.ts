@@ -65,7 +65,15 @@ const FONT_FORMATS: ReadonlySet<FontFormat> = new Set(['woff2', 'woff', 'ttf', '
 
 export type FontStyle = 'normal' | 'italic';
 
-const FONT_STYLES: ReadonlySet<FontStyle> = new Set(['normal', 'italic']);
+/**
+ * The runtime set behind {@link FontStyle}, exported for the same reason
+ * {@link TYPE_ROLES} is: a consumer outside this package (M3-5's
+ * `font/google-request` guard, which validates a style arriving over a
+ * message boundary) must check against the SAME set `parseCapture` uses. A
+ * second hand-written copy in the extension would typecheck forever while
+ * silently disagreeing with this one the first time a style is added.
+ */
+export const FONT_STYLES: ReadonlySet<FontStyle> = new Set(['normal', 'italic']);
 
 /**
  * Outcome of resolving a font's bytes/source at CAPTURE time, on the SOURCE

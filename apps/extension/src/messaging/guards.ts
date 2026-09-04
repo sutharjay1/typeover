@@ -18,8 +18,9 @@
 // serialisation step that reshapes a value before `parseCapture` sees it
 // could accidentally let extra properties leak onto `assets`; passing the
 // raw value straight through avoids that class of bug entirely.
-import { parseCapture, TYPE_ROLES } from '@typeover/core';
+import { FONT_STYLES, parseCapture, TYPE_ROLES } from '@typeover/core';
 import { FONT_FETCH_FAILURE_KINDS } from '../fonts/fetch.js';
+import { GOOGLE_FONTS_LOAD_FAILURE_KINDS } from '../fonts/google.js';
 import {
   FieldError as BaseFieldError,
   field,
@@ -36,6 +37,8 @@ import type {
   CaptureResponseMessage,
   FontFetchRequestMessage,
   FontFetchResponseMessage,
+  FontGoogleRequestMessage,
+  FontGoogleResponseMessage,
   FontStoreFacePayload,
   FontStoreRequestMessage,
   FontStoreResponseMessage,
@@ -163,6 +166,67 @@ function parseFontFetchResponse(
       // added.
       kind: requireEnum(field(failure, 'kind'), FONT_FETCH_FAILURE_KINDS, `${path}.failure.kind`),
       message: requireNonBlankString(field(failure, 'message'), `${path}.failure.message`),
+    },
+  };
+}
+
+function parseFontGoogleRequest(
+  obj: Record<string, unknown>,
+  path: string,
+): FontGoogleRequestMessage {
+  return {
+    // Shape only. Whether the family is one core's catalogue verifies, and
+    // whether the weight exists for it, are `fonts/google.ts`'s decisions and
+    // come back as ordinary typed failures — checking them here too would give
+    // one input two different verdicts depending on which layer noticed first,
+    // the same call `parseFontFetchRequest` makes about URLs.
+    type: 'font/google-request',
+    family: requireNonBlankString(field(obj, 'family'), `${path}.family`),
+    weight: requireFiniteNumber(field(obj, 'weight'), `${path}.weight`),
+    // Against `@typeover/core`'s own set, not a copy: a style this build did
+    // not know would otherwise be passed through to the URL builder and
+    // silently produce an upright face for an italic request.
+    style: requireEnum(field(obj, 'style'), FONT_STYLES, `${path}.style`),
+  };
+}
+
+function parseFontGoogleResponse(
+  obj: Record<string, unknown>,
+  path: string,
+): FontGoogleResponseMessage {
+  const ok = requireBoolean(field(obj, 'ok'), `${path}.ok`);
+  if (ok) {
+    const sheet = requireObject(field(obj, 'stylesheet'), `${path}.stylesheet`);
+    return {
+      type: 'font/google-response',
+      ok: true,
+      stylesheet: {
+        url: requireNonBlankString(field(sheet, 'url'), `${path}.stylesheet.url`),
+        // Non-blank because the sanitiser only reports success for at least
+        // one `@font-face` block, so an empty string here would mean the
+        // sender and this validator disagree about what success means.
+        css: requireNonBlankString(field(sheet, 'css'), `${path}.stylesheet.css`),
+        faceCount: requireFiniteNumber(field(sheet, 'faceCount'), `${path}.stylesheet.faceCount`),
+      },
+    };
+  }
+  const failure = requireObject(field(obj, 'failure'), `${path}.failure`);
+  return {
+    type: 'font/google-response',
+    ok: false,
+    failure: {
+      // Derived from `fonts/google.ts`'s own exhaustive record, same reasoning
+      // as the fetch failure kinds above.
+      kind: requireEnum(
+        field(failure, 'kind'),
+        GOOGLE_FONTS_LOAD_FAILURE_KINDS,
+        `${path}.failure.kind`,
+      ),
+      message: requireNonBlankString(field(failure, 'message'), `${path}.failure.message`),
+      decidedLocally: requireBoolean(
+        field(failure, 'decidedLocally'),
+        `${path}.failure.decidedLocally`,
+      ),
     },
   };
 }
@@ -327,6 +391,10 @@ export function parseTypeoverMessage(input: unknown): MessageParseResult {
         return { ok: true, value: parseFontFetchRequest(obj, 'message') };
       case 'font/fetch-response':
         return { ok: true, value: parseFontFetchResponse(obj, 'message') };
+      case 'font/google-request':
+        return { ok: true, value: parseFontGoogleRequest(obj, 'message') };
+      case 'font/google-response':
+        return { ok: true, value: parseFontGoogleResponse(obj, 'message') };
       case 'font/store-request':
         return { ok: true, value: parseFontStoreRequest(obj, 'message') };
       case 'font/store-response':

@@ -8,6 +8,7 @@
     "dev": "wxt",
     "build": "wxt build",
     "typecheck": "tsc --noEmit",
+    "pretest": "turbo run build --filter=extension^...",
     "test": "vitest run --coverage",
     "postinstall": "wxt prepare"
   },

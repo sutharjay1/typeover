@@ -374,3 +374,126 @@ describe('parseTypeoverMessage — font/store (M3-4)', () => {
     });
   });
 });
+
+describe('parseTypeoverMessage — font/google (M3-5)', () => {
+  it('accepts a well-formed request', () => {
+    const result = parseTypeoverMessage({
+      type: 'font/google-request',
+      family: 'Inter',
+      weight: 700,
+      style: 'italic',
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value).toEqual({
+      type: 'font/google-request',
+      family: 'Inter',
+      weight: 700,
+      style: 'italic',
+    });
+  });
+
+  it('rejects a style outside @typeover/core’s own set', () => {
+    // Validated against core's `FONT_STYLES`, not a copy. A style this build
+    // did not know would otherwise reach the URL builder and silently produce
+    // an upright face for an oblique request.
+    const result = parseTypeoverMessage({
+      type: 'font/google-request',
+      family: 'Inter',
+      weight: 400,
+      style: 'oblique',
+    });
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.code).toBe('invalid-message');
+    expect(result.error.path).toBe('message.style');
+
+    // THE CONTROL: the same message with a style core does know is accepted,
+    // so the rejection is the VALUE and not the field being checked at all.
+    expect(
+      parseTypeoverMessage({
+        type: 'font/google-request',
+        family: 'Inter',
+        weight: 400,
+        style: 'normal',
+      }).ok,
+    ).toBe(true);
+  });
+
+  it('rejects a blank family and a non-numeric weight', () => {
+    for (const [payload, path] of [
+      [
+        { type: 'font/google-request', family: '   ', weight: 400, style: 'normal' },
+        'message.family',
+      ],
+      [
+        { type: 'font/google-request', family: 'Inter', weight: 'bold', style: 'normal' },
+        'message.weight',
+      ],
+    ] as const) {
+      const result = parseTypeoverMessage(payload);
+      expect(result.ok, path).toBe(false);
+      if (result.ok) continue;
+      expect(result.error.path, path).toBe(path);
+    }
+  });
+
+  it('does NOT validate catalogue membership — that is one layer’s decision, not two', () => {
+    // A family rung 2 cannot serve is a well-formed MESSAGE. Rejecting it here
+    // too would give one input two different verdicts depending on which layer
+    // noticed first — the same call `parseFontFetchRequest` makes about URLs.
+    const result = parseTypeoverMessage({
+      type: 'font/google-request',
+      family: 'Nonexistent Grotesk Kowalski',
+      weight: 400,
+      style: 'normal',
+    });
+    expect(result.ok).toBe(true);
+  });
+
+  it('accepts a well-formed response and rejects an unknown failure kind', () => {
+    const ok = parseTypeoverMessage({
+      type: 'font/google-response',
+      ok: true,
+      stylesheet: {
+        url: 'https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400&display=swap',
+        css: '@font-face { src: url(https://fonts.gstatic.com/s/x.woff2); }',
+        faceCount: 1,
+      },
+    });
+    expect(ok.ok).toBe(true);
+
+    const bad = parseTypeoverMessage({
+      type: 'font/google-response',
+      ok: false,
+      failure: { kind: 'no-such-kind', message: 'x', decidedLocally: true },
+    });
+    expect(bad.ok).toBe(false);
+    if (bad.ok) return;
+    expect(bad.error.path).toBe('message.failure.kind');
+
+    // THE CONTROL: a kind the loader really emits is accepted.
+    expect(
+      parseTypeoverMessage({
+        type: 'font/google-response',
+        ok: false,
+        failure: { kind: 'not-in-catalogue', message: 'x', decidedLocally: true },
+      }).ok,
+    ).toBe(true);
+  });
+
+  it('requires decidedLocally, because a caller asserts on it', () => {
+    // It is not diagnostics: it is how a caller (and tests/e2e/google-fallback
+    // .spec.ts) learns whether a verdict cost egress, which is the property
+    // SPEC §8.3 constrains. A missing field defaulting to anything would make
+    // that claim unfalsifiable.
+    const result = parseTypeoverMessage({
+      type: 'font/google-response',
+      ok: false,
+      failure: { kind: 'not-in-catalogue', message: 'x' },
+    });
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.path).toBe('message.failure.decidedLocally');
+  });
+});

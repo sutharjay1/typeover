@@ -1,0 +1,1082 @@
+{
+  "control-no-csp/rung1-data": {
+    "target": "control-no-csp",
+    "label": "Control: self-hosted-webfont fixture (no CSP at all)",
+    "url": "http://localhost:4173/self-hosted-webfont/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:53:42.950Z",
+    "probe": "rung1-data",
+    "rung": 1,
+    "governedBy": "font-src",
+    "probeFamily": "TypeoverRung1Data",
+    "injectedCss": "@font-face { font-family: 'TypeoverRung1Data'; src: url('data:font/woff2;base64,<ELIDED>') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }\n#typeover-google-probe-target { font-family: 'TypeoverRung1Data', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": null,
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 1560907895
+    },
+    "fontsCheck": true,
+    "probeFontFaceStatus": "loaded",
+    "allFontFaceEntries": [
+      {
+        "family": "TypeoverRung1Data",
+        "status": "loaded"
+      },
+      {
+        "family": "Typeover Test Sans",
+        "status": "loaded"
+      }
+    ],
+    "matchedFontFaceCount": 1,
+    "widthTargetPx": 360,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": true,
+    "rendered": true,
+    "verdict": "RENDERED (not blocked)",
+    "cspViolationEvents": [],
+    "relevantConsoleMessages": []
+  },
+  "control-no-csp/rung2-import": {
+    "target": "control-no-csp",
+    "label": "Control: self-hosted-webfont fixture (no CSP at all)",
+    "url": "http://localhost:4173/self-hosted-webfont/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:53:43.991Z",
+    "probe": "rung2-import",
+    "rung": 2,
+    "governedBy": "style-src (the import) + font-src (the font)",
+    "probeFamily": "Typeover Imported CDN Sans",
+    "injectedCss": "@import url(\"http://127.0.0.1:4173/cdn-assets/google-fonts-css2.css\");\n#typeover-google-probe-target { font-family: 'Typeover Imported CDN Sans', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": null,
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 1188677278
+    },
+    "fontsCheck": true,
+    "probeFontFaceStatus": "(no matching FontFace entry)",
+    "allFontFaceEntries": [
+      {
+        "family": "Typeover Test Sans",
+        "status": "loaded"
+      }
+    ],
+    "matchedFontFaceCount": 0,
+    "widthTargetPx": 393.359375,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": false,
+    "rendered": false,
+    "verdict": "DID NOT RENDER (blocked or failed)",
+    "cspViolationEvents": [],
+    "relevantConsoleMessages": []
+  },
+  "control-no-csp/rung2-inline": {
+    "target": "control-no-csp",
+    "label": "Control: self-hosted-webfont fixture (no CSP at all)",
+    "url": "http://localhost:4173/self-hosted-webfont/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:53:45.030Z",
+    "probe": "rung2-inline",
+    "rung": 2,
+    "governedBy": "font-src (only — the stylesheet was fetched by us, not by the page)",
+    "probeFamily": "Typeover Imported CDN Sans",
+    "injectedCss": "/* SPDX-License-Identifier: GPL-3.0-or-later\n *\n * M3-5. The deterministic, offline stand-in for a\n * `https://fonts.googleapis.com/css2?family=…` response.\n *\n * Shaped like the real thing in the two ways that matter to the CSP question\n * the M3-5 spike asks (tests/spikes/font-google-csp/, write-up in\n * docs/spikes/2026-09-google-fonts-csp.md):\n *\n *   1. It is a STYLESHEET served from an origin other than the page's, so\n *      fetching it answers to the page's `style-src` (or its `default-src`\n *      fallback) — the first of rung 2's two CSP hurdles, and the one rung 1's\n *      `data:` URI does not have at all.\n *   2. The `@font-face` inside it names a font file on that same third-party\n *      origin, so loading the font answers to the page's `font-src` — the\n *      second hurdle, and the one the M1-1 spike already showed has no\n *      extension exemption.\n *\n * `http://127.0.0.1:4173` stands in for fonts.googleapis.com/fonts.gstatic.com\n * (both of which the real chain uses; the stand-in collapses them into one\n * host, which is a difference this file's spike write-up states rather than\n * hides). It is a genuinely different origin from `http://localhost:4173`,\n * served by the same tests/server.mjs process, so Chromium applies real CSP\n * source-list matching to it — `'self'` does not cover it, and a CSP that\n * names it does.\n *\n * WHAT THIS DOES NOT STAND IN FOR: anything about Google specifically — their\n * redirects, their UA-conditional CSS, their per-subset `unicode-range`\n * splitting, or the possibility that they change delivery. The spike's\n * live-network targets use the real endpoint for exactly that reason; this\n * file is what makes the offline half deterministic.\n *\n * The family name is unique to this file so no other fixture's `@font-face`\n * can be mistaken for it in a `document.fonts` scan.\n */\n@font-face {\n  font-family: \"Typeover Imported CDN Sans\";\n  src: url(\"http://127.0.0.1:4173/cdn-assets/typeover-test-sans.woff2\") format(\"woff2\");\n  font-weight: 400;\n  font-style: normal;\n  font-display: block;\n}\n\n#typeover-google-probe-target { font-family: 'Typeover Imported CDN Sans', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": null,
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 1213098229
+    },
+    "fontsCheck": true,
+    "probeFontFaceStatus": "loaded",
+    "allFontFaceEntries": [
+      {
+        "family": "Typeover Imported CDN Sans",
+        "status": "loaded"
+      },
+      {
+        "family": "Typeover Test Sans",
+        "status": "loaded"
+      }
+    ],
+    "matchedFontFaceCount": 1,
+    "widthTargetPx": 360,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": true,
+    "rendered": true,
+    "verdict": "RENDERED (not blocked)",
+    "cspViolationEvents": [],
+    "relevantConsoleMessages": []
+  },
+  "permissive-csp/rung1-data": {
+    "target": "permissive-csp",
+    "label": "font-src 'self' data: — allows rung 1, names no CDN",
+    "url": "http://localhost:4173/permissive-csp/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:53:46.064Z",
+    "probe": "rung1-data",
+    "rung": 1,
+    "governedBy": "font-src",
+    "probeFamily": "TypeoverRung1Data",
+    "injectedCss": "@font-face { font-family: 'TypeoverRung1Data'; src: url('data:font/woff2;base64,<ELIDED>') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }\n#typeover-google-probe-target { font-family: 'TypeoverRung1Data', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": "font-src 'self' data:",
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 1370617389
+    },
+    "fontsCheck": true,
+    "probeFontFaceStatus": "loaded",
+    "allFontFaceEntries": [
+      {
+        "family": "TypeoverRung1Data",
+        "status": "loaded"
+      }
+    ],
+    "matchedFontFaceCount": 1,
+    "widthTargetPx": 360,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": true,
+    "rendered": true,
+    "verdict": "RENDERED (not blocked)",
+    "cspViolationEvents": [],
+    "relevantConsoleMessages": []
+  },
+  "permissive-csp/rung2-import": {
+    "target": "permissive-csp",
+    "label": "font-src 'self' data: — allows rung 1, names no CDN",
+    "url": "http://localhost:4173/permissive-csp/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:53:47.110Z",
+    "probe": "rung2-import",
+    "rung": 2,
+    "governedBy": "style-src (the import) + font-src (the font)",
+    "probeFamily": "Typeover Imported CDN Sans",
+    "injectedCss": "@import url(\"http://127.0.0.1:4173/cdn-assets/google-fonts-css2.css\");\n#typeover-google-probe-target { font-family: 'Typeover Imported CDN Sans', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": "font-src 'self' data:",
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 906877398
+    },
+    "fontsCheck": true,
+    "probeFontFaceStatus": "(no matching FontFace entry)",
+    "allFontFaceEntries": [],
+    "matchedFontFaceCount": 0,
+    "widthTargetPx": 393.359375,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": false,
+    "rendered": false,
+    "verdict": "DID NOT RENDER (blocked or failed)",
+    "cspViolationEvents": [],
+    "relevantConsoleMessages": []
+  },
+  "permissive-csp/rung2-inline": {
+    "target": "permissive-csp",
+    "label": "font-src 'self' data: — allows rung 1, names no CDN",
+    "url": "http://localhost:4173/permissive-csp/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:53:48.143Z",
+    "probe": "rung2-inline",
+    "rung": 2,
+    "governedBy": "font-src (only — the stylesheet was fetched by us, not by the page)",
+    "probeFamily": "Typeover Imported CDN Sans",
+    "injectedCss": "/* SPDX-License-Identifier: GPL-3.0-or-later\n *\n * M3-5. The deterministic, offline stand-in for a\n * `https://fonts.googleapis.com/css2?family=…` response.\n *\n * Shaped like the real thing in the two ways that matter to the CSP question\n * the M3-5 spike asks (tests/spikes/font-google-csp/, write-up in\n * docs/spikes/2026-09-google-fonts-csp.md):\n *\n *   1. It is a STYLESHEET served from an origin other than the page's, so\n *      fetching it answers to the page's `style-src` (or its `default-src`\n *      fallback) — the first of rung 2's two CSP hurdles, and the one rung 1's\n *      `data:` URI does not have at all.\n *   2. The `@font-face` inside it names a font file on that same third-party\n *      origin, so loading the font answers to the page's `font-src` — the\n *      second hurdle, and the one the M1-1 spike already showed has no\n *      extension exemption.\n *\n * `http://127.0.0.1:4173` stands in for fonts.googleapis.com/fonts.gstatic.com\n * (both of which the real chain uses; the stand-in collapses them into one\n * host, which is a difference this file's spike write-up states rather than\n * hides). It is a genuinely different origin from `http://localhost:4173`,\n * served by the same tests/server.mjs process, so Chromium applies real CSP\n * source-list matching to it — `'self'` does not cover it, and a CSP that\n * names it does.\n *\n * WHAT THIS DOES NOT STAND IN FOR: anything about Google specifically — their\n * redirects, their UA-conditional CSS, their per-subset `unicode-range`\n * splitting, or the possibility that they change delivery. The spike's\n * live-network targets use the real endpoint for exactly that reason; this\n * file is what makes the offline half deterministic.\n *\n * The family name is unique to this file so no other fixture's `@font-face`\n * can be mistaken for it in a `document.fonts` scan.\n */\n@font-face {\n  font-family: \"Typeover Imported CDN Sans\";\n  src: url(\"http://127.0.0.1:4173/cdn-assets/typeover-test-sans.woff2\") format(\"woff2\");\n  font-weight: 400;\n  font-style: normal;\n  font-display: block;\n}\n\n#typeover-google-probe-target { font-family: 'Typeover Imported CDN Sans', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": "font-src 'self' data:",
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 1260625686
+    },
+    "fontsCheck": false,
+    "probeFontFaceStatus": "error",
+    "allFontFaceEntries": [
+      {
+        "family": "Typeover Imported CDN Sans",
+        "status": "error"
+      }
+    ],
+    "matchedFontFaceCount": 1,
+    "widthTargetPx": 393.359375,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": false,
+    "rendered": false,
+    "verdict": "DID NOT RENDER (blocked or failed)",
+    "cspViolationEvents": [
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "http://127.0.0.1:4173/cdn-assets/typeover-test-sans.woff2",
+        "effectiveDirective": "font-src"
+      },
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "http://127.0.0.1:4173/cdn-assets/typeover-test-sans.woff2",
+        "effectiveDirective": "font-src"
+      }
+    ],
+    "relevantConsoleMessages": [
+      "[error] Loading the font 'http://127.0.0.1:4173/cdn-assets/typeover-test-sans.woff2' violates the following Content Security Policy directive: \"font-src 'self' data:\". The action has been blocked.",
+      "[error] Loading the font 'http://127.0.0.1:4173/cdn-assets/typeover-test-sans.woff2' violates the following Content Security Policy directive: \"font-src 'self' data:\". The action has been blocked."
+    ]
+  },
+  "strict-csp/rung1-data": {
+    "target": "strict-csp",
+    "label": "font-src 'self' — the M0-13 fixture",
+    "url": "http://localhost:4173/strict-csp/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:53:49.191Z",
+    "probe": "rung1-data",
+    "rung": 1,
+    "governedBy": "font-src",
+    "probeFamily": "TypeoverRung1Data",
+    "injectedCss": "@font-face { font-family: 'TypeoverRung1Data'; src: url('data:font/woff2;base64,<ELIDED>') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }\n#typeover-google-probe-target { font-family: 'TypeoverRung1Data', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": "font-src 'self'",
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 779038990
+    },
+    "fontsCheck": false,
+    "probeFontFaceStatus": "error",
+    "allFontFaceEntries": [
+      {
+        "family": "TypeoverRung1Data",
+        "status": "error"
+      },
+      {
+        "family": "Typeover Test Sans",
+        "status": "loaded"
+      }
+    ],
+    "matchedFontFaceCount": 1,
+    "widthTargetPx": 393.359375,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": false,
+    "rendered": false,
+    "verdict": "DID NOT RENDER (blocked or failed)",
+    "cspViolationEvents": [
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "data",
+        "effectiveDirective": "font-src"
+      },
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "data",
+        "effectiveDirective": "font-src"
+      }
+    ],
+    "relevantConsoleMessages": [
+      "[error] Loading the font 'data:font/woff2;base64,<ELIDED>' violates the following Content Security Policy directive: \"font-src 'self'\". The action has been blocked.",
+      "[error] Loading the font 'data:font/woff2;base64,<ELIDED>' violates the following Content Security Policy directive: \"font-src 'self'\". The action has been blocked."
+    ]
+  },
+  "strict-csp/rung2-import": {
+    "target": "strict-csp",
+    "label": "font-src 'self' — the M0-13 fixture",
+    "url": "http://localhost:4173/strict-csp/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:53:50.205Z",
+    "probe": "rung2-import",
+    "rung": 2,
+    "governedBy": "style-src (the import) + font-src (the font)",
+    "probeFamily": "Typeover Imported CDN Sans",
+    "injectedCss": "@import url(\"http://127.0.0.1:4173/cdn-assets/google-fonts-css2.css\");\n#typeover-google-probe-target { font-family: 'Typeover Imported CDN Sans', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": "font-src 'self'",
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 600072188
+    },
+    "fontsCheck": true,
+    "probeFontFaceStatus": "(no matching FontFace entry)",
+    "allFontFaceEntries": [
+      {
+        "family": "Typeover Test Sans",
+        "status": "loaded"
+      }
+    ],
+    "matchedFontFaceCount": 0,
+    "widthTargetPx": 393.359375,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": false,
+    "rendered": false,
+    "verdict": "DID NOT RENDER (blocked or failed)",
+    "cspViolationEvents": [],
+    "relevantConsoleMessages": []
+  },
+  "strict-csp/rung2-inline": {
+    "target": "strict-csp",
+    "label": "font-src 'self' — the M0-13 fixture",
+    "url": "http://localhost:4173/strict-csp/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:53:51.238Z",
+    "probe": "rung2-inline",
+    "rung": 2,
+    "governedBy": "font-src (only — the stylesheet was fetched by us, not by the page)",
+    "probeFamily": "Typeover Imported CDN Sans",
+    "injectedCss": "/* SPDX-License-Identifier: GPL-3.0-or-later\n *\n * M3-5. The deterministic, offline stand-in for a\n * `https://fonts.googleapis.com/css2?family=…` response.\n *\n * Shaped like the real thing in the two ways that matter to the CSP question\n * the M3-5 spike asks (tests/spikes/font-google-csp/, write-up in\n * docs/spikes/2026-09-google-fonts-csp.md):\n *\n *   1. It is a STYLESHEET served from an origin other than the page's, so\n *      fetching it answers to the page's `style-src` (or its `default-src`\n *      fallback) — the first of rung 2's two CSP hurdles, and the one rung 1's\n *      `data:` URI does not have at all.\n *   2. The `@font-face` inside it names a font file on that same third-party\n *      origin, so loading the font answers to the page's `font-src` — the\n *      second hurdle, and the one the M1-1 spike already showed has no\n *      extension exemption.\n *\n * `http://127.0.0.1:4173` stands in for fonts.googleapis.com/fonts.gstatic.com\n * (both of which the real chain uses; the stand-in collapses them into one\n * host, which is a difference this file's spike write-up states rather than\n * hides). It is a genuinely different origin from `http://localhost:4173`,\n * served by the same tests/server.mjs process, so Chromium applies real CSP\n * source-list matching to it — `'self'` does not cover it, and a CSP that\n * names it does.\n *\n * WHAT THIS DOES NOT STAND IN FOR: anything about Google specifically — their\n * redirects, their UA-conditional CSS, their per-subset `unicode-range`\n * splitting, or the possibility that they change delivery. The spike's\n * live-network targets use the real endpoint for exactly that reason; this\n * file is what makes the offline half deterministic.\n *\n * The family name is unique to this file so no other fixture's `@font-face`\n * can be mistaken for it in a `document.fonts` scan.\n */\n@font-face {\n  font-family: \"Typeover Imported CDN Sans\";\n  src: url(\"http://127.0.0.1:4173/cdn-assets/typeover-test-sans.woff2\") format(\"woff2\");\n  font-weight: 400;\n  font-style: normal;\n  font-display: block;\n}\n\n#typeover-google-probe-target { font-family: 'Typeover Imported CDN Sans', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": "font-src 'self'",
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 1112619378
+    },
+    "fontsCheck": false,
+    "probeFontFaceStatus": "error",
+    "allFontFaceEntries": [
+      {
+        "family": "Typeover Imported CDN Sans",
+        "status": "error"
+      },
+      {
+        "family": "Typeover Test Sans",
+        "status": "loaded"
+      }
+    ],
+    "matchedFontFaceCount": 1,
+    "widthTargetPx": 393.359375,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": false,
+    "rendered": false,
+    "verdict": "DID NOT RENDER (blocked or failed)",
+    "cspViolationEvents": [
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "http://127.0.0.1:4173/cdn-assets/typeover-test-sans.woff2",
+        "effectiveDirective": "font-src"
+      },
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "http://127.0.0.1:4173/cdn-assets/typeover-test-sans.woff2",
+        "effectiveDirective": "font-src"
+      }
+    ],
+    "relevantConsoleMessages": [
+      "[error] Loading the font 'http://127.0.0.1:4173/cdn-assets/typeover-test-sans.woff2' violates the following Content Security Policy directive: \"font-src 'self'\". The action has been blocked.",
+      "[error] Loading the font 'http://127.0.0.1:4173/cdn-assets/typeover-test-sans.woff2' violates the following Content Security Policy directive: \"font-src 'self'\". The action has been blocked."
+    ]
+  },
+  "default-src-csp/rung1-data": {
+    "target": "default-src-csp",
+    "label": "default-src 'self' only, no explicit font-src",
+    "url": "http://localhost:4173/default-src-csp/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:53:52.275Z",
+    "probe": "rung1-data",
+    "rung": 1,
+    "governedBy": "font-src",
+    "probeFamily": "TypeoverRung1Data",
+    "injectedCss": "@font-face { font-family: 'TypeoverRung1Data'; src: url('data:font/woff2;base64,<ELIDED>') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }\n#typeover-google-probe-target { font-family: 'TypeoverRung1Data', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": "default-src 'self'",
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 1944774376
+    },
+    "fontsCheck": false,
+    "probeFontFaceStatus": "error",
+    "allFontFaceEntries": [
+      {
+        "family": "TypeoverRung1Data",
+        "status": "error"
+      }
+    ],
+    "matchedFontFaceCount": 1,
+    "widthTargetPx": 393.359375,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": false,
+    "rendered": false,
+    "verdict": "DID NOT RENDER (blocked or failed)",
+    "cspViolationEvents": [
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "data",
+        "effectiveDirective": "font-src"
+      },
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "data",
+        "effectiveDirective": "font-src"
+      }
+    ],
+    "relevantConsoleMessages": [
+      "[error] Applying inline style violates the following Content Security Policy directive 'default-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-VJfI4Fc1hf4a3kiHsU00BqzQDvcw/akdH/wM5KaXMcU='), or a nonce ('nonce-...') is required to enable inline execution. Note also that 'style-src' was not explicitly set, so 'default-src' is used as a fallback. The action has been blocked.",
+      "[error] Applying inline style violates the following Content Security Policy directive 'default-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-VJfI4Fc1hf4a3kiHsU00BqzQDvcw/akdH/wM5KaXMcU='), or a nonce ('nonce-...') is required to enable inline execution. Note also that 'style-src' was not explicitly set, so 'default-src' is used as a fallback. The action has been blocked.",
+      "[error] Loading the font 'data:font/woff2;base64,<ELIDED>' violates the following Content Security Policy directive: \"default-src 'self'\". Note that 'font-src' was not explicitly set, so 'default-src' is used as a fallback. The action has been blocked.",
+      "[error] Loading the font 'data:font/woff2;base64,<ELIDED>' violates the following Content Security Policy directive: \"default-src 'self'\". Note that 'font-src' was not explicitly set, so 'default-src' is used as a fallback. The action has been blocked."
+    ]
+  },
+  "default-src-csp/rung2-import": {
+    "target": "default-src-csp",
+    "label": "default-src 'self' only, no explicit font-src",
+    "url": "http://localhost:4173/default-src-csp/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:53:53.312Z",
+    "probe": "rung2-import",
+    "rung": 2,
+    "governedBy": "style-src (the import) + font-src (the font)",
+    "probeFamily": "Typeover Imported CDN Sans",
+    "injectedCss": "@import url(\"http://127.0.0.1:4173/cdn-assets/google-fonts-css2.css\");\n#typeover-google-probe-target { font-family: 'Typeover Imported CDN Sans', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": "default-src 'self'",
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 2104005294
+    },
+    "fontsCheck": true,
+    "probeFontFaceStatus": "(no matching FontFace entry)",
+    "allFontFaceEntries": [],
+    "matchedFontFaceCount": 0,
+    "widthTargetPx": 393.359375,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": false,
+    "rendered": false,
+    "verdict": "DID NOT RENDER (blocked or failed)",
+    "cspViolationEvents": [],
+    "relevantConsoleMessages": [
+      "[error] Applying inline style violates the following Content Security Policy directive 'default-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-VJfI4Fc1hf4a3kiHsU00BqzQDvcw/akdH/wM5KaXMcU='), or a nonce ('nonce-...') is required to enable inline execution. Note also that 'style-src' was not explicitly set, so 'default-src' is used as a fallback. The action has been blocked.",
+      "[error] Applying inline style violates the following Content Security Policy directive 'default-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-VJfI4Fc1hf4a3kiHsU00BqzQDvcw/akdH/wM5KaXMcU='), or a nonce ('nonce-...') is required to enable inline execution. Note also that 'style-src' was not explicitly set, so 'default-src' is used as a fallback. The action has been blocked."
+    ]
+  },
+  "default-src-csp/rung2-inline": {
+    "target": "default-src-csp",
+    "label": "default-src 'self' only, no explicit font-src",
+    "url": "http://localhost:4173/default-src-csp/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:53:54.341Z",
+    "probe": "rung2-inline",
+    "rung": 2,
+    "governedBy": "font-src (only — the stylesheet was fetched by us, not by the page)",
+    "probeFamily": "Typeover Imported CDN Sans",
+    "injectedCss": "/* SPDX-License-Identifier: GPL-3.0-or-later\n *\n * M3-5. The deterministic, offline stand-in for a\n * `https://fonts.googleapis.com/css2?family=…` response.\n *\n * Shaped like the real thing in the two ways that matter to the CSP question\n * the M3-5 spike asks (tests/spikes/font-google-csp/, write-up in\n * docs/spikes/2026-09-google-fonts-csp.md):\n *\n *   1. It is a STYLESHEET served from an origin other than the page's, so\n *      fetching it answers to the page's `style-src` (or its `default-src`\n *      fallback) — the first of rung 2's two CSP hurdles, and the one rung 1's\n *      `data:` URI does not have at all.\n *   2. The `@font-face` inside it names a font file on that same third-party\n *      origin, so loading the font answers to the page's `font-src` — the\n *      second hurdle, and the one the M1-1 spike already showed has no\n *      extension exemption.\n *\n * `http://127.0.0.1:4173` stands in for fonts.googleapis.com/fonts.gstatic.com\n * (both of which the real chain uses; the stand-in collapses them into one\n * host, which is a difference this file's spike write-up states rather than\n * hides). It is a genuinely different origin from `http://localhost:4173`,\n * served by the same tests/server.mjs process, so Chromium applies real CSP\n * source-list matching to it — `'self'` does not cover it, and a CSP that\n * names it does.\n *\n * WHAT THIS DOES NOT STAND IN FOR: anything about Google specifically — their\n * redirects, their UA-conditional CSS, their per-subset `unicode-range`\n * splitting, or the possibility that they change delivery. The spike's\n * live-network targets use the real endpoint for exactly that reason; this\n * file is what makes the offline half deterministic.\n *\n * The family name is unique to this file so no other fixture's `@font-face`\n * can be mistaken for it in a `document.fonts` scan.\n */\n@font-face {\n  font-family: \"Typeover Imported CDN Sans\";\n  src: url(\"http://127.0.0.1:4173/cdn-assets/typeover-test-sans.woff2\") format(\"woff2\");\n  font-weight: 400;\n  font-style: normal;\n  font-display: block;\n}\n\n#typeover-google-probe-target { font-family: 'Typeover Imported CDN Sans', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": "default-src 'self'",
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 1823948971
+    },
+    "fontsCheck": false,
+    "probeFontFaceStatus": "error",
+    "allFontFaceEntries": [
+      {
+        "family": "Typeover Imported CDN Sans",
+        "status": "error"
+      }
+    ],
+    "matchedFontFaceCount": 1,
+    "widthTargetPx": 393.359375,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": false,
+    "rendered": false,
+    "verdict": "DID NOT RENDER (blocked or failed)",
+    "cspViolationEvents": [
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "http://127.0.0.1:4173/cdn-assets/typeover-test-sans.woff2",
+        "effectiveDirective": "font-src"
+      },
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "http://127.0.0.1:4173/cdn-assets/typeover-test-sans.woff2",
+        "effectiveDirective": "font-src"
+      }
+    ],
+    "relevantConsoleMessages": [
+      "[error] Applying inline style violates the following Content Security Policy directive 'default-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-VJfI4Fc1hf4a3kiHsU00BqzQDvcw/akdH/wM5KaXMcU='), or a nonce ('nonce-...') is required to enable inline execution. Note also that 'style-src' was not explicitly set, so 'default-src' is used as a fallback. The action has been blocked.",
+      "[error] Applying inline style violates the following Content Security Policy directive 'default-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-VJfI4Fc1hf4a3kiHsU00BqzQDvcw/akdH/wM5KaXMcU='), or a nonce ('nonce-...') is required to enable inline execution. Note also that 'style-src' was not explicitly set, so 'default-src' is used as a fallback. The action has been blocked.",
+      "[error] Loading the font 'http://127.0.0.1:4173/cdn-assets/typeover-test-sans.woff2' violates the following Content Security Policy directive: \"default-src 'self'\". Note that 'font-src' was not explicitly set, so 'default-src' is used as a fallback. The action has been blocked.",
+      "[error] Loading the font 'http://127.0.0.1:4173/cdn-assets/typeover-test-sans.woff2' violates the following Content Security Policy directive: \"default-src 'self'\". Note that 'font-src' was not explicitly set, so 'default-src' is used as a fallback. The action has been blocked."
+    ]
+  },
+  "font-cdn-csp/rung1-data": {
+    "target": "font-cdn-csp",
+    "label": "font-src 'self' <cdn> — what a site that uses a font CDN sends",
+    "url": "http://localhost:4173/font-cdn-csp/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:53:55.374Z",
+    "probe": "rung1-data",
+    "rung": 1,
+    "governedBy": "font-src",
+    "probeFamily": "TypeoverRung1Data",
+    "injectedCss": "@font-face { font-family: 'TypeoverRung1Data'; src: url('data:font/woff2;base64,<ELIDED>') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }\n#typeover-google-probe-target { font-family: 'TypeoverRung1Data', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": "font-src 'self' http://127.0.0.1:4173",
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 1654610248
+    },
+    "fontsCheck": false,
+    "probeFontFaceStatus": "error",
+    "allFontFaceEntries": [
+      {
+        "family": "TypeoverRung1Data",
+        "status": "error"
+      }
+    ],
+    "matchedFontFaceCount": 1,
+    "widthTargetPx": 393.359375,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": false,
+    "rendered": false,
+    "verdict": "DID NOT RENDER (blocked or failed)",
+    "cspViolationEvents": [
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "data",
+        "effectiveDirective": "font-src"
+      }
+    ],
+    "relevantConsoleMessages": [
+      "[error] Loading the font 'data:font/woff2;base64,<ELIDED>' violates the following Content Security Policy directive: \"font-src 'self' http://127.0.0.1:4173\". The action has been blocked."
+    ]
+  },
+  "font-cdn-csp/rung2-import": {
+    "target": "font-cdn-csp",
+    "label": "font-src 'self' <cdn> — what a site that uses a font CDN sends",
+    "url": "http://localhost:4173/font-cdn-csp/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:53:56.387Z",
+    "probe": "rung2-import",
+    "rung": 2,
+    "governedBy": "style-src (the import) + font-src (the font)",
+    "probeFamily": "Typeover Imported CDN Sans",
+    "injectedCss": "@import url(\"http://127.0.0.1:4173/cdn-assets/google-fonts-css2.css\");\n#typeover-google-probe-target { font-family: 'Typeover Imported CDN Sans', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": "font-src 'self' http://127.0.0.1:4173",
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 229420188
+    },
+    "fontsCheck": true,
+    "probeFontFaceStatus": "(no matching FontFace entry)",
+    "allFontFaceEntries": [],
+    "matchedFontFaceCount": 0,
+    "widthTargetPx": 393.359375,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": false,
+    "rendered": false,
+    "verdict": "DID NOT RENDER (blocked or failed)",
+    "cspViolationEvents": [],
+    "relevantConsoleMessages": []
+  },
+  "font-cdn-csp/rung2-inline": {
+    "target": "font-cdn-csp",
+    "label": "font-src 'self' <cdn> — what a site that uses a font CDN sends",
+    "url": "http://localhost:4173/font-cdn-csp/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:53:57.455Z",
+    "probe": "rung2-inline",
+    "rung": 2,
+    "governedBy": "font-src (only — the stylesheet was fetched by us, not by the page)",
+    "probeFamily": "Typeover Imported CDN Sans",
+    "injectedCss": "/* SPDX-License-Identifier: GPL-3.0-or-later\n *\n * M3-5. The deterministic, offline stand-in for a\n * `https://fonts.googleapis.com/css2?family=…` response.\n *\n * Shaped like the real thing in the two ways that matter to the CSP question\n * the M3-5 spike asks (tests/spikes/font-google-csp/, write-up in\n * docs/spikes/2026-09-google-fonts-csp.md):\n *\n *   1. It is a STYLESHEET served from an origin other than the page's, so\n *      fetching it answers to the page's `style-src` (or its `default-src`\n *      fallback) — the first of rung 2's two CSP hurdles, and the one rung 1's\n *      `data:` URI does not have at all.\n *   2. The `@font-face` inside it names a font file on that same third-party\n *      origin, so loading the font answers to the page's `font-src` — the\n *      second hurdle, and the one the M1-1 spike already showed has no\n *      extension exemption.\n *\n * `http://127.0.0.1:4173` stands in for fonts.googleapis.com/fonts.gstatic.com\n * (both of which the real chain uses; the stand-in collapses them into one\n * host, which is a difference this file's spike write-up states rather than\n * hides). It is a genuinely different origin from `http://localhost:4173`,\n * served by the same tests/server.mjs process, so Chromium applies real CSP\n * source-list matching to it — `'self'` does not cover it, and a CSP that\n * names it does.\n *\n * WHAT THIS DOES NOT STAND IN FOR: anything about Google specifically — their\n * redirects, their UA-conditional CSS, their per-subset `unicode-range`\n * splitting, or the possibility that they change delivery. The spike's\n * live-network targets use the real endpoint for exactly that reason; this\n * file is what makes the offline half deterministic.\n *\n * The family name is unique to this file so no other fixture's `@font-face`\n * can be mistaken for it in a `document.fonts` scan.\n */\n@font-face {\n  font-family: \"Typeover Imported CDN Sans\";\n  src: url(\"http://127.0.0.1:4173/cdn-assets/typeover-test-sans.woff2\") format(\"woff2\");\n  font-weight: 400;\n  font-style: normal;\n  font-display: block;\n}\n\n#typeover-google-probe-target { font-family: 'Typeover Imported CDN Sans', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": "font-src 'self' http://127.0.0.1:4173",
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 258308506
+    },
+    "fontsCheck": true,
+    "probeFontFaceStatus": "loaded",
+    "allFontFaceEntries": [
+      {
+        "family": "Typeover Imported CDN Sans",
+        "status": "loaded"
+      }
+    ],
+    "matchedFontFaceCount": 1,
+    "widthTargetPx": 360,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": true,
+    "rendered": true,
+    "verdict": "RENDERED (not blocked)",
+    "cspViolationEvents": [],
+    "relevantConsoleMessages": []
+  },
+  "import-style-csp/rung1-data": {
+    "target": "import-style-csp",
+    "label": "default-src 'self'; font-src 'self' <cdn> — font allowed, stylesheet not",
+    "url": "http://localhost:4173/import-style-csp/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:53:58.493Z",
+    "probe": "rung1-data",
+    "rung": 1,
+    "governedBy": "font-src",
+    "probeFamily": "TypeoverRung1Data",
+    "injectedCss": "@font-face { font-family: 'TypeoverRung1Data'; src: url('data:font/woff2;base64,<ELIDED>') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }\n#typeover-google-probe-target { font-family: 'TypeoverRung1Data', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": "default-src 'self'; font-src 'self' http://127.0.0.1:4173",
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 2087295403
+    },
+    "fontsCheck": false,
+    "probeFontFaceStatus": "error",
+    "allFontFaceEntries": [
+      {
+        "family": "TypeoverRung1Data",
+        "status": "error"
+      }
+    ],
+    "matchedFontFaceCount": 1,
+    "widthTargetPx": 393.359375,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": false,
+    "rendered": false,
+    "verdict": "DID NOT RENDER (blocked or failed)",
+    "cspViolationEvents": [
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "data",
+        "effectiveDirective": "font-src"
+      }
+    ],
+    "relevantConsoleMessages": [
+      "[error] Loading the font 'data:font/woff2;base64,<ELIDED>' violates the following Content Security Policy directive: \"font-src 'self' http://127.0.0.1:4173\". The action has been blocked."
+    ]
+  },
+  "import-style-csp/rung2-import": {
+    "target": "import-style-csp",
+    "label": "default-src 'self'; font-src 'self' <cdn> — font allowed, stylesheet not",
+    "url": "http://localhost:4173/import-style-csp/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:53:59.522Z",
+    "probe": "rung2-import",
+    "rung": 2,
+    "governedBy": "style-src (the import) + font-src (the font)",
+    "probeFamily": "Typeover Imported CDN Sans",
+    "injectedCss": "@import url(\"http://127.0.0.1:4173/cdn-assets/google-fonts-css2.css\");\n#typeover-google-probe-target { font-family: 'Typeover Imported CDN Sans', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": "default-src 'self'; font-src 'self' http://127.0.0.1:4173",
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 1658710165
+    },
+    "fontsCheck": true,
+    "probeFontFaceStatus": "(no matching FontFace entry)",
+    "allFontFaceEntries": [],
+    "matchedFontFaceCount": 0,
+    "widthTargetPx": 393.359375,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": false,
+    "rendered": false,
+    "verdict": "DID NOT RENDER (blocked or failed)",
+    "cspViolationEvents": [],
+    "relevantConsoleMessages": []
+  },
+  "import-style-csp/rung2-inline": {
+    "target": "import-style-csp",
+    "label": "default-src 'self'; font-src 'self' <cdn> — font allowed, stylesheet not",
+    "url": "http://localhost:4173/import-style-csp/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:54:00.581Z",
+    "probe": "rung2-inline",
+    "rung": 2,
+    "governedBy": "font-src (only — the stylesheet was fetched by us, not by the page)",
+    "probeFamily": "Typeover Imported CDN Sans",
+    "injectedCss": "/* SPDX-License-Identifier: GPL-3.0-or-later\n *\n * M3-5. The deterministic, offline stand-in for a\n * `https://fonts.googleapis.com/css2?family=…` response.\n *\n * Shaped like the real thing in the two ways that matter to the CSP question\n * the M3-5 spike asks (tests/spikes/font-google-csp/, write-up in\n * docs/spikes/2026-09-google-fonts-csp.md):\n *\n *   1. It is a STYLESHEET served from an origin other than the page's, so\n *      fetching it answers to the page's `style-src` (or its `default-src`\n *      fallback) — the first of rung 2's two CSP hurdles, and the one rung 1's\n *      `data:` URI does not have at all.\n *   2. The `@font-face` inside it names a font file on that same third-party\n *      origin, so loading the font answers to the page's `font-src` — the\n *      second hurdle, and the one the M1-1 spike already showed has no\n *      extension exemption.\n *\n * `http://127.0.0.1:4173` stands in for fonts.googleapis.com/fonts.gstatic.com\n * (both of which the real chain uses; the stand-in collapses them into one\n * host, which is a difference this file's spike write-up states rather than\n * hides). It is a genuinely different origin from `http://localhost:4173`,\n * served by the same tests/server.mjs process, so Chromium applies real CSP\n * source-list matching to it — `'self'` does not cover it, and a CSP that\n * names it does.\n *\n * WHAT THIS DOES NOT STAND IN FOR: anything about Google specifically — their\n * redirects, their UA-conditional CSS, their per-subset `unicode-range`\n * splitting, or the possibility that they change delivery. The spike's\n * live-network targets use the real endpoint for exactly that reason; this\n * file is what makes the offline half deterministic.\n *\n * The family name is unique to this file so no other fixture's `@font-face`\n * can be mistaken for it in a `document.fonts` scan.\n */\n@font-face {\n  font-family: \"Typeover Imported CDN Sans\";\n  src: url(\"http://127.0.0.1:4173/cdn-assets/typeover-test-sans.woff2\") format(\"woff2\");\n  font-weight: 400;\n  font-style: normal;\n  font-display: block;\n}\n\n#typeover-google-probe-target { font-family: 'Typeover Imported CDN Sans', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": "default-src 'self'; font-src 'self' http://127.0.0.1:4173",
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 43926952
+    },
+    "fontsCheck": true,
+    "probeFontFaceStatus": "loaded",
+    "allFontFaceEntries": [
+      {
+        "family": "Typeover Imported CDN Sans",
+        "status": "loaded"
+      }
+    ],
+    "matchedFontFaceCount": 1,
+    "widthTargetPx": 360,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": true,
+    "rendered": true,
+    "verdict": "RENDERED (not blocked)",
+    "cspViolationEvents": [],
+    "relevantConsoleMessages": []
+  },
+  "example-com/rung1-data": {
+    "target": "example-com",
+    "label": "example.com (live network, no CSP) — the real Google Fonts control",
+    "url": "https://example.com/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:49:41.744Z",
+    "probe": "rung1-data",
+    "rung": 1,
+    "governedBy": "font-src",
+    "probeFamily": "TypeoverRung1Data",
+    "injectedCss": "@font-face { font-family: 'TypeoverRung1Data'; src: url('data:font/woff2;base64,<ELIDED>') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }\n#typeover-google-probe-target { font-family: 'TypeoverRung1Data', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": null,
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 1522791524
+    },
+    "fontsCheck": true,
+    "probeFontFaceStatus": "loaded",
+    "allFontFaceEntries": [
+      {
+        "family": "TypeoverRung1Data",
+        "status": "loaded"
+      }
+    ],
+    "matchedFontFaceCount": 1,
+    "widthTargetPx": 360,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": true,
+    "rendered": true,
+    "verdict": "RENDERED (not blocked)",
+    "cspViolationEvents": [],
+    "relevantConsoleMessages": []
+  },
+  "example-com/rung2-import": {
+    "target": "example-com",
+    "label": "example.com (live network, no CSP) — the real Google Fonts control",
+    "url": "https://example.com/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:49:42.929Z",
+    "probe": "rung2-import",
+    "rung": 2,
+    "governedBy": "style-src (the import) + font-src (the font)",
+    "probeFamily": "Inter",
+    "injectedCss": "@import url(\"https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400&display=swap\");\n#typeover-google-probe-target { font-family: 'Inter', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": null,
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 836783181
+    },
+    "fontsCheck": true,
+    "probeFontFaceStatus": "(no matching FontFace entry)",
+    "allFontFaceEntries": [],
+    "matchedFontFaceCount": 0,
+    "widthTargetPx": 393.359375,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": false,
+    "rendered": false,
+    "verdict": "DID NOT RENDER (blocked or failed)",
+    "cspViolationEvents": [],
+    "relevantConsoleMessages": []
+  },
+  "example-com/rung2-inline": {
+    "target": "example-com",
+    "label": "example.com (live network, no CSP) — the real Google Fonts control",
+    "url": "https://example.com/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:49:44.099Z",
+    "probe": "rung2-inline",
+    "rung": 2,
+    "governedBy": "font-src (only — the stylesheet was fetched by us, not by the page)",
+    "probeFamily": "Inter",
+    "injectedCss": "/* cyrillic-ext */\n@font-face {\n  font-family: 'Inter';\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url(https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZJhiJ-Ek-_EeAmM.woff2) format('woff2');\n  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;\n}\n/* cyrillic */\n@font-face {\n  font-family: 'Inter';\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url(https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZthiJ-Ek-_EeAmM.woff2) format('woff2');\n  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;\n}\n/* greek-ext */\n@font-face {\n  font-family: 'Inter';\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url(https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZNhiJ-Ek-_EeAmM.woff2) format('woff2');\n  unicode-range: U+1F00-1FFF;\n}\n/* greek */\n@font-face {\n  font-family: 'Inter';\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url(https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZxhiJ-Ek-_EeAmM.woff2) format('woff2');\n  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;\n}\n/* vietnamese */\n@font-face {\n  font-family: 'Inter';\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url(https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZBhiJ-Ek-_EeAmM.woff2) format('woff2');\n  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;\n}\n/* latin-ext */\n@font-face {\n  font-family: 'Inter';\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url(https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZFhiJ-Ek-_EeAmM.woff2) format('woff2');\n  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;\n}\n/* latin */\n@font-face {\n  font-family: 'Inter';\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url(https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZ9hiJ-Ek-_EeA.woff2) format('woff2');\n  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;\n}\n\n#typeover-google-probe-target { font-family: 'Inter', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": null,
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 1002131387
+    },
+    "fontsCheck": true,
+    "probeFontFaceStatus": "unloaded",
+    "allFontFaceEntries": [
+      {
+        "family": "Inter",
+        "status": "unloaded"
+      },
+      {
+        "family": "Inter",
+        "status": "unloaded"
+      },
+      {
+        "family": "Inter",
+        "status": "unloaded"
+      },
+      {
+        "family": "Inter",
+        "status": "unloaded"
+      },
+      {
+        "family": "Inter",
+        "status": "unloaded"
+      },
+      {
+        "family": "Inter",
+        "status": "unloaded"
+      },
+      {
+        "family": "Inter",
+        "status": "loaded"
+      }
+    ],
+    "matchedFontFaceCount": 7,
+    "widthTargetPx": 411.828125,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": true,
+    "rendered": true,
+    "verdict": "RENDERED (not blocked)",
+    "cspViolationEvents": [],
+    "relevantConsoleMessages": []
+  },
+  "github-com/rung1-data": {
+    "target": "github-com",
+    "label": "github.com (live network, font-src github.githubassets.com)",
+    "url": "https://github.com/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:49:45.815Z",
+    "probe": "rung1-data",
+    "rung": 1,
+    "governedBy": "font-src",
+    "probeFamily": "TypeoverRung1Data",
+    "injectedCss": "@font-face { font-family: 'TypeoverRung1Data'; src: url('data:font/woff2;base64,<ELIDED>') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }\n#typeover-google-probe-target { font-family: 'TypeoverRung1Data', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": "default-src 'none'; base-uri 'self'; child-src github.githubassets.com github.com/assets-cdn/worker/ github.com/assets/ gist.github.com/assets-cdn/worker/; connect-src 'self' uploads.github.com www.githubstatus.com collector.github.com raw.githubusercontent.com api.github.com github-cloud.s3.amazonaws.com github-production-repository-file-5c1aeb.s3.amazonaws.com github-production-upload-manifest-file-7fdce7.s3.amazonaws.com github-production-user-asset-6210df.s3.amazonaws.com *.rel.tunnels.api.visualstudio.com wss://*.rel.tunnels.api.visualstudio.com github.githubassets.com objects-origin.githubusercontent.com copilot-proxy.githubusercontent.com proxy.individual.githubcopilot.com proxy.business.githubcopilot.com proxy.enterprise.githubcopilot.com *.actions.githubusercontent.com wss://*.actions.githubusercontent.com productionresultssa0.blob.core.windows.net productionresultssa1.blob.core.windows.net productionresultssa2.blob.core.windows.net productionresultssa3.blob.core.windows.net productionresultssa4.blob.core.windows.net productionresultssa5.blob.core.windows.net productionresultssa6.blob.core.windows.net productionresultssa7.blob.core.windows.net productionresultssa8.blob.core.windows.net productionresultssa9.blob.core.windows.net productionresultssa10.blob.core.windows.net productionresultssa11.blob.core.windows.net productionresultssa12.blob.core.windows.net productionresultssa13.blob.core.windows.net productionresultssa14.blob.core.windows.net productionresultssa15.blob.core.windows.net productionresultssa16.blob.core.windows.net productionresultssa17.blob.core.windows.net productionresultssa18.blob.core.windows.net productionresultssa19.blob.core.windows.net github-production-repository-image-32fea6.s3.amazonaws.com github-production-release-asset-2e65be.s3.amazonaws.com insights.github.com wss://alive.github.com wss://alive-staging.github.com api.githubcopilot.com api.individual.githubcopilot.com api.business.githubcopilot.com api.enterprise.githubcopilot.com wss://production-copilot-host.webpubsub.azure.com edge.fullstory.com rs.fullstory.com; font-src github.githubassets.com; form-action 'self' github.com gist.github.com copilot-workspace.githubnext.com objects-origin.githubusercontent.com; frame-ancestors 'none'; frame-src viewscreen.githubusercontent.com notebooks.githubusercontent.com www.youtube-nocookie.com; img-src 'self' data: blob: github.githubassets.com media.githubusercontent.com camo.githubusercontent.com identicons.github.com avatars.githubusercontent.com private-avatars.githubusercontent.com github-cloud.s3.amazonaws.com objects.githubusercontent.com release-assets.githubusercontent.com secured-user-images.githubusercontent.com user-images.githubusercontent.com private-user-images.githubusercontent.com opengraph.githubassets.com repository-images.githubusercontent.com marketplace-screenshots.githubusercontent.com copilotprodattachments.blob.core.windows.net/github-production-copilot-attachments/ github-production-user-asset-6210df.s3.amazonaws.com customer-stories-feed.github.com spotlights-feed.github.com explore-feed.github.com objects-origin.githubusercontent.com *.githubusercontent.com images.ctfassets.net/8aevphvgewt8/; manifest-src 'self'; media-src github.com user-images.githubusercontent.com secured-user-images.githubusercontent.com private-user-images.githubusercontent.com github-production-user-asset-6210df.s3.amazonaws.com gist.github.com github.githubassets.com assets.ctfassets.net/8aevphvgewt8/ videos.ctfassets.net/8aevphvgewt8/; script-src github.githubassets.com; style-src 'unsafe-inline' github.githubassets.com; upgrade-insecure-requests; worker-src github.githubassets.com github.com/assets-cdn/worker/ github.com/assets/ gist.github.com/assets-cdn/worker/",
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 970955031
+    },
+    "fontsCheck": false,
+    "probeFontFaceStatus": "error",
+    "allFontFaceEntries": [
+      {
+        "family": "TypeoverRung1Data",
+        "status": "error"
+      },
+      {
+        "family": "Noto Sans Backtick Fix",
+        "status": "unloaded"
+      },
+      {
+        "family": "Mona Sans",
+        "status": "loaded"
+      },
+      {
+        "family": "MonaSansFallback",
+        "status": "unloaded"
+      },
+      {
+        "family": "MonaSansHeaderFallback",
+        "status": "unloaded"
+      },
+      {
+        "family": "Hubot Sans",
+        "status": "unloaded"
+      },
+      {
+        "family": "Mona Sans Mono",
+        "status": "loaded"
+      },
+      {
+        "family": "Monaspace Neon",
+        "status": "unloaded"
+      }
+    ],
+    "matchedFontFaceCount": 1,
+    "widthTargetPx": 393.359375,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": false,
+    "rendered": false,
+    "verdict": "DID NOT RENDER (blocked or failed)",
+    "cspViolationEvents": [
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "data",
+        "effectiveDirective": "font-src"
+      }
+    ],
+    "relevantConsoleMessages": [
+      "[error] Loading the font 'data:font/woff2;base64,<ELIDED>' violates the following Content Security Policy directive: \"font-src github.githubassets.com\". The action has been blocked."
+    ]
+  },
+  "github-com/rung2-import": {
+    "target": "github-com",
+    "label": "github.com (live network, font-src github.githubassets.com)",
+    "url": "https://github.com/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:49:47.807Z",
+    "probe": "rung2-import",
+    "rung": 2,
+    "governedBy": "style-src (the import) + font-src (the font)",
+    "probeFamily": "Inter",
+    "injectedCss": "@import url(\"https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400&display=swap\");\n#typeover-google-probe-target { font-family: 'Inter', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": "default-src 'none'; base-uri 'self'; child-src github.githubassets.com github.com/assets-cdn/worker/ github.com/assets/ gist.github.com/assets-cdn/worker/; connect-src 'self' uploads.github.com www.githubstatus.com collector.github.com raw.githubusercontent.com api.github.com github-cloud.s3.amazonaws.com github-production-repository-file-5c1aeb.s3.amazonaws.com github-production-upload-manifest-file-7fdce7.s3.amazonaws.com github-production-user-asset-6210df.s3.amazonaws.com *.rel.tunnels.api.visualstudio.com wss://*.rel.tunnels.api.visualstudio.com github.githubassets.com objects-origin.githubusercontent.com copilot-proxy.githubusercontent.com proxy.individual.githubcopilot.com proxy.business.githubcopilot.com proxy.enterprise.githubcopilot.com *.actions.githubusercontent.com wss://*.actions.githubusercontent.com productionresultssa0.blob.core.windows.net productionresultssa1.blob.core.windows.net productionresultssa2.blob.core.windows.net productionresultssa3.blob.core.windows.net productionresultssa4.blob.core.windows.net productionresultssa5.blob.core.windows.net productionresultssa6.blob.core.windows.net productionresultssa7.blob.core.windows.net productionresultssa8.blob.core.windows.net productionresultssa9.blob.core.windows.net productionresultssa10.blob.core.windows.net productionresultssa11.blob.core.windows.net productionresultssa12.blob.core.windows.net productionresultssa13.blob.core.windows.net productionresultssa14.blob.core.windows.net productionresultssa15.blob.core.windows.net productionresultssa16.blob.core.windows.net productionresultssa17.blob.core.windows.net productionresultssa18.blob.core.windows.net productionresultssa19.blob.core.windows.net github-production-repository-image-32fea6.s3.amazonaws.com github-production-release-asset-2e65be.s3.amazonaws.com insights.github.com wss://alive.github.com wss://alive-staging.github.com api.githubcopilot.com api.individual.githubcopilot.com api.business.githubcopilot.com api.enterprise.githubcopilot.com wss://production-copilot-host.webpubsub.azure.com edge.fullstory.com rs.fullstory.com; font-src github.githubassets.com; form-action 'self' github.com gist.github.com copilot-workspace.githubnext.com objects-origin.githubusercontent.com; frame-ancestors 'none'; frame-src viewscreen.githubusercontent.com notebooks.githubusercontent.com www.youtube-nocookie.com; img-src 'self' data: blob: github.githubassets.com media.githubusercontent.com camo.githubusercontent.com identicons.github.com avatars.githubusercontent.com private-avatars.githubusercontent.com github-cloud.s3.amazonaws.com objects.githubusercontent.com release-assets.githubusercontent.com secured-user-images.githubusercontent.com user-images.githubusercontent.com private-user-images.githubusercontent.com opengraph.githubassets.com repository-images.githubusercontent.com marketplace-screenshots.githubusercontent.com copilotprodattachments.blob.core.windows.net/github-production-copilot-attachments/ github-production-user-asset-6210df.s3.amazonaws.com customer-stories-feed.github.com spotlights-feed.github.com explore-feed.github.com objects-origin.githubusercontent.com *.githubusercontent.com images.ctfassets.net/8aevphvgewt8/; manifest-src 'self'; media-src github.com user-images.githubusercontent.com secured-user-images.githubusercontent.com private-user-images.githubusercontent.com github-production-user-asset-6210df.s3.amazonaws.com gist.github.com github.githubassets.com assets.ctfassets.net/8aevphvgewt8/ videos.ctfassets.net/8aevphvgewt8/; script-src github.githubassets.com; style-src 'unsafe-inline' github.githubassets.com; upgrade-insecure-requests; worker-src github.githubassets.com github.com/assets-cdn/worker/ github.com/assets/ gist.github.com/assets-cdn/worker/",
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 1149887777
+    },
+    "fontsCheck": true,
+    "probeFontFaceStatus": "(no matching FontFace entry)",
+    "allFontFaceEntries": [
+      {
+        "family": "Noto Sans Backtick Fix",
+        "status": "unloaded"
+      },
+      {
+        "family": "Mona Sans",
+        "status": "loaded"
+      },
+      {
+        "family": "MonaSansFallback",
+        "status": "unloaded"
+      },
+      {
+        "family": "MonaSansHeaderFallback",
+        "status": "unloaded"
+      },
+      {
+        "family": "Hubot Sans",
+        "status": "unloaded"
+      },
+      {
+        "family": "Mona Sans Mono",
+        "status": "loaded"
+      },
+      {
+        "family": "Monaspace Neon",
+        "status": "unloaded"
+      }
+    ],
+    "matchedFontFaceCount": 0,
+    "widthTargetPx": 393.359375,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": false,
+    "rendered": false,
+    "verdict": "DID NOT RENDER (blocked or failed)",
+    "cspViolationEvents": [],
+    "relevantConsoleMessages": []
+  },
+  "github-com/rung2-inline": {
+    "target": "github-com",
+    "label": "github.com (live network, font-src github.githubassets.com)",
+    "url": "https://github.com/",
+    "chromiumVersion": "151.0.7922.34",
+    "measuredAt": "2026-09-04T20:49:49.412Z",
+    "probe": "rung2-inline",
+    "rung": 2,
+    "governedBy": "font-src (only — the stylesheet was fetched by us, not by the page)",
+    "probeFamily": "Inter",
+    "injectedCss": "/* cyrillic-ext */\n@font-face {\n  font-family: 'Inter';\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url(https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZJhiJ-Ek-_EeAmM.woff2) format('woff2');\n  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;\n}\n/* cyrillic */\n@font-face {\n  font-family: 'Inter';\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url(https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZthiJ-Ek-_EeAmM.woff2) format('woff2');\n  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;\n}\n/* greek-ext */\n@font-face {\n  font-family: 'Inter';\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url(https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZNhiJ-Ek-_EeAmM.woff2) format('woff2');\n  unicode-range: U+1F00-1FFF;\n}\n/* greek */\n@font-face {\n  font-family: 'Inter';\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url(https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZxhiJ-Ek-_EeAmM.woff2) format('woff2');\n  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;\n}\n/* vietnamese */\n@font-face {\n  font-family: 'Inter';\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url(https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZBhiJ-Ek-_EeAmM.woff2) format('woff2');\n  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;\n}\n/* latin-ext */\n@font-face {\n  font-family: 'Inter';\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url(https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZFhiJ-Ek-_EeAmM.woff2) format('woff2');\n  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;\n}\n/* latin */\n@font-face {\n  font-family: 'Inter';\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url(https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZ9hiJ-Ek-_EeA.woff2) format('woff2');\n  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;\n}\n\n#typeover-google-probe-target { font-family: 'Inter', 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n#typeover-google-probe-fallback { font-family: 'Georgia', 'Liberation Serif', serif; font-size: 40px; white-space: nowrap; position: absolute; top: -9999px; left: -9999px; }\n",
+    "cspHeaderObserved": "default-src 'none'; base-uri 'self'; child-src github.githubassets.com github.com/assets-cdn/worker/ github.com/assets/ gist.github.com/assets-cdn/worker/; connect-src 'self' uploads.github.com www.githubstatus.com collector.github.com raw.githubusercontent.com api.github.com github-cloud.s3.amazonaws.com github-production-repository-file-5c1aeb.s3.amazonaws.com github-production-upload-manifest-file-7fdce7.s3.amazonaws.com github-production-user-asset-6210df.s3.amazonaws.com *.rel.tunnels.api.visualstudio.com wss://*.rel.tunnels.api.visualstudio.com github.githubassets.com objects-origin.githubusercontent.com copilot-proxy.githubusercontent.com proxy.individual.githubcopilot.com proxy.business.githubcopilot.com proxy.enterprise.githubcopilot.com *.actions.githubusercontent.com wss://*.actions.githubusercontent.com productionresultssa0.blob.core.windows.net productionresultssa1.blob.core.windows.net productionresultssa2.blob.core.windows.net productionresultssa3.blob.core.windows.net productionresultssa4.blob.core.windows.net productionresultssa5.blob.core.windows.net productionresultssa6.blob.core.windows.net productionresultssa7.blob.core.windows.net productionresultssa8.blob.core.windows.net productionresultssa9.blob.core.windows.net productionresultssa10.blob.core.windows.net productionresultssa11.blob.core.windows.net productionresultssa12.blob.core.windows.net productionresultssa13.blob.core.windows.net productionresultssa14.blob.core.windows.net productionresultssa15.blob.core.windows.net productionresultssa16.blob.core.windows.net productionresultssa17.blob.core.windows.net productionresultssa18.blob.core.windows.net productionresultssa19.blob.core.windows.net github-production-repository-image-32fea6.s3.amazonaws.com github-production-release-asset-2e65be.s3.amazonaws.com insights.github.com wss://alive.github.com wss://alive-staging.github.com api.githubcopilot.com api.individual.githubcopilot.com api.business.githubcopilot.com api.enterprise.githubcopilot.com wss://production-copilot-host.webpubsub.azure.com edge.fullstory.com rs.fullstory.com; font-src github.githubassets.com; form-action 'self' github.com gist.github.com copilot-workspace.githubnext.com objects-origin.githubusercontent.com; frame-ancestors 'none'; frame-src viewscreen.githubusercontent.com notebooks.githubusercontent.com www.youtube-nocookie.com; img-src 'self' data: blob: github.githubassets.com media.githubusercontent.com camo.githubusercontent.com identicons.github.com avatars.githubusercontent.com private-avatars.githubusercontent.com github-cloud.s3.amazonaws.com objects.githubusercontent.com release-assets.githubusercontent.com secured-user-images.githubusercontent.com user-images.githubusercontent.com private-user-images.githubusercontent.com opengraph.githubassets.com repository-images.githubusercontent.com marketplace-screenshots.githubusercontent.com copilotprodattachments.blob.core.windows.net/github-production-copilot-attachments/ github-production-user-asset-6210df.s3.amazonaws.com customer-stories-feed.github.com spotlights-feed.github.com explore-feed.github.com objects-origin.githubusercontent.com *.githubusercontent.com images.ctfassets.net/8aevphvgewt8/; manifest-src 'self'; media-src github.com user-images.githubusercontent.com secured-user-images.githubusercontent.com private-user-images.githubusercontent.com github-production-user-asset-6210df.s3.amazonaws.com gist.github.com github.githubassets.com assets.ctfassets.net/8aevphvgewt8/ videos.ctfassets.net/8aevphvgewt8/; script-src github.githubassets.com; style-src 'unsafe-inline' github.githubassets.com; upgrade-insecure-requests; worker-src github.githubassets.com github.com/assets-cdn/worker/ github.com/assets/ gist.github.com/assets-cdn/worker/",
+    "cspHeaderFetchError": null,
+    "insertCssResult": {
+      "ok": true,
+      "tabId": 2124516979
+    },
+    "fontsCheck": false,
+    "probeFontFaceStatus": "error",
+    "allFontFaceEntries": [
+      {
+        "family": "Inter",
+        "status": "error"
+      },
+      {
+        "family": "Inter",
+        "status": "error"
+      },
+      {
+        "family": "Inter",
+        "status": "error"
+      },
+      {
+        "family": "Inter",
+        "status": "error"
+      },
+      {
+        "family": "Inter",
+        "status": "error"
+      },
+      {
+        "family": "Inter",
+        "status": "error"
+      },
+      {
+        "family": "Inter",
+        "status": "error"
+      },
+      {
+        "family": "Noto Sans Backtick Fix",
+        "status": "unloaded"
+      },
+      {
+        "family": "Mona Sans",
+        "status": "loaded"
+      },
+      {
+        "family": "MonaSansFallback",
+        "status": "unloaded"
+      },
+      {
+        "family": "MonaSansHeaderFallback",
+        "status": "unloaded"
+      },
+      {
+        "family": "Hubot Sans",
+        "status": "unloaded"
+      },
+      {
+        "family": "Mona Sans Mono",
+        "status": "loaded"
+      },
+      {
+        "family": "Monaspace Neon",
+        "status": "unloaded"
+      }
+    ],
+    "matchedFontFaceCount": 7,
+    "widthTargetPx": 393.359375,
+    "widthFallbackPx": 393.359375,
+    "widthsDiffer": false,
+    "rendered": false,
+    "verdict": "DID NOT RENDER (blocked or failed)",
+    "cspViolationEvents": [
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZJhiJ-Ek-_EeAmM.woff2",
+        "effectiveDirective": "font-src"
+      },
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZthiJ-Ek-_EeAmM.woff2",
+        "effectiveDirective": "font-src"
+      },
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZNhiJ-Ek-_EeAmM.woff2",
+        "effectiveDirective": "font-src"
+      },
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZxhiJ-Ek-_EeAmM.woff2",
+        "effectiveDirective": "font-src"
+      },
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZBhiJ-Ek-_EeAmM.woff2",
+        "effectiveDirective": "font-src"
+      },
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZFhiJ-Ek-_EeAmM.woff2",
+        "effectiveDirective": "font-src"
+      },
+      {
+        "violatedDirective": "font-src",
+        "blockedURI": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZ9hiJ-Ek-_EeA.woff2",
+        "effectiveDirective": "font-src"
+      }
+    ],
+    "relevantConsoleMessages": [
+      "[error] Loading the font 'https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZJhiJ-Ek-_EeAmM.woff2' violates the following Content Security Policy directive: \"font-src github.githubassets.com\". The action has been blocked.",
+      "[error] Loading the font 'https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZthiJ-Ek-_EeAmM.woff2' violates the following Content Security Policy directive: \"font-src github.githubassets.com\". The action has been blocked.",
+      "[error] Loading the font 'https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZNhiJ-Ek-_EeAmM.woff2' violates the following Content Security Policy directive: \"font-src github.githubassets.com\". The action has been blocked.",
+      "[error] Loading the font 'https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZxhiJ-Ek-_EeAmM.woff2' violates the following Content Security Policy directive: \"font-src github.githubassets.com\". The action has been blocked.",
+      "[error] Loading the font 'https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZBhiJ-Ek-_EeAmM.woff2' violates the following Content Security Policy directive: \"font-src github.githubassets.com\". The action has been blocked.",
+      "[error] Loading the font 'https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZFhiJ-Ek-_EeAmM.woff2' violates the following Content Security Policy directive: \"font-src github.githubassets.com\". The action has been blocked.",
+      "[error] Loading the font 'https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZ9hiJ-Ek-_EeA.woff2' violates the following Content Security Policy directive: \"font-src github.githubassets.com\". The action has been blocked."
+    ]
+  }
+}

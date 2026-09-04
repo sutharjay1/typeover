@@ -1,0 +1,4048 @@
+{
+  "measuredAt": "2026-09-04T20:54:07.307Z",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+  "node": "v22.22.3",
+  "catalogueSize": 76,
+  "checksPerFamily": "css2 200 + open-path-only + no-backslash + no-space-in-url() + every declared weight + the italic flag both ways",
+  "problems": [],
+  "families": [
+    {
+      "family": "Alegreya",
+      "weights": [
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 7,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 400,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Anton",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "status": 200,
+      "openPathUrls": 3,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 400,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 400,
+        "status": 400,
+        "declared": false
+      }
+    },
+    {
+      "family": "Archivo",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 3,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Arimo",
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 8,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 400,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Assistant",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": false,
+      "status": 200,
+      "openPathUrls": 3,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 200,
+        "status": 400,
+        "declared": false
+      }
+    },
+    {
+      "family": "Barlow",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 3,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Bebas Neue",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "status": 200,
+      "openPathUrls": 2,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 400,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 400,
+        "status": 400,
+        "declared": false
+      }
+    },
+    {
+      "family": "Bitter",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 5,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Cabin",
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 3,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 400,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Cormorant Garamond",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 5,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 300,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Cousine",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 8,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 400,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Crimson Text",
+      "weights": [
+        400,
+        600,
+        700
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 3,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 400,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "DM Sans",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 2,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "DM Serif Display",
+      "weights": [
+        400
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 2,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 400,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 400,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Dosis",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": false,
+      "status": 200,
+      "openPathUrls": 3,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 200,
+        "status": 400,
+        "declared": false
+      }
+    },
+    {
+      "family": "EB Garamond",
+      "weights": [
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 7,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 400,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Epilogue",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 3,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Exo 2",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 5,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Figtree",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 2,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 300,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Fira Code",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "status": 200,
+      "openPathUrls": 7,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 300,
+        "status": 400,
+        "declared": false
+      }
+    },
+    {
+      "family": "Fira Sans",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 7,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Geist",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 5,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Geist Mono",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 6,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Gelasio",
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 3,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 400,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Heebo",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "status": 200,
+      "openPathUrls": 5,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 400,
+        "declared": false
+      }
+    },
+    {
+      "family": "Hind",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "status": 200,
+      "openPathUrls": 3,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 300,
+        "status": 400,
+        "declared": false
+      }
+    },
+    {
+      "family": "IBM Plex Mono",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 5,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "IBM Plex Sans",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 6,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Inconsolata",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "status": 200,
+      "openPathUrls": 3,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 200,
+        "status": 400,
+        "declared": false
+      }
+    },
+    {
+      "family": "Instrument Sans",
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 2,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 400,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Inter",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 7,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Inter Tight",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 7,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "JetBrains Mono",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 6,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Josefin Sans",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 3,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Jost",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 3,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Karla",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 2,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 200,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Lato",
+      "weights": [
+        100,
+        300,
+        400,
+        700,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 2,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Libre Baskerville",
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 2,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 400,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Lora",
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 7,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 400,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Manrope",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": false,
+      "status": 200,
+      "openPathUrls": 6,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 200,
+        "status": 400,
+        "declared": false
+      }
+    },
+    {
+      "family": "Merriweather",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 5,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 300,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Montserrat",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 5,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Mulish",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 5,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 200,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Noto Sans",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 8,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Noto Sans Mono",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "status": 200,
+      "openPathUrls": 7,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 400,
+        "declared": false
+      }
+    },
+    {
+      "family": "Noto Serif",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 8,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Nunito",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 5,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 200,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Nunito Sans",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 5,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 200,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Open Sans",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 10,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 300,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Oswald",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "status": 200,
+      "openPathUrls": 5,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 200,
+        "status": 400,
+        "declared": false
+      }
+    },
+    {
+      "family": "Outfit",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "status": 200,
+      "openPathUrls": 2,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 400,
+        "declared": false
+      }
+    },
+    {
+      "family": "Overpass",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 5,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "PT Sans",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 4,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 400,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "PT Serif",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 4,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 400,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Playfair Display",
+      "weights": [
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 4,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 400,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Plus Jakarta Sans",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 4,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 200,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Poppins",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 3,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Public Sans",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 3,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Quicksand",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "status": 200,
+      "openPathUrls": 3,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 300,
+        "status": 400,
+        "declared": false
+      }
+    },
+    {
+      "family": "Raleway",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 5,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Roboto",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 9,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Roboto Mono",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 6,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Roboto Slab",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": false,
+      "status": 200,
+      "openPathUrls": 7,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 400,
+        "declared": false
+      }
+    },
+    {
+      "family": "Rubik",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 6,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 300,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Sora",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": false,
+      "status": 200,
+      "openPathUrls": 2,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 400,
+        "declared": false
+      }
+    },
+    {
+      "family": "Source Code Pro",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 7,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 200,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Source Sans 3",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 7,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 200,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Source Serif 4",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 6,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 200,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Space Grotesk",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "italic": false,
+      "status": 200,
+      "openPathUrls": 3,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 300,
+        "status": 400,
+        "declared": false
+      }
+    },
+    {
+      "family": "Space Mono",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 3,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 400,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Spectral",
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 5,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 200,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Titillium Web",
+      "weights": [
+        200,
+        300,
+        400,
+        600,
+        700,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 2,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 200,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Tinos",
+      "weights": [
+        400,
+        700
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 8,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 400,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Ubuntu",
+      "weights": [
+        300,
+        400,
+        500,
+        700
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 6,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 300,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Vollkorn",
+      "weights": [
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 6,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 400,
+        "status": 200,
+        "declared": true
+      }
+    },
+    {
+      "family": "Work Sans",
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "italic": true,
+      "status": 200,
+      "openPathUrls": 3,
+      "restrictedPathUrls": 0,
+      "backslashes": 0,
+      "urlTokensContainingSpace": 0,
+      "weightChecks": [
+        {
+          "weight": 100,
+          "status": 200
+        },
+        {
+          "weight": 200,
+          "status": 200
+        },
+        {
+          "weight": 300,
+          "status": 200
+        },
+        {
+          "weight": 400,
+          "status": 200
+        },
+        {
+          "weight": 500,
+          "status": 200
+        },
+        {
+          "weight": 600,
+          "status": 200
+        },
+        {
+          "weight": 700,
+          "status": 200
+        },
+        {
+          "weight": 800,
+          "status": 200
+        },
+        {
+          "weight": 900,
+          "status": 200
+        }
+      ],
+      "italicCheck": {
+        "weight": 100,
+        "status": 200,
+        "declared": true
+      }
+    }
+  ],
+  "restrictedDeliveryPathProbe": [
+    {
+      "family": "Helvetica",
+      "status": 200,
+      "expectedKind": "restricted",
+      "actualKind": "restricted",
+      "openPathUrls": 0,
+      "restrictedPathUrls": 3,
+      "sampleUrl": "https://fonts.gstatic.com/l/font?kit=JIAxUVNqfH9WuVQQRM4zUxOnPzMveA&skey=22efecd2bc0e2cb0&v=v10"
+    },
+    {
+      "family": "Helvetica Neue",
+      "status": 200,
+      "expectedKind": "restricted",
+      "actualKind": "restricted",
+      "openPathUrls": 0,
+      "restrictedPathUrls": 4,
+      "sampleUrl": "https://fonts.gstatic.com/l/font?kit=jAnfgHBgCsv4eNLTaMECf8DQsNS_exC-fGAj&skey=4ad46dd97873f7d7&v=v17"
+    },
+    {
+      "family": "Proxima Nova",
+      "status": 200,
+      "expectedKind": "restricted",
+      "actualKind": "restricted",
+      "openPathUrls": 0,
+      "restrictedPathUrls": 4,
+      "sampleUrl": "https://fonts.gstatic.com/l/font?kit=FwZc7-Am2FI_-VOxaLDvvq27pmO73q3LkQ&skey=96867d716c89840e&v=v20"
+    },
+    {
+      "family": "Times New Roman",
+      "status": 200,
+      "expectedKind": "restricted",
+      "actualKind": "restricted",
+      "openPathUrls": 0,
+      "restrictedPathUrls": 9,
+      "sampleUrl": "https://fonts.gstatic.com/l/font?kit=3JnlSDvn1nCgiRnceUeBGxJoN45T0st2GndTnQ&skey=f889a07745b51249&v=v18"
+    },
+    {
+      "family": "Georgia",
+      "status": 200,
+      "expectedKind": "restricted",
+      "actualKind": "restricted",
+      "openPathUrls": 0,
+      "restrictedPathUrls": 4,
+      "sampleUrl": "https://fonts.gstatic.com/l/font?kit=-zkl91Ksy8U47Wnsfm28wUvVqb8&skey=ca45512e77838097&v=v18"
+    },
+    {
+      "family": "Verdana",
+      "status": 200,
+      "expectedKind": "restricted",
+      "actualKind": "restricted",
+      "openPathUrls": 0,
+      "restrictedPathUrls": 6,
+      "sampleUrl": "https://fonts.gstatic.com/l/font?kit=dFa_ZfqA86A4lLhf7qlHfxcY8HQ&skey=28f652d19e80fbde&v=v15"
+    },
+    {
+      "family": "Avenir",
+      "status": 200,
+      "expectedKind": "restricted",
+      "actualKind": "restricted",
+      "openPathUrls": 0,
+      "restrictedPathUrls": 2,
+      "sampleUrl": "https://fonts.gstatic.com/l/font?kit=ijwUs5PnXdA4ZZUA6Zd-m2FJXA&skey=8887f17a62203d44&v=v13"
+    },
+    {
+      "family": "Consolas",
+      "status": 200,
+      "expectedKind": "restricted",
+      "actualKind": "restricted",
+      "openPathUrls": 0,
+      "restrictedPathUrls": 1,
+      "sampleUrl": "https://fonts.gstatic.com/l/font?kit=X7nm4bA-A_-9jbjWaza9xMnLGADx&skey=3d1eb1871fcc58a1&v=v20"
+    },
+    {
+      "family": "Inter",
+      "status": 200,
+      "expectedKind": "open",
+      "actualKind": "open",
+      "openPathUrls": 7,
+      "restrictedPathUrls": 0,
+      "sampleUrl": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZJhiJ-Ek-_EeAmM.woff2"
+    },
+    {
+      "family": "Roboto",
+      "status": 200,
+      "expectedKind": "open",
+      "actualKind": "open",
+      "openPathUrls": 9,
+      "restrictedPathUrls": 0,
+      "sampleUrl": "https://fonts.gstatic.com/s/roboto/v51/KFOMCnqEu92Fr1ME7kSn66aGLdTylUAMQXC89YmC2DPNWubEbVmZiAr0klQmz24O0g.woff…"
+    },
+    {
+      "family": "Lato",
+      "status": 200,
+      "expectedKind": "open",
+      "actualKind": "open",
+      "openPathUrls": 2,
+      "restrictedPathUrls": 0,
+      "sampleUrl": "https://fonts.gstatic.com/s/lato/v25/S6uyw4BMUTPHjxAwXiWtFCfQ7A.woff2"
+    },
+    {
+      "family": "Circular",
+      "status": 400,
+      "expectedKind": "absent",
+      "actualKind": "absent",
+      "openPathUrls": 0,
+      "restrictedPathUrls": 0,
+      "sampleUrl": null
+    },
+    {
+      "family": "Gotham",
+      "status": 400,
+      "expectedKind": "absent",
+      "actualKind": "absent",
+      "openPathUrls": 0,
+      "restrictedPathUrls": 0,
+      "sampleUrl": null
+    },
+    {
+      "family": "Graphik",
+      "status": 400,
+      "expectedKind": "absent",
+      "actualKind": "absent",
+      "openPathUrls": 0,
+      "restrictedPathUrls": 0,
+      "sampleUrl": null
+    },
+    {
+      "family": "GT America",
+      "status": 400,
+      "expectedKind": "absent",
+      "actualKind": "absent",
+      "openPathUrls": 0,
+      "restrictedPathUrls": 0,
+      "sampleUrl": null
+    },
+    {
+      "family": "Söhne",
+      "status": 400,
+      "expectedKind": "absent",
+      "actualKind": "absent",
+      "openPathUrls": 0,
+      "restrictedPathUrls": 0,
+      "sampleUrl": null
+    },
+    {
+      "family": "Selawik",
+      "status": 400,
+      "expectedKind": "absent",
+      "actualKind": "absent",
+      "openPathUrls": 0,
+      "restrictedPathUrls": 0,
+      "sampleUrl": null
+    }
+  ]
+}

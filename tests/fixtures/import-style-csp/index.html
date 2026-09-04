@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Imported-stylesheet CSP fixture</title>
+    <!--
+      M3-5. The server (tests/server.mjs) sends a real
+      `Content-Security-Policy: default-src 'self'; font-src 'self'
+      http://127.0.0.1:4173` response header for this route.
+
+      Read the two directives together — the combination is the whole point:
+
+        - `font-src` NAMES the cross-origin font CDN stand-in, so the FONT
+          FILE is allowed.
+        - `style-src` is absent, so it falls back to `default-src 'self'`,
+          which does NOT name the CDN. A stylesheet fetched from that origin
+          is therefore blocked for anything the page itself authors.
+
+      So this fixture isolates rung 2's FIRST CSP hurdle from its second.
+      Rung 2 as shipped is an `@import` of a cross-origin stylesheet (SPEC
+      §6.4 rung 2 = Google Fonts, whose CSS lives on fonts.googleapis.com and
+      whose binaries live on fonts.gstatic.com), and that is two fetches
+      against two different directives — where rung 1's `data:` URI answers to
+      `font-src` alone.
+
+      This fixture was built to ask whether the `style-src` exemption
+      extension-injected stylesheets enjoy (the reason SPEC §6.5 specifies
+      `chrome.scripting.insertCSS` over an appended <style> tag) extends to a
+      stylesheet that injected CSS IMPORTS. The spike answered a prior
+      question first and made that one moot: Chromium does not resolve an
+      `@import` inside an `insertCSS` stylesheet AT ALL, silently, even with
+      no CSP present. So rung 2 ships as fetch-and-inline instead — the
+      extension fetches Google's CSS itself and injects the text.
+
+      Which turns this fixture into something more useful than the question it
+      was built for: it is the PROOF that the shipped delivery has no
+      `style-src` exposure. `default-src 'self'` here blocks every
+      cross-origin stylesheet the page itself could fetch, and the inlined
+      rung-2 probe still renders — because the only fetch the page makes is
+      the font, and `font-src` names the CDN.
+
+      Compare against tests/fixtures/font-cdn-csp/, which allows the same font
+      origin but places no restriction on stylesheets at all — the two differ
+      in exactly the `default-src` line, so the difference in outcome is
+      attributable to it.
+    -->
+    <!--
+      No inline <style> here, unlike the other CSP fixtures: `default-src
+      'self'` covers `style-src`, which without `'unsafe-inline'` blocks the
+      page's OWN inline styles. That block fired a `securitypolicyviolation`
+      and a console error of its own, which showed up in this spike's
+      per-target evidence next to the probe's — a confound with no upside,
+      since the styling was purely cosmetic. Removed for the same reason the
+      M1-1 fix round removed strict-csp's fixture-authored `data:` @font-face:
+      a fixture must not generate signals the harness could mistake for its
+      own.
+    -->
+  </head>
+  <body>
+    <h1>Imported-stylesheet CSP fixture (default-src 'self'; font-src allows the CDN)</h1>
+    <p>No page content depends on a custom font; the M3-5 spike injects its own probes here.</p>
+  </body>
+</html>
