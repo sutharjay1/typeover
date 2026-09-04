@@ -9,6 +9,36 @@
         margin: 2rem;
       }
       /*
+       * A real @font-face registered under a denylisted family name, so the
+       * icon exclusion has something to remove from `capture.fonts` as well
+       * as from the tokens. The bytes are this repo's own three-glyph test
+       * font (tests/fixtures/assets/typeover-test-sans.woff2) wearing the
+       * Material Symbols NAME - no icon-font binary is redistributed here.
+       * The name is the only thing under test: a @font-face is what turns a
+       * used family into a FontDescriptor, so without this rule
+       * `capture.fonts` could never have named an icon family and asserting
+       * that it doesn't would be a tautology.
+       */
+      @font-face {
+        font-family: 'Material Symbols Outlined';
+        src: url('/assets/typeover-test-sans.woff2') format('woff2');
+        font-weight: 400;
+        font-style: normal;
+        font-display: block;
+      }
+      /*
+       * A ligature-icon toolbar, the shape a real app bar has. It exists to
+       * keep the icon-exclusion tests HONEST rather than merely green, and
+       * removing it silently makes several of them vacuous - see the note at
+       * the bottom of this file before touching it.
+       */
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin: 1rem 0;
+      }
+      /*
        * Font Awesome usage, simulated without redistributing Font Awesome's
        * font binary: this declares the real Font Awesome family name (what a
        * family-name denylist matches against) on an element whose text
@@ -60,6 +90,44 @@
       <span class="material-icon-ligature" id="material-symbols-search" aria-hidden="true">search</span>
     </p>
     <p id="not-an-icon">Plain text in a plain font - should not be detected as an icon.</p>
+
+    <nav class="toolbar" id="icon-toolbar" aria-label="Icon toolbar">
+      <span class="material-icon-ligature">home</span>
+      <span class="material-icon-ligature">search</span>
+      <span class="material-icon-ligature">settings</span>
+      <span class="material-icon-ligature">account_circle</span>
+      <span class="material-icon-ligature">notifications</span>
+      <span class="material-icon-ligature">bookmark</span>
+      <span class="material-icon-ligature">favorite</span>
+      <span class="material-icon-ligature">download</span>
+      <span class="material-icon-ligature">share</span>
+      <span class="material-icon-ligature">delete</span>
+      <span class="material-icon-ligature">edit</span>
+      <span class="material-icon-ligature">more_vert</span>
+    </nav>
+
+    <!--
+      Why the toolbar above is twelve elements and not one (M2-7 review
+      finding I2): roles.ts elects the `body` role by TRUE ELEMENT VOLUME -
+      the cluster with the most elements wins. The three single-glyph icon
+      elements above it were never going to out-number this page's ordinary
+      paragraphs, so they were never going to become a TypeToken whether or
+      not icon exclusion ran, and every "no icon family in the capture"
+      assertion held for that reason rather than because the exclusion
+      worked. Mutating the exclusion away left the tests passing.
+
+      Twelve icon-family elements out-number the four <p> elements on this
+      page, so with exclusion disabled this family WINS the `body` role, and
+      the @font-face above then gives it a FontDescriptor too. Both are
+      assertable, and both fail loudly when the exclusion is removed. Twelve
+      is also what a real app toolbar looks like, and ligature-based icon
+      usage really does put ASCII words in the DOM - this is not a synthetic
+      shape invented to trip a threshold.
+
+      If you reduce this list, re-run the exclusion mutation and check the
+      tests still fail; a fixture that quietly drops below the paragraph
+      count takes tests/e2e/capture.spec.ts's icon test with it.
+    -->
 
     <!--
       Offline / no-redistribution note (see task-m0-13-report.md for detail):

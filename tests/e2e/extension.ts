@@ -8,7 +8,7 @@
 // off its background service worker's URL.
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { type BrowserContext, test as base, chromium } from '@playwright/test';
+import { type BrowserContext, test as base, chromium, type Worker } from '@playwright/test';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 
@@ -19,6 +19,16 @@ export const EXTENSION_PATH = resolve(here, '../../apps/extension/.output/chrome
 
 type ExtensionFixtures = {
   context: BrowserContext;
+  /**
+   * The extension's background service worker, exposed as its own fixture so
+   * a test can `evaluate()` privileged `chrome.*` calls in it. That is the
+   * only way to drive a content script from a Playwright test:
+   * `page.evaluate` runs in the page's main world, which has no
+   * `chrome.runtime` at all (the content script lives in an isolated world
+   * Playwright cannot target), so a message to a content script has to
+   * originate from an extension context.
+   */
+  background: Worker;
   extensionId: string;
 };
 
@@ -36,11 +46,15 @@ export const test = base.extend<ExtensionFixtures>({
     await context.close();
   },
 
-  extensionId: async ({ context }, use) => {
+  background: async ({ context }, use) => {
     let [worker] = context.serviceWorkers();
     if (!worker) worker = await context.waitForEvent('serviceworker');
+    await use(worker);
+  },
+
+  extensionId: async ({ background }, use) => {
     // chrome-extension://<extension-id>/background.js
-    const extensionId = worker.url().split('/')[2];
+    const extensionId = background.url().split('/')[2];
     if (!extensionId) throw new Error('Could not resolve extension id from service worker URL');
     await use(extensionId);
   },

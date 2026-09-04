@@ -42,6 +42,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: 5.0.0
         version: 5.0.0(vitest@5.0.0)
+      happy-dom:
+        specifier: 20.13.2
+        version: 20.13.2
       typescript:
         specifier: 7.0.2
         version: 7.0.2

@@ -1,16 +1,68 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Scaffolding placeholder (M0-6). The content script will grow into the
-// capture + apply executors: CAPTURE walks a page's computed styles,
-// resolves @font-face rules, and detects icon fonts via `@typeover/core`'s
-// capture module; APPLY injects @font-face + typography override CSS and
-// mounts the shadow-root revert UI via its apply module. `matches` below
-// is a narrow placeholder — per
-// SPEC.md §6.6 the extension keeps `host_permissions` empty and requests
-// `<all_urls>` only as an optional, runtime-granted permission, so real
-// per-site targeting will come from `chrome.scripting.registerContentScripts`
-// (dynamic, permission-gated) rather than widening this static `matches`
-// list. Does not inject or run anything yet.
+// The content script. It runs inside the page and owns the two operations
+// that can only happen there: CAPTURE (M2-7, wired below) walks the live
+// document's computed styles, resolves its `@font-face` rules and detects its
+// icon fonts through `@typeover/core`'s capture engine; APPLY (M4) will
+// inject the override CSS and mount the shadow-root revert UI.
+//
+// Everything with a decision in it lives in `src/capture/execute.ts` — this
+// file is wiring, because WXT evaluates `entrypoints/*` as part of its build
+// pipeline and logic buried here is disproportionately hard to unit test.
+//
+// ---------------------------------------------------------------------------
+// `matches`, and the permission posture it must not undo
+// ---------------------------------------------------------------------------
+//
+// SPEC.md §6.6: broad host permissions turn Chrome Web Store review from
+// hours into weeks, so the extension keeps `host_permissions` EMPTY and
+// requests `<all_urls>` only as an optional, runtime-granted permission (see
+// wxt.config.ts). Real per-site targeting will come from
+// `chrome.scripting.registerContentScripts` — dynamic and permission-gated —
+// rather than from this static list, which stays a placeholder until M4
+// builds that path.
+//
+// `http://localhost:4173/*` is here so `pnpm test:e2e` can exercise the
+// capture path against the fixture pages `tests/server.mjs` serves. Two
+// things about that entry, stated because it is the one line in this file a
+// reviewer should be suspicious of:
+//
+//   - It is not permission-neutral, and an earlier draft of this comment
+//     wrongly claimed it was. Chromium folds a content script's `matches`
+//     into the extension's `scriptable_hosts`, which is unioned with the
+//     explicit host permissions to compute the install-time warning, so this
+//     is a second warned host alongside `*://*.example.com/*`. What it does
+//     NOT do is change the posture the paragraph above describes:
+//     `host_permissions` is still `[]` and `<all_urls>` is still optional, so
+//     the `<all_urls>` review cliff SPEC §6.6 is about is untouched.
+//   - The port is explicit. Match patterns take an optional `:port` and treat
+//     its absence as `:*`, so bare `http://localhost/*` would have injected
+//     this script — and its message listener — into every HTTP page on every
+//     localhost port, on every user's own machine. That is a real cost, not a
+//     theoretical one, and the narrow form is what the mechanism actually
+//     supports; the port is pinned to `FIXTURE_SERVER_PORT` in
+//     playwright.config.ts, a coupling the fixture server already has.
+//
+// Gating the entry on the build mode so production ships without it was
+// considered and is moot: the narrowed pattern still ships, so `pnpm
+// test:e2e` still exercises the artifact users install — which is the point
+// of an end-to-end test — with none of the `import.meta.env` machinery a
+// per-mode manifest would need. The whole static list goes away when M4
+// replaces it with `chrome.scripting.registerContentScripts`.
+import { captureDependencies, createCaptureMessageHandler } from '../src/capture/execute.js';
+import { registerMessageRouter } from '../src/messaging/guards.js';
+
 export default defineContentScript({
-  matches: ['*://*.example.com/*'],
-  main() {},
+  matches: ['*://*.example.com/*', 'http://localhost:4173/*'],
+  main() {
+    // `registerMessageRouter`, never a bare `chrome.runtime.onMessage`
+    // listener: the bare form is the "listener touches the payload before
+    // validating it" shape guards.ts exists to prevent, and a content script
+    // shares its world with an untrusted page, so it is the last place to
+    // trust an inbound payload's declared type.
+    //
+    // The dependency thunk closes over `window` and is re-run per request so
+    // each capture is stamped with its own `capturedAt` and reads the
+    // document as it is at that moment.
+    registerMessageRouter(createCaptureMessageHandler(() => captureDependencies(window)));
+  },
 });
