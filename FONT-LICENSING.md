@@ -1,6 +1,6 @@
 # Font Licensing
 
-**Last updated:** 2026-09-03
+**Last updated:** 2026-09-04
 
 This document explains how Typeover handles font licensing — the legal position it's
 designed around, the specific mitigations built to respect it, and how a foundry can ask to
@@ -42,12 +42,72 @@ These mitigations are described at the design level in the project's
 [spec, §9.1](./SPEC.md#91-font-licensing) and the corresponding entries in the [technical
 design's security model, §8](./docs/superpowers/specs/2026-09-03-typeover-design.md#8-security-model).
 **Every row in the table above describes the product's committed design and intended
-behavior, not shipped code.** Typeover is pre-implementation: the capture, storage, apply,
-and font-classification pipeline this table describes — session storage, the substitution
-engine, the skip list, the CDN-bypass avoidance — is still being built. None of it should be
-read as a claim about the current build's behavior. This document describes the design
-intent honestly and will be updated if the shipped behavior ever needs to diverge from what's
-written here.
+behavior. Some of it is now shipped code and some of it is not, so here is exactly where the
+line falls today**, as of the milestone this document was last updated for:
+
+- **Built and running.** Reading a page's typography, resolving its `@font-face` rules,
+  classifying where each font comes from, detecting icon fonts, and running all of that from
+  the content script on the source page. **None of this fetches a single font byte** — it
+  reads names, URLs and CSS values only.
+- **Built, but nothing calls it yet.** The substitution table documented in the next
+  section. It exists, it is tested, and no code path reaches it.
+- **Not built.** Fetching font bytes at all, session storage for them, the transfer chain,
+  and applying a capture to a target page.
+
+So the mitigations that concern *font bytes* — session-only storage, never exporting a font
+file, no proxy, no CDN-bypass — describe committed design for machinery that does not exist
+yet, and should not be read as claims about the current build. This document describes the
+design intent honestly and will be updated if the shipped behavior ever needs to diverge
+from what's written here.
+
+## The substitution table
+
+Substitute-by-default is the mitigation with the most exposure attached to it, because it is
+the one where Typeover names a *different* font and renders that instead. That only helps if
+the replacement is genuinely free to use, so the list of replacements is a fixed, curated
+table in
+[`packages/core/src/fonts/substitute.ts`](./packages/core/src/fonts/substitute.ts) rather
+than anything computed at runtime, and every family it can name is recorded below with the
+licence that makes it safe to name.
+
+**Every target below is free for anyone to use, redistribute, and serve on any domain**, at
+no cost and with no domain lock — which is precisely the property the commercial licences
+discussed above lack. All of them are published on Google Fonts, which is how the extension
+will deliver them — that delivery step is part of the apply pipeline described as "not
+built" above, and today nothing loads any of these fonts.
+
+| Substitute family | Licence | Notes |
+|---|---|---|
+| **Arimo** | SIL OFL 1.1 | Steve Matteson / Google. Metric-compatible with Arial. First released in 2010 among the Chrome OS core fonts under Apache 2.0 and later redistributed under the OFL; both are free licences. |
+| **Cousine** | SIL OFL 1.1 | Steve Matteson / Google. Metric-compatible with Courier New. Same Chrome OS core-fonts release and same Apache-2.0-then-OFL history as Arimo. |
+| **Gelasio** | SIL OFL 1.1 | Eben Sorkin. Metric-compatible with Georgia. |
+| **Inconsolata** | SIL OFL 1.1 | Raph Levien. |
+| **Inter** | SIL OFL 1.1 | Rasmus Andersson; the OFL 1.1 text ships as `LICENSE.txt` in the root of the [source repository](https://github.com/rsms/inter) (not as `OFL.txt`). |
+| **Jost** | SIL OFL 1.1 | Owen Earl / indestructible type*. |
+| **Montserrat** | SIL OFL 1.1 | Julieta Ulanovsky and contributors. |
+| **Source Sans 3** | SIL OFL 1.1 | Paul D. Hunt / Adobe; OFL since its 2012 release as Source Sans Pro. |
+| **Tinos** | SIL OFL 1.1 | Steve Matteson / Google. Metric-compatible with Times New Roman. Same Chrome OS core-fonts release and same Apache-2.0-then-OFL history as Arimo. |
+
+Two rules govern that table, and both are enforced by tests rather than by review alone:
+
+- **A family with an unclear licence does not go in.** Where a candidate's licence history
+  could not be summarised honestly, it was left out and the commercial families it would
+  have served fall through to a name-only label instead. A short table is the point.
+- **A commercial family with no curated match is never guessed at.** Typeover does not
+  reach for a "close enough" free font it has not deliberately paired; it tells the user
+  plainly that only the font's name transferred. Most of the commercial web is in that
+  category and is expected to stay there.
+
+One obligation is worth stating before it becomes live. The OFL requires its licence text to
+travel with the font files whenever those files are redistributed. That obligation is not
+engaged while a substitute is delivered as a Google Fonts link — Typeover redistributes
+nothing in that case, it points a page at a font the way any website does. It *would* be
+engaged the moment anything in this project bundles or ships font bytes for a substitute, and
+that is a condition of doing so, not an afterthought to it.
+
+The same table is where Typeover's knowledge of *which* families are commercial currently
+lives. That knowledge is necessarily partial: a family's absence from it is not a finding
+that the family is freely licensed, only that Typeover has no curated replacement for it.
 
 ## Foundry opt-out
 
