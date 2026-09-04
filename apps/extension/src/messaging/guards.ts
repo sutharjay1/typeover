@@ -18,7 +18,8 @@
 // serialisation step that reshapes a value before `parseCapture` sees it
 // could accidentally let extra properties leak onto `assets`; passing the
 // raw value straight through avoids that class of bug entirely.
-import { parseCapture } from '@typeover/core';
+import { parseCapture, TYPE_ROLES } from '@typeover/core';
+import { FONT_FETCH_FAILURE_KINDS } from '../fonts/fetch.js';
 import {
   FieldError as BaseFieldError,
   field,
@@ -33,6 +34,11 @@ import type {
   ApplyResponseMessage,
   CaptureRequestMessage,
   CaptureResponseMessage,
+  FontFetchRequestMessage,
+  FontFetchResponseMessage,
+  FontStoreFacePayload,
+  FontStoreRequestMessage,
+  FontStoreResponseMessage,
   MessageError,
   MessageErrorCode,
   ProtocolErrorMessage,
@@ -40,6 +46,7 @@ import type {
   RevertResponseMessage,
   TypeoverMessage,
 } from './protocol.js';
+import { FONT_STORE_SKIP_KINDS } from './protocol.js';
 
 // ---------------------------------------------------------------------------
 // Message-specific error wrapping. The shared `requireX` helpers (imported
@@ -103,6 +110,139 @@ function parseCaptureResponse(obj: Record<string, unknown>, path: string): Captu
     type: 'capture/response',
     ok: false,
     error: parseMessageError(field(obj, 'error'), `${path}.error`),
+  };
+}
+
+function parseFontFetchRequest(
+  obj: Record<string, unknown>,
+  path: string,
+): FontFetchRequestMessage {
+  // Shape only. Whether the string is a usable absolute `http(s)` URL is
+  // `fonts/fetch.ts`'s decision, and it reports `invalid-url` /
+  // `unsupported-scheme` as ordinary typed failures — duplicating that check
+  // here would give the same input two different verdicts (a boundary
+  // rejection and a fetch failure) depending on which layer noticed first.
+  return {
+    type: 'font/fetch-request',
+    url: requireNonBlankString(field(obj, 'url'), `${path}.url`),
+  };
+}
+
+function parseFontFetchResponse(
+  obj: Record<string, unknown>,
+  path: string,
+): FontFetchResponseMessage {
+  const ok = requireBoolean(field(obj, 'ok'), `${path}.ok`);
+  if (ok) {
+    const report = requireObject(field(obj, 'report'), `${path}.report`);
+    return {
+      type: 'font/fetch-response',
+      ok: true,
+      report: {
+        byteLength: requireFiniteNumber(field(report, 'byteLength'), `${path}.report.byteLength`),
+        finalUrl: requireNonBlankString(field(report, 'finalUrl'), `${path}.report.finalUrl`),
+        redirected: requireBoolean(field(report, 'redirected'), `${path}.report.redirected`),
+        // Non-blank because a report only exists for a non-empty body (an
+        // empty one is an `empty-body` FAILURE, never a success), so at least
+        // one byte was always available to encode.
+        leadingBytesHex: requireNonBlankString(
+          field(report, 'leadingBytesHex'),
+          `${path}.report.leadingBytesHex`,
+        ),
+      },
+    };
+  }
+  const failure = requireObject(field(obj, 'failure'), `${path}.failure`);
+  return {
+    type: 'font/fetch-response',
+    ok: false,
+    failure: {
+      // Validated against `fonts/fetch.ts`'s own derived set rather than a
+      // second hand-written copy — a list duplicated here would typecheck
+      // forever while silently disagreeing the first time a failure kind is
+      // added.
+      kind: requireEnum(field(failure, 'kind'), FONT_FETCH_FAILURE_KINDS, `${path}.failure.kind`),
+      message: requireNonBlankString(field(failure, 'message'), `${path}.failure.message`),
+    },
+  };
+}
+
+function parseFontStoreFace(value: unknown, path: string): FontStoreFacePayload {
+  const obj = requireObject(value, path);
+  return {
+    fontId: requireNonBlankString(field(obj, 'fontId'), `${path}.fontId`),
+    // Against `@typeover/core`'s own set, not a copy: the broker orders and
+    // evicts by role, so a role this build does not know would silently sort
+    // as "least important" and be the first thing dropped.
+    role: requireEnum(field(obj, 'role'), TYPE_ROLES, `${path}.role`),
+    // Shape only — whether the string decodes, and whether what it decodes to
+    // is a font at all, is the broker's decision and comes back as a typed
+    // skip. Checking it twice would give one input two different verdicts.
+    base64: requireNonBlankString(field(obj, 'base64'), `${path}.base64`),
+  };
+}
+
+function parseFontStoreRequest(
+  obj: Record<string, unknown>,
+  path: string,
+): FontStoreRequestMessage {
+  const facesRaw = field(obj, 'faces');
+  if (!Array.isArray(facesRaw)) fail(`${path}.faces`, 'must be an array');
+  return {
+    type: 'font/store-request',
+    faces: facesRaw.map((face, index) => parseFontStoreFace(face, `${path}.faces[${index}]`)),
+  };
+}
+
+function parseFontStoreResponse(
+  obj: Record<string, unknown>,
+  path: string,
+): FontStoreResponseMessage {
+  const ok = requireBoolean(field(obj, 'ok'), `${path}.ok`);
+  if (!ok) {
+    return {
+      type: 'font/store-response',
+      ok: false,
+      error: parseMessageError(field(obj, 'error'), `${path}.error`),
+    };
+  }
+  const report = requireObject(field(obj, 'report'), `${path}.report`);
+  const storedRaw = field(report, 'stored');
+  const evictedRaw = field(report, 'evicted');
+  const skippedRaw = field(report, 'skipped');
+  if (!Array.isArray(storedRaw)) fail(`${path}.report.stored`, 'must be an array');
+  if (!Array.isArray(evictedRaw)) fail(`${path}.report.evicted`, 'must be an array');
+  if (!Array.isArray(skippedRaw)) fail(`${path}.report.skipped`, 'must be an array');
+
+  const noticeRaw = field(report, 'notice');
+  // `null` is the meaningful "nothing to tell the user" value, so it is
+  // accepted explicitly rather than falling through to the non-blank check.
+  const notice =
+    noticeRaw === null ? null : requireNonBlankString(noticeRaw, `${path}.report.notice`);
+
+  return {
+    type: 'font/store-response',
+    ok: true,
+    report: {
+      stored: storedRaw.map((id, index) =>
+        requireNonBlankString(id, `${path}.report.stored[${index}]`),
+      ),
+      evicted: evictedRaw.map((id, index) =>
+        requireNonBlankString(id, `${path}.report.evicted[${index}]`),
+      ),
+      skipped: skippedRaw.map((raw, index) => {
+        const skipPath = `${path}.report.skipped[${index}]`;
+        const skip = requireObject(raw, skipPath);
+        return {
+          fontId: requireNonBlankString(field(skip, 'fontId'), `${skipPath}.fontId`),
+          // Derived from `protocol.ts`'s own union, same reasoning as the
+          // fetch failure kinds above.
+          kind: requireEnum(field(skip, 'kind'), FONT_STORE_SKIP_KINDS, `${skipPath}.kind`),
+          reason: requireNonBlankString(field(skip, 'reason'), `${skipPath}.reason`),
+        };
+      }),
+      notice,
+    },
   };
 }
 
@@ -183,6 +323,14 @@ export function parseTypeoverMessage(input: unknown): MessageParseResult {
         return { ok: true, value: parseCaptureRequest() };
       case 'capture/response':
         return { ok: true, value: parseCaptureResponse(obj, 'message') };
+      case 'font/fetch-request':
+        return { ok: true, value: parseFontFetchRequest(obj, 'message') };
+      case 'font/fetch-response':
+        return { ok: true, value: parseFontFetchResponse(obj, 'message') };
+      case 'font/store-request':
+        return { ok: true, value: parseFontStoreRequest(obj, 'message') };
+      case 'font/store-response':
+        return { ok: true, value: parseFontStoreResponse(obj, 'message') };
       case 'apply/request':
         return { ok: true, value: parseApplyRequest(obj, 'message') };
       case 'apply/response':

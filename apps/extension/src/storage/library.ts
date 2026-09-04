@@ -148,6 +148,31 @@ export async function saveCapture(capture: Capture): Promise<string> {
       // enforces that library.ts must not import from session.ts at all —
       // wiring the two together is M2/M4's job, once capture+assets are
       // actually connected. See the M1-4/M1-5 report's "Concerns for M2" #2.
+      //
+      // M3-4 update, corrected after review. The call M4 needs now exists —
+      // `releaseFontAssets` in `storage/broker.ts`. An earlier version of this
+      // comment said the guard already stopped this file from making that call
+      // "because the broker re-exports those primitives". BOTH HALVES WERE
+      // FALSE: the broker re-exports nothing, and the guard's rule 2 was a
+      // single-file text check that named `session.ts` alone, so a plain
+      // relative import of `releaseFontAssets` from the broker beside this
+      // file passed with `pnpm guard:storage` exiting 0 — while it also
+      // exports
+      // `readFontAsset`, which returns a `FontAsset` whose `base64` field IS
+      // the font bytes. That comment disarmed the only control that was
+      // actually watching, which is human review.
+      //
+      // Rule 2 has since been widened to deny this file EVERY import from
+      // `apps/extension/src/storage/`, so the hole is closed mechanically as
+      // well as described honestly. The call therefore still cannot be made
+      // from here, and belongs in the background worker, which owns both
+      // modules. What remains uncovered is a bridge module placed OUTSIDE that
+      // directory — see the guard's residual limit L1.
+      //
+      // Until M4 wires it, the orphaning is unchanged but its cost is bounded
+      // rather than permanent: the broker reconciles assets no ledger row
+      // claims on every capture, and evicts by role under quota pressure, so
+      // orphans no longer hold the session quota until the browser closes.
       delete state.entries[evictedId];
     }
   }

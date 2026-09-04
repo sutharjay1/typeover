@@ -40,7 +40,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, sep } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { ALLOWED_LOCAL_PATH, scanRepo } from './guard-storage.mjs';
+import { ALLOWED_LOCAL_DIR, ALLOWED_LOCAL_PATH, scanRepo } from './guard-storage.mjs';
 
 const tempRoots = [];
 
@@ -160,7 +160,7 @@ sess.setAccessLevel({ accessLevel: 'x' });`,
 // Rule 2: library.ts must not import from storage/session.ts.
 // ---------------------------------------------------------------------------
 
-describe('library.ts must not import from storage/session.ts', () => {
+describe('library.ts must not import from its own storage directory', () => {
   it('flags a relative import of a byte-carrying symbol', () => {
     const violations = scanFixture({
       [ALLOWED_LOCAL_PATH]: `import { putFontAsset } from './session.js';
@@ -169,7 +169,7 @@ export async function saveCapture() {
 }`,
     });
     const hits = violationsFor(violations, ALLOWED_LOCAL_PATH);
-    assert.equal(hits.filter((v) => v.rule === 'session-import-in-library').length, 1);
+    assert.equal(hits.filter((v) => v.rule === 'storage-sibling-import-in-library').length, 1);
   });
 
   it('flags a re-export (export ... from)', () => {
@@ -178,7 +178,7 @@ export async function saveCapture() {
     });
     assert.equal(
       violationsFor(violations, ALLOWED_LOCAL_PATH).filter(
-        (v) => v.rule === 'session-import-in-library',
+        (v) => v.rule === 'storage-sibling-import-in-library',
       ).length,
       1,
     );
@@ -190,7 +190,7 @@ export async function saveCapture() {
     });
     assert.equal(
       violationsFor(violations, ALLOWED_LOCAL_PATH).filter(
-        (v) => v.rule === 'session-import-in-library',
+        (v) => v.rule === 'storage-sibling-import-in-library',
       ).length,
       1,
     );
@@ -204,7 +204,7 @@ export async function saveCapture() {
     });
     assert.equal(
       violationsFor(violations, ALLOWED_LOCAL_PATH).filter(
-        (v) => v.rule === 'session-import-in-library',
+        (v) => v.rule === 'storage-sibling-import-in-library',
       ).length,
       1,
     );
@@ -218,7 +218,7 @@ export async function saveCapture() {
 }`,
     });
     const hits = violationsFor(violations, ALLOWED_LOCAL_PATH).filter(
-      (v) => v.rule === 'session-import-in-library',
+      (v) => v.rule === 'storage-sibling-import-in-library',
     );
     assert.equal(hits.length, 1);
     assert.equal(hits[0].line, 2);
@@ -230,7 +230,7 @@ export async function saveCapture() {
     });
     assert.equal(
       violationsFor(violations, ALLOWED_LOCAL_PATH).filter(
-        (v) => v.rule === 'session-import-in-library',
+        (v) => v.rule === 'storage-sibling-import-in-library',
       ).length,
       1,
     );
@@ -242,9 +242,119 @@ export async function saveCapture() {
     });
     assert.equal(
       violationsFor(violations, ALLOWED_LOCAL_PATH).filter(
-        (v) => v.rule === 'session-import-in-library',
+        (v) => v.rule === 'storage-sibling-import-in-library',
       ).length,
       1,
+    );
+  });
+
+  // Fix round 6 (M3-4 review, CRITICAL): the rule used to match the specifier
+  // BASENAME against `session`, so the day a second module appeared in this
+  // directory it was importable from `library.ts` with the guard exiting 0 —
+  // and `storage/broker.ts` exports `readFontAsset`, which returns a
+  // `FontAsset` whose `base64` field is the font bytes. These cases pin the
+  // directory rule that replaced it, in every spelling the old one accepted.
+  it('flags a sibling that is not session.ts (the M3-4 bridge)', () => {
+    const violations = scanFixture({
+      [ALLOWED_LOCAL_PATH]: `import { releaseFontAssets } from './broker.js';
+export const drop = releaseFontAssets;`,
+    });
+    const hits = violationsFor(violations, ALLOWED_LOCAL_PATH).filter(
+      (v) => v.rule === 'storage-sibling-import-in-library',
+    );
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].line, 1);
+  });
+
+  it('flags a sibling reached by climbing out and back in', () => {
+    const violations = scanFixture({
+      [ALLOWED_LOCAL_PATH]: `import { readFontAsset } from '../storage/broker.js';`,
+    });
+    assert.equal(
+      violationsFor(violations, ALLOWED_LOCAL_PATH).filter(
+        (v) => v.rule === 'storage-sibling-import-in-library',
+      ).length,
+      1,
+    );
+  });
+
+  it('flags a module in a subdirectory of the storage directory', () => {
+    const violations = scanFixture({
+      [ALLOWED_LOCAL_PATH]: `import { getFontAsset } from './internal/bridge.js';`,
+    });
+    assert.equal(
+      violationsFor(violations, ALLOWED_LOCAL_PATH).filter(
+        (v) => v.rule === 'storage-sibling-import-in-library',
+      ).length,
+      1,
+    );
+  });
+
+  it('flags a directory-index import of the storage directory itself', () => {
+    const violations = scanFixture({
+      [ALLOWED_LOCAL_PATH]: `import { getFontAsset } from '.';`,
+    });
+    assert.equal(
+      violationsFor(violations, ALLOWED_LOCAL_PATH).filter(
+        (v) => v.rule === 'storage-sibling-import-in-library',
+      ).length,
+      1,
+    );
+  });
+
+  it('flags a dynamic import of a sibling that is not session.ts', () => {
+    const violations = scanFixture({
+      [ALLOWED_LOCAL_PATH]: `const mod = await import('./broker.js');`,
+    });
+    assert.equal(
+      violationsFor(violations, ALLOWED_LOCAL_PATH).filter(
+        (v) => v.rule === 'storage-sibling-import-in-library',
+      ).length,
+      1,
+    );
+  });
+
+  it('flags a `..` chain that climbs above the repo root, rather than ignoring it', () => {
+    // Unresolvable by string arithmetic, so it fails closed. The one
+    // direction this resolution is allowed to be wrong in.
+    const violations = scanFixture({
+      [ALLOWED_LOCAL_PATH]: `import { x } from '../../../../../../../../elsewhere/bridge.js';`,
+    });
+    assert.equal(
+      violationsFor(violations, ALLOWED_LOCAL_PATH).filter(
+        (v) => v.rule === 'storage-sibling-import-in-library',
+      ).length,
+      1,
+    );
+  });
+
+  it('does not flag a module outside the storage directory', () => {
+    // The rule must not have widened into "library.ts may import nothing" —
+    // it imports `../shared/validate.js` and `@typeover/core` for real.
+    const violations = scanFixture({
+      [ALLOWED_LOCAL_PATH]: `import { parseCapture } from '@typeover/core';
+import { requireObject } from '../shared/validate.js';
+import { storage } from '#imports';
+export const x = [parseCapture, requireObject, storage];`,
+    });
+    assert.equal(
+      violationsFor(violations, ALLOWED_LOCAL_PATH).filter(
+        (v) => v.rule === 'storage-sibling-import-in-library',
+      ).length,
+      0,
+    );
+  });
+
+  it('applies the rule to library.ts only, not to every file in the directory', () => {
+    // `broker.ts` importing `session.ts` is the intended architecture; only
+    // the file allowed to address the persistent area is constrained.
+    const violations = scanFixture({
+      [`${ALLOWED_LOCAL_DIR}/broker.ts`]: `import { getFontAsset } from './session.js';
+export const read = getFontAsset;`,
+    });
+    assert.equal(
+      violations.filter((v) => v.rule === 'storage-sibling-import-in-library').length,
+      0,
     );
   });
 
@@ -257,7 +367,7 @@ export async function saveCapture() {
     });
     assert.equal(
       violationsFor(violations, ALLOWED_LOCAL_PATH).filter(
-        (v) => v.rule === 'session-import-in-library',
+        (v) => v.rule === 'storage-sibling-import-in-library',
       ).length,
       0,
     );

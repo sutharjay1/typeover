@@ -258,3 +258,119 @@ describe('registerMessageRouter — the listener validates before touching the p
     expect(response).toEqual({ type: 'revert/response', ok: true, tabId: 9 });
   });
 });
+
+describe('parseTypeoverMessage — font/store (M3-4)', () => {
+  it('accepts a well-formed store request', () => {
+    const result = parseTypeoverMessage({
+      type: 'font/store-request',
+      faces: [{ fontId: 'inter-400-normal', role: 'body', base64: 'd09GMg==' }],
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value).toEqual({
+      type: 'font/store-request',
+      faces: [{ fontId: 'inter-400-normal', role: 'body', base64: 'd09GMg==' }],
+    });
+  });
+
+  it('rejects a face whose role is not one the engine knows', () => {
+    const result = parseTypeoverMessage({
+      type: 'font/store-request',
+      faces: [{ fontId: 'x', role: 'subheading', base64: 'd09GMg==' }],
+    });
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.code).toBe('invalid-message');
+    expect(result.error.path).toBe('message.faces[0].role');
+  });
+
+  it('rejects faces that are not an array at all', () => {
+    const result = parseTypeoverMessage({ type: 'font/store-request', faces: 'all of them' });
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.path).toBe('message.faces');
+  });
+
+  it('accepts a report whose notice is null, which is what "nothing to tell you" looks like', () => {
+    const result = parseTypeoverMessage({
+      type: 'font/store-response',
+      ok: true,
+      report: { stored: ['a'], skipped: [], evicted: [], notice: null },
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value).toEqual({
+      type: 'font/store-response',
+      ok: true,
+      report: { stored: ['a'], skipped: [], evicted: [], notice: null },
+    });
+  });
+
+  it('accepts a report carrying skips and evictions', () => {
+    const result = parseTypeoverMessage({
+      type: 'font/store-response',
+      ok: true,
+      report: {
+        stored: [],
+        skipped: [{ fontId: 'big', kind: 'quota-exhausted', reason: 'no room' }],
+        evicted: ['old'],
+        notice: 'one font could not be copied',
+      },
+    });
+
+    expect(result.ok).toBe(true);
+  });
+
+  it('accepts the malformed-payload skip kind', () => {
+    const result = parseTypeoverMessage({
+      type: 'font/store-response',
+      ok: true,
+      report: {
+        stored: [],
+        skipped: [
+          { fontId: 'a', kind: 'malformed-payload', reason: 'the font data did not arrive intact' },
+        ],
+        evicted: [],
+        notice: '1 font could not be copied.',
+      },
+    });
+
+    expect(result.ok).toBe(true);
+  });
+
+  it('rejects a skip whose kind is not one the broker produces', () => {
+    const result = parseTypeoverMessage({
+      type: 'font/store-response',
+      ok: true,
+      report: {
+        stored: [],
+        skipped: [{ fontId: 'big', kind: 'because-i-said-so', reason: 'no room' }],
+        evicted: [],
+        notice: null,
+      },
+    });
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.path).toBe('message.report.skipped[0].kind');
+  });
+
+  it('carries a failed store response through as a typed error', () => {
+    const result = parseTypeoverMessage({
+      type: 'font/store-response',
+      ok: false,
+      error: { code: 'internal-error', message: 'the broker fell over' },
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value).toEqual({
+      type: 'font/store-response',
+      ok: false,
+      error: { code: 'internal-error', message: 'the broker fell over' },
+    });
+  });
+});

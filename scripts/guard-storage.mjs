@@ -168,6 +168,13 @@
 //   - a string literal that is exactly a non-session area name, or that
 //     begins with one followed by a colon (`'local'`, `` `sync:...` ``);
 //   - a `setAccessLevel(` call.
+// And in `ALLOWED_LOCAL_PATH` specifically, do not write an import/require
+// statement whose specifier resolves into that file's own directory, even as
+// an example of what must never be written — rule 2 reads raw text and cannot
+// tell your example from the real thing. (Round 6 hit this immediately: a
+// comment explaining the very hole being closed reproduced the forbidden
+// import verbatim and failed the guard.) Describe it instead — "a relative
+// import of X from the module beside it".
 // Describe the forbidden thing without spelling it out instead — e.g. "the
 // local storage area", or "the local one" alongside "the session one". This
 // is also documented in `docs/DEVELOPMENT.md`.
@@ -191,10 +198,13 @@
 //      inferred from a naming convention at every call site. `sync` and
 //      `managed` have no such call site and no use in this product, so they
 //      get no allowance.
-//   2. `library.ts` itself must not import anything from `storage/session.ts`
-//      — otherwise the one module allowed to touch the local area could
-//      become a laundering route (re-export a byte value under a different
-//      name, then write it without ever writing the string "bytes" itself).
+//   2. `library.ts` itself must not import anything from its own directory,
+//      `apps/extension/src/storage/` — otherwise the one module allowed to
+//      touch the local area could become a laundering route (obtain a byte
+//      value from a neighbour, then write it without ever writing the string
+//      "bytes" itself). Round 6 widened this from "`storage/session.ts`"
+//      after that narrow spelling was defeated by a second module appearing
+//      in the directory; see the rule's own comment for the reproduction.
 //   3. `setAccessLevel` must never be called, in any spelling, anywhere.
 //
 // ---------------------------------------------------------------------------
@@ -204,19 +214,29 @@
 // close one, delete it from this list, and if you find one that is missing,
 // add it rather than quietly fixing only the instance you found.
 //
-//   L1. TRANSITIVE LAUNDERING THROUGH A BRIDGE MODULE. Rule 2 is a
-//       single-file text check: it sees only `library.ts`'s own import
-//       specifiers. A two-line indirection defeats it — `bridge.ts`
-//       containing `export { getFontAsset } from './session.js';`, which
-//       `library.ts` then imports — and so does any longer chain. Closing it
-//       properly needs a module graph (relative specifier resolution, `.js`
-//       -> `.ts` mapping, `index` files, tsconfig path aliases, package
-//       boundaries), and every one of those resolution steps fails *open*
-//       when it cannot resolve, which is exactly the failure class that broke
-//       rounds 1-3. Rule 2 is a defense-in-depth backstop; the primary
-//       control is rule 1 plus the type system. If a bridge module is ever
-//       added under `apps/extension/src/storage/`, this rule will not notice;
-//       review must.
+//   L1. TRANSITIVE LAUNDERING THROUGH A BRIDGE MODULE OUTSIDE
+//       `apps/extension/src/storage/`. Rule 2 is still a single-file text
+//       check: it sees only `library.ts`'s own import specifiers. What round
+//       6 closed is the case this limit used to end on — "if a bridge module
+//       is ever added under `apps/extension/src/storage/`, this rule will not
+//       notice; review must". One was (M3-4's `broker.ts`, which exports a
+//       byte-returning `readFontAsset`), review did not notice, and rule 2
+//       now denies `library.ts` every import from that directory, so a bridge
+//       placed beside it is covered.
+//
+//       STILL OPEN: a bridge placed ANYWHERE ELSE. `apps/extension/src/
+//       shared/font-bridge.ts` containing `export { getFontAsset } from
+//       '../storage/session.js';`, imported by `library.ts`, passes — the
+//       specifier `../shared/font-bridge.js` resolves outside the storage
+//       directory, and this guard has no module graph with which to follow it
+//       one more hop. Closing THAT needs full resolution (`.js` -> `.ts`
+//       mapping, `index` files, tsconfig path aliases, package boundaries),
+//       and every one of those steps fails *open* when it cannot resolve,
+//       which is the failure class that broke rounds 1-3. Rule 2 remains a
+//       defense-in-depth backstop; the primary control is rule 1 plus the
+//       type system (`Capture.assets: Record<string, never>`). Treat any new
+//       module that re-exports a byte-carrying symbol as review-worthy
+//       wherever it lives.
 //   L2. AREA NAMES ASSEMBLED AT RUNTIME. Anything where the area name does
 //       not appear as a contiguous literal: `storage[['l','o','c','a','l']
 //       .join('')]`, `storage[getAreaName()]`, `` storage[`loc${x}al`] ``,
@@ -698,12 +718,34 @@ function findAreaReferenceIndices(text, area, aliases) {
 }
 
 // ---------------------------------------------------------------------------
-// library.ts must not import from storage/session.ts.
+// library.ts must not import ANY of its siblings under
+// `apps/extension/src/storage/`.
 //
-// Every direct spelling of "this module depends on that one" is matched:
-// named/default/namespace import, re-export, side-effect import, dynamic
-// `import()`, and `require()`. The transitive/bridge case is residual limit
-// L1.
+// Round 6 widened this from "must not import `session.ts`" after an M3-4
+// review. The narrow rule was defeated the day a second module appeared in
+// that directory: `storage/broker.ts` exports `readFontAsset(fontId):
+// Promise<FontAsset | null>` and `FontAsset.base64` IS the font bytes, so
+// `import { readFontAsset } from './broker.js'` in `library.ts` put a
+// byte-returning function one hop from the one file allowed to address the
+// local area — with this guard exiting 0. A denylist naming one file was
+// always going to be outgrown; the directory is the boundary that actually
+// describes the hazard, because every module in it exists to talk to a
+// storage area.
+//
+// Same-directory is decided by resolving the specifier as a path, with no
+// filesystem access and no package resolution: `./x.js`, `../storage/x.js`,
+// `./sub/x.js` and `.` all land inside and are flagged; `../shared/x.js` and
+// any bare/package specifier land outside and are not. A specifier that
+// escapes above the repo root is flagged rather than ignored — the one
+// direction an unresolvable path may fail in.
+//
+// The cost is that a legitimate helper for `library.ts` may not live beside
+// it. That is the intended reading, not collateral: a module in this
+// directory is a storage module, and `library.ts` is the file the whole
+// guard exists to keep isolated. Put the helper elsewhere.
+//
+// A bridge module OUTSIDE this directory is still not covered — see residual
+// limit L1, which is narrower than it was but not closed.
 // ---------------------------------------------------------------------------
 
 const SESSION_SPECIFIER_PATTERNS = [
@@ -718,15 +760,47 @@ const SESSION_SPECIFIER_PATTERNS = [
   new RegExp(String.raw`\brequire\s*\(\s*(${QUOTE})([^'"\x60]+)\1\s*\)`, 'g'),
 ];
 
-const MODULE_EXTENSION_PATTERN = /\.(js|mjs|cjs|jsx|ts|mts|cts|tsx)$/;
+/** The directory `ALLOWED_LOCAL_PATH` lives in — its siblings are what rule 2 denies. */
+export const ALLOWED_LOCAL_DIR = ALLOWED_LOCAL_PATH.split('/').slice(0, -1).join('/');
 
-function findSessionImportIndices(text) {
+/**
+ * Does `specifier`, written inside `ALLOWED_LOCAL_PATH`, resolve to something
+ * inside `ALLOWED_LOCAL_DIR`?
+ *
+ * Pure string arithmetic over path segments — no `node:path` resolution
+ * against a real tree, no extension guessing, no package resolution — so
+ * there is no lookup that can fail and quietly answer "no". The two answers
+ * it can give are "inside" (flag) and "not a relative specifier / outside"
+ * (allow), and the one genuinely ambiguous case (a `..` chain climbing above
+ * the repo root) answers "inside".
+ */
+function resolvesIntoAllowedLocalDir(specifier) {
+  // Bare and package specifiers (`@typeover/core`, `wxt/utils/storage`) are
+  // never siblings; only a relative specifier can be one.
+  if (!specifier.startsWith('.')) return false;
+
+  const segments = ALLOWED_LOCAL_DIR.split('/');
+  for (const part of specifier.split('/')) {
+    if (part === '' || part === '.') continue;
+    if (part === '..') {
+      // Climbed past the repo root: unresolvable, so fail closed.
+      if (segments.length === 0) return true;
+      segments.pop();
+      continue;
+    }
+    segments.push(part);
+  }
+  const resolved = segments.join('/');
+  // The resolved path is the imported FILE (`.../storage/broker.js`), or the
+  // directory itself for a bare `.`/`./` (which resolves to its index file).
+  return resolved === ALLOWED_LOCAL_DIR || resolved.startsWith(`${ALLOWED_LOCAL_DIR}/`);
+}
+
+function findStorageSiblingImportIndices(text) {
   const indices = new Set();
   for (const pattern of SESSION_SPECIFIER_PATTERNS) {
     collectMatches(text, pattern, (match) => {
-      const specifier = match[2];
-      const basename = specifier.replace(MODULE_EXTENSION_PATTERN, '').split('/').pop();
-      if (basename === 'session') indices.add(match.index);
+      if (resolvesIntoAllowedLocalDir(match[2])) indices.add(match.index);
     });
   }
   return [...indices].sort((a, b) => a - b);
@@ -804,11 +878,11 @@ export function scanRepo(repoRoot) {
     }
 
     if (relPath === ALLOWED_LOCAL_PATH) {
-      for (const index of findSessionImportIndices(text)) {
+      for (const index of findStorageSiblingImportIndices(text)) {
         report(
           index,
-          'session-import-in-library',
-          'library.ts must not import anything from storage/session.ts — the one module allowed to touch the local storage area must not become a route for laundering byte-carrying values into it',
+          'storage-sibling-import-in-library',
+          `library.ts must not import anything from ${ALLOWED_LOCAL_DIR}/ — the one module allowed to touch the local storage area must not become a route for laundering byte-carrying values into it, and every module in that directory (session.ts's byte primitives, broker.ts's byte-returning readFontAsset) is one hop from bytes`,
         );
       }
     }
@@ -840,7 +914,7 @@ function main() {
   }
 
   console.log(
-    'guard-storage: OK — the local storage area is addressed only in library.ts, the sync and managed areas nowhere, library.ts imports nothing from storage/session.ts, and setAccessLevel is never called',
+    `guard-storage: OK — the local storage area is addressed only in library.ts, the sync and managed areas nowhere, library.ts imports nothing from ${ALLOWED_LOCAL_DIR}/, and setAccessLevel is never called`,
   );
 }
 

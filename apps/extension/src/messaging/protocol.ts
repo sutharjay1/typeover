@@ -10,6 +10,13 @@
 //   - capture: popup asks the content script (via the background router) to
 //     sample the active page and hand back a `Capture` (design doc §6,
 //     "popup: Copy").
+//   - font storage (M3-4): a capture's fetched font bytes are handed to the
+//     background worker, the only context that can write session storage, to
+//     be validated and held there for the session (design doc §7.2, P0-5).
+//   - font fetch (M3-1): the source page's content script is asked for one
+//     `@font-face` source's bytes, fetched under that page's own CORS grant
+//     (SPEC §6.4). The one round trip that MUST originate a network request in
+//     the content script and never in the service worker.
 //   - apply: popup asks the background worker to read a stored capture's
 //     bytes back out of session storage and inject them into a target tab
 //     (design doc §6, "popup: Apply").
@@ -29,7 +36,8 @@
 // `apply/response` failure path (a `blocked-by-target-csp`-flavoured
 // `MessageError`, once M4 produces one) carries that outcome instead of a
 // dedicated message shape.
-import type { Capture } from '@typeover/core';
+import type { Capture, TypeRole } from '@typeover/core';
+import type { FontFetchFailureKind } from '../fonts/fetch.js';
 
 // ---------------------------------------------------------------------------
 // Errors
@@ -76,6 +84,168 @@ export type CaptureRequestMessage = {
 export type CaptureResponseMessage =
   | { type: 'capture/response'; ok: true; capture: Capture }
   | { type: 'capture/response'; ok: false; error: MessageError };
+
+// ---------------------------------------------------------------------------
+// Font fetch (M3-1)
+// ---------------------------------------------------------------------------
+
+/**
+ * Sent to the content script of the SOURCE page, asking it to fetch one
+ * `@font-face` source under that page's own CORS grant (SPEC §6.4).
+ *
+ * `url` is the only field, and that is deliberate: the fetch timeout is module
+ * policy in `fonts/fetch.ts`, not a request field. A timeout a sender could
+ * lengthen would be a denial-of-service lever on the capture, and this project
+ * has three times had a bound added for cost quietly become an input to
+ * correctness.
+ *
+ * There is no service-worker equivalent of this message and there must never
+ * be one — fetching font bytes from the worker is the thing SPEC §6.4 and
+ * FONT-LICENSING.md both forbid.
+ */
+export type FontFetchRequestMessage = {
+  type: 'font/fetch-request';
+  /** An absolute `http:`/`https:` URL, already resolved against the source document's base. */
+  url: string;
+};
+
+/**
+ * What the content script learned about the bytes — NOT the bytes.
+ *
+ * `chrome.runtime`/`chrome.tabs` messaging serialises as JSON, so an
+ * `ArrayBuffer` would arrive as `{}` and a `Uint8Array` as an object of index
+ * keys. Design doc §6.4's envelope for the bytes themselves is base64, which
+ * is `encode.ts` (M3-3) and belongs to the transfer driver; this response
+ * grows a `base64` field when that lands. See `fonts/message.ts`'s header.
+ */
+export type FontFetchReport = {
+  byteLength: number;
+  /** `Response.url` — where the bytes came from after any redirects, which may not be the requested URL. */
+  finalUrl: string;
+  redirected: boolean;
+  /** The leading bytes, hex-encoded, lower case, space separated — same inert form as `FontRejection`'s. */
+  leadingBytesHex: string;
+};
+
+/**
+ * A fetch failure on the wire. `kind` is `fonts/fetch.ts`'s closed
+ * `FontFetchFailureKind`; `message` is `describeFontFetchFailure`'s user-facing
+ * sentence (P0-6).
+ *
+ * The rich union's per-variant detail (an HTTP status, a scheme) is folded into
+ * `message` rather than carried as fields, because every current consumer wants
+ * the sentence and a receiver has to validate whatever crosses this boundary —
+ * a closed enum plus a string is validatable in `guards.ts` without a parser
+ * per variant.
+ */
+export type FontFetchFailureReport = {
+  kind: FontFetchFailureKind;
+  message: string;
+};
+
+/**
+ * A fetch that produced no bytes comes back on this response's own `ok: false`
+ * branch, never as a `ProtocolErrorMessage`: a CDN refusing us is a request
+ * the handler understood perfectly, which is exactly the distinction the
+ * `error` type's own comment below draws. And it is emphatically not a rung-4
+ * verdict — see `fonts/fetch.ts`'s `fontFetchFailureToTransferOutcome`.
+ */
+export type FontFetchResponseMessage =
+  | { type: 'font/fetch-response'; ok: true; report: FontFetchReport }
+  | { type: 'font/fetch-response'; ok: false; failure: FontFetchFailureReport };
+
+// ---------------------------------------------------------------------------
+// Font storage (M3-4)
+// ---------------------------------------------------------------------------
+
+/**
+ * Sent to the BACKGROUND WORKER with a capture's fetched font bytes, for the
+ * session storage broker to validate and hold (`storage/broker.ts`).
+ *
+ * Bytes travel base64-encoded because this transport serialises as JSON: an
+ * `ArrayBuffer` arrives as `{}` and a `Uint8Array` as an object of index
+ * keys. They are decoded, sniffed and size-checked by the receiver, never by
+ * the sender — the content script that fetched them shares a world with the
+ * page that chose them.
+ *
+ * There is no matching "read the bytes back" message, and there must not be
+ * one: session storage is left at its default `TRUSTED_CONTEXTS` access level
+ * precisely so a content script cannot obtain font bytes, and a message that
+ * handed them back would undo that by hand (design doc §8's threat table).
+ *
+ * `role` rides along with each face because the broker orders and evicts BY
+ * role, and `FontDescriptor` does not carry one — it lives on the capture's
+ * tokens, which the receiver does not have.
+ */
+export type FontStoreFacePayload = {
+  /** The `FontDescriptor.id` these bytes belong to. */
+  fontId: string;
+  role: TypeRole;
+  /** Standard base64 of the raw bytes, exactly as fetched. */
+  base64: string;
+};
+
+export type FontStoreRequestMessage = {
+  type: 'font/store-request';
+  faces: FontStoreFacePayload[];
+};
+
+/**
+ * What the broker did — never the bytes, which no caller of this needs and
+ * which the paragraph above explains why not to echo.
+ *
+ * `notice` is the one sentence a user is owed when something did not travel
+ * (P0-6): it is `null` only when everything was stored and nothing was
+ * dropped.
+ */
+/**
+ * Why one face did not travel. Lives HERE, not in the broker, because it is
+ * part of the wire contract: `guards.ts` validates an inbound report against
+ * it, and a boundary validator reaching into a storage module for its
+ * vocabulary is the wrong direction of dependency (it also made
+ * `protocol.ts` and `broker.ts` import each other).
+ *
+ * The set is derived from the type through an exhaustive `Record`, so adding
+ * a member without adding it to the set is a `pnpm typecheck` failure rather
+ * than a validator that silently rejects a kind the broker emits.
+ */
+export type FontStoreSkipKind =
+  | 'rejected'
+  | 'unsupported-format'
+  | 'quota-exhausted'
+  | 'duplicate'
+  | 'malformed-payload';
+
+const FONT_STORE_SKIP_KIND_MEMBERS: Record<FontStoreSkipKind, true> = {
+  rejected: true,
+  'unsupported-format': true,
+  'quota-exhausted': true,
+  duplicate: true,
+  'malformed-payload': true,
+};
+
+export const FONT_STORE_SKIP_KINDS: ReadonlySet<FontStoreSkipKind> = new Set(
+  Object.keys(FONT_STORE_SKIP_KIND_MEMBERS) as FontStoreSkipKind[],
+);
+
+export type FontStoreReport = {
+  /** `FontDescriptor.id`s now held in the session area. */
+  stored: string[];
+  skipped: { fontId: string; kind: FontStoreSkipKind; reason: string }[];
+  /** Faces from an EARLIER capture dropped to make room for this one. */
+  evicted: string[];
+  notice: string | null;
+};
+
+/**
+ * A capture whose faces did not all fit is a SUCCESS with a report, not a
+ * failure: the capture survives without them and degrades down SPEC §6.4's
+ * fallback chain. The `ok: false` branch is reserved for the broker itself
+ * failing, which is the same distinction every other response here draws.
+ */
+export type FontStoreResponseMessage =
+  | { type: 'font/store-response'; ok: true; report: FontStoreReport }
+  | { type: 'font/store-response'; ok: false; error: MessageError };
 
 // ---------------------------------------------------------------------------
 // Apply
@@ -138,6 +308,10 @@ export type ProtocolErrorMessage = {
 export type TypeoverMessage =
   | CaptureRequestMessage
   | CaptureResponseMessage
+  | FontFetchRequestMessage
+  | FontFetchResponseMessage
+  | FontStoreRequestMessage
+  | FontStoreResponseMessage
   | ApplyRequestMessage
   | ApplyResponseMessage
   | RevertRequestMessage
@@ -156,6 +330,8 @@ export type TypeoverMessageType = TypeoverMessage['type'];
  */
 export type MessageContract = {
   'capture/request': { request: CaptureRequestMessage; response: CaptureResponseMessage };
+  'font/fetch-request': { request: FontFetchRequestMessage; response: FontFetchResponseMessage };
+  'font/store-request': { request: FontStoreRequestMessage; response: FontStoreResponseMessage };
   'apply/request': { request: ApplyRequestMessage; response: ApplyResponseMessage };
   'revert/request': { request: RevertRequestMessage; response: RevertResponseMessage };
 };

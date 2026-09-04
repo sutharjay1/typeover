@@ -2,12 +2,19 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { installFakeChrome } from '../test/chrome-mock.js';
 import {
+  emptyFontLedger,
+  fontAssetCostBytes,
   getAppliedCss,
   getFontAsset,
+  listFontAssetIds,
   putAppliedCss,
   putFontAsset,
+  readFontLedger,
+  readSessionBytesInUse,
   removeAppliedCss,
   removeFontAsset,
+  sessionEntryCostBytes,
+  writeFontLedger,
 } from './session.js';
 
 describe('storage/session — font bytes and applied-CSS handles', () => {
@@ -82,6 +89,149 @@ describe('storage/session — font bytes and applied-CSS handles', () => {
 
   it('writes applied-CSS handles only to chrome.storage.session', async () => {
     await putAppliedCss({ tabId: 5, css: 'body{}', appliedAt: 1 });
+    expect(handles.local.snapshot()).toEqual({});
+  });
+});
+
+describe('storage/session — quota accounting and the broker ledger (M3-4)', () => {
+  it('reports the browser as unable to measure the area when the method is absent', async () => {
+    // The default mock has no `getBytesInUse`, which is the older-browser
+    // case `storage/broker.ts` must not turn into arithmetic on `undefined`.
+    installFakeChrome();
+    await expect(readSessionBytesInUse()).resolves.toBeNull();
+  });
+
+  it('reads the browser figure when the method is present', async () => {
+    const handles = installFakeChrome({ getBytesInUse: true });
+    await putFontAsset({ fontId: 'measured', format: 'woff2', base64: 'AAAAAAAA' });
+
+    const bytes = await readSessionBytesInUse();
+    expect(bytes).toBeGreaterThan(0);
+    // Must agree with the accounting the broker budgets against, or the
+    // budget and the browser are measuring different things.
+    const key = Object.keys(handles.session.snapshot())[0] ?? '';
+    expect(bytes).toBe(sessionEntryCostBytes(key, handles.session.snapshot()[key]));
+  });
+
+  it('reports null rather than a number when the reading is nonsense or throws', async () => {
+    const handles = installFakeChrome({ getBytesInUse: true });
+    handles.session.getBytesInUse = async () => Number.NaN;
+    await expect(readSessionBytesInUse()).resolves.toBeNull();
+
+    handles.session.getBytesInUse = async () => {
+      throw new Error('not supported here');
+    };
+    await expect(readSessionBytesInUse()).resolves.toBeNull();
+  });
+
+  it('counts a font asset as its key plus its JSON, which is how the quota is charged', async () => {
+    installFakeChrome();
+    const asset = { fontId: 'costed', format: 'woff2' as const, base64: 'QUJDRA==' };
+    expect(fontAssetCostBytes(asset)).toBe(
+      'typeover.session.font.costed'.length + JSON.stringify(asset).length,
+    );
+  });
+
+  it('lists the font ids it holds, and only those, without getKeys', async () => {
+    installFakeChrome();
+    await putFontAsset({ fontId: 'one', format: 'woff2', base64: 'AAAA' });
+    await putFontAsset({ fontId: 'two', format: 'ttf', base64: 'BBBB' });
+    await putAppliedCss({ tabId: 9, css: 'body{}', appliedAt: 1 });
+
+    await expect(listFontAssetIds()).resolves.toEqual(['one', 'two']);
+  });
+
+  it('lists the font ids through getKeys where the browser has it', async () => {
+    // The point of the feature detection: `get(null)` materialises every
+    // base64 payload in the area just to read key names off the result, and
+    // this runs on every capture inside a service worker.
+    const handles = installFakeChrome({ getKeys: true });
+    await putFontAsset({ fontId: 'one', format: 'woff2', base64: 'AAAA' });
+    await putAppliedCss({ tabId: 9, css: 'body{}', appliedAt: 1 });
+
+    let getCalls = 0;
+    const get = handles.session.get;
+    handles.session.get = async (keys) => {
+      getCalls += 1;
+      return get(keys);
+    };
+
+    await expect(listFontAssetIds()).resolves.toEqual(['one']);
+    expect(getCalls).toBe(0);
+  });
+
+  it('falls back to reading keys off a full read when getKeys throws', async () => {
+    const handles = installFakeChrome({ getKeys: true });
+    await putFontAsset({ fontId: 'one', format: 'woff2', base64: 'AAAA' });
+    handles.session.getKeys = async () => {
+      throw new Error('not supported here');
+    };
+
+    await expect(listFontAssetIds()).resolves.toEqual(['one']);
+  });
+
+  it('round-trips the ledger', async () => {
+    installFakeChrome();
+    const ledger = {
+      entries: [
+        {
+          fontId: 'inter-400-normal',
+          role: 'body' as const,
+          encodedBytes: 1234,
+          storedAt: 10,
+          lastUsedAt: 20,
+          tabIds: [3, 4],
+        },
+      ],
+    };
+    await writeFontLedger(ledger);
+    await expect(readFontLedger()).resolves.toEqual(ledger);
+  });
+
+  it('drops a corrupt ledger row rather than failing the whole ledger open', async () => {
+    const handles = installFakeChrome();
+    await handles.session.set({
+      'typeover.session.fontLedger': {
+        entries: [
+          { fontId: 'good', role: 'body', encodedBytes: 1, storedAt: 1, lastUsedAt: 1, tabIds: [] },
+          {
+            fontId: 'bad-role',
+            role: 'subheading',
+            encodedBytes: 1,
+            storedAt: 1,
+            lastUsedAt: 1,
+            tabIds: [],
+          },
+          {
+            fontId: 'bad-tabs',
+            role: 'body',
+            encodedBytes: 1,
+            storedAt: 1,
+            lastUsedAt: 1,
+            tabIds: 'all',
+          },
+        ],
+      },
+    });
+
+    const ledger = await readFontLedger();
+    expect(ledger.entries.map((entry) => entry.fontId)).toEqual(['good']);
+  });
+
+  it('returns an empty ledger for a value that is not one at all', async () => {
+    const handles = installFakeChrome();
+    await handles.session.set({ 'typeover.session.fontLedger': 'not a ledger' });
+    await expect(readFontLedger()).resolves.toEqual(emptyFontLedger());
+  });
+
+  it('writes the ledger only to the session area', async () => {
+    const handles = installFakeChrome();
+    await writeFontLedger({
+      entries: [
+        { fontId: 'x', role: 'display', encodedBytes: 1, storedAt: 1, lastUsedAt: 1, tabIds: [] },
+      ],
+    });
+    expect(Object.keys(handles.session.snapshot())).toContain('typeover.session.fontLedger');
     expect(handles.local.snapshot()).toEqual({});
   });
 });

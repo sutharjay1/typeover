@@ -17,7 +17,20 @@
 /** The set of typographic roles a capture buckets sampled elements into. */
 export type TypeRole = 'display' | 'heading' | 'body' | 'mono' | 'ui';
 
-const TYPE_ROLES: ReadonlySet<TypeRole> = new Set(['display', 'heading', 'body', 'mono', 'ui']);
+/**
+ * The runtime set behind {@link TypeRole}, exported so a consumer outside
+ * this package can validate a role it received over a message boundary
+ * against the SAME set `parseCapture` uses. A second hand-written copy in the
+ * extension would typecheck forever while silently disagreeing with this one
+ * the first time a role is added.
+ */
+export const TYPE_ROLES: ReadonlySet<TypeRole> = new Set([
+  'display',
+  'heading',
+  'body',
+  'mono',
+  'ui',
+]);
 
 /** One role's resolved typographic properties, as rendered on the source page. */
 export type TypeToken = {
