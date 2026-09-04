@@ -354,6 +354,60 @@ describe('chrome-mock.ts is excluded from every check, by exact path', () => {
 });
 
 // ---------------------------------------------------------------------------
+// `packages/core` is excluded by directory prefix (limit L14). The exclusion
+// rests on `guard:core` proving core cannot reach extension storage at all,
+// so an area-shaped token there is always something else. These tests pin the
+// exclusion's SHAPE: it must cover core and nothing beyond it. Without the
+// second and third cases, a future widening of the prefix list to something
+// like `packages/` would silently blank a real scan target.
+// ---------------------------------------------------------------------------
+
+describe('packages/core is excluded by directory prefix', () => {
+  it('the CSS local() source function no longer reads as the local area', () => {
+    // The exact construct from capture/faces.ts that first tripped this:
+    // `local` here is the @font-face src function naming a system-installed
+    // face, not a storage area.
+    const violations = scanFixture({
+      'packages/core/src/capture/faces.ts': `const localToken = tokens.find((token) => token.name === 'local');`,
+    });
+    assert.deepEqual(violations, []);
+  });
+
+  it('even an unambiguous violation inside packages/core is ignored', () => {
+    // Not a construct core could actually contain — guard:core rejects it
+    // first — but it pins that the exclusion is total rather than pattern-
+    // specific, which is what makes L14 a scope decision and not a narrowing.
+    const violations = scanFixture({
+      'packages/core/src/anything.ts': `chrome.storage.local.set({ x: 1 });`,
+    });
+    assert.deepEqual(violations, []);
+  });
+
+  it('a sibling package outside core is still scanned', () => {
+    const violations = scanFixture({
+      'packages/tsconfig/src/thing.ts': `chrome.storage.local.set({ x: 1 });`,
+    });
+    assert.equal(violations.length, 1);
+  });
+
+  it('the extension is still scanned', () => {
+    const violations = scanFixture({
+      'apps/extension/src/somewhere.ts': `const key = 'local';`,
+    });
+    assert.equal(violations.length, 1);
+  });
+
+  it('a path merely containing the prefix elsewhere is still scanned', () => {
+    // `startsWith`, not `includes` — a vendored copy nested under the
+    // extension must not inherit core's exemption.
+    const violations = scanFixture({
+      'apps/extension/vendor/packages/core/thing.ts': `chrome.storage.local.set({ x: 1 });`,
+    });
+    assert.equal(violations.length, 1);
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Fix round 4, CRITICAL: the local-area rule is receiver-agnostic. `browser`
 // is an ambient global in every scanned file (WXT declares it in
 // `.wxt/types/imports.d.ts`, which the extension tsconfig includes), so
@@ -546,12 +600,20 @@ describe('fix round 4: template-literal computed keys are caught', () => {
 // ---------------------------------------------------------------------------
 
 describe('packages/ is scanned', () => {
-  it('a violation inside packages/core/src is caught', () => {
+  // This originally asserted `packages/core/src` was scanned. That was
+  // reversed when M2-4 landed `capture/faces.ts`, which uses the bare literal
+  // `'local'` for the CSS `local()` @font-face source function — see limit
+  // L14 and `EXCLUDED_DIR_PREFIXES`. Core provably cannot reach extension
+  // storage (`guard:core`), so every match there is a false positive by
+  // construction, and `sync` — banned outright everywhere — is an ordinary
+  // enough word that this would have recurred. The scope defence this test
+  // exists to provide is kept below, retargeted at a package that IS scanned.
+  it('a violation inside a scanned package is caught', () => {
     const violations = scanFixture({
-      'packages/core/src/oops.ts': `chrome.storage.local.set({ x: 1 });`,
+      'packages/tsconfig/src/oops.ts': `chrome.storage.local.set({ x: 1 });`,
     });
     assert.equal(violations.length, 1);
-    assert.equal(violations[0].file, 'packages/core/src/oops.ts');
+    assert.equal(violations[0].file, 'packages/tsconfig/src/oops.ts');
   });
 });
 
@@ -567,7 +629,10 @@ describe('fix round 4: scan scope covers all first-party source under apps/ and 
     'apps/web/build.mjs',
     'apps/web/src/thing.ts',
     'apps/some-future-app/index.cjs',
-    'packages/core/src/oops.ts',
+    // `packages/core/src/oops.ts` was here until M2-4; core is now excluded
+    // by directory prefix (limit L14). A sibling package stands in, so this
+    // still proves the scan reaches under `packages/` and not only `apps/`.
+    'packages/tsconfig/src/oops.ts',
   ]) {
     it(`scans ${relPath}`, () => {
       const violations = scanFixture({ [relPath]: VIOLATION });
@@ -1013,7 +1078,10 @@ describe('fix round 5: the local-area allowlist is one exact path, not a filenam
   for (const relPath of [
     'apps/web/src/library.ts',
     'apps/extension/src/other/library.ts',
-    'packages/core/src/storage/library.ts',
+    // `packages/core/src/storage/library.ts` was here until M2-4; core is
+    // excluded by directory prefix now (limit L14), so it can no longer
+    // demonstrate the filename-vs-path distinction this test is about.
+    'packages/tsconfig/src/storage/library.ts',
     'apps/extension/entrypoints/library.ts',
   ]) {
     it(`still flags a different file also named library.ts: ${relPath}`, () => {

@@ -299,6 +299,16 @@
 //       The fix is to reword the prose, rename the unrelated identifier, or —
 //       if a file's entire job is describing this API — add its exact path to
 //       `EXCLUDED_PATHS`. Never narrow a detection pattern to silence one.
+//  L14. `packages/core` IS NOT SCANNED AT ALL. See `EXCLUDED_DIR_PREFIXES`
+//       for the full argument. In short: core provably cannot reach extension
+//       storage (`guard:core` enforces no `chrome.*`/`browser.*` there, on
+//       every CI run), so an area-shaped token in core is always something
+//       else — `capture/faces.ts` uses the bare literal `'local'` for the CSS
+//       `local()` font-source function. This is a scope decision, not a
+//       narrowed pattern, and it is the ONE exception L11 permits: it rests
+//       on another guard proving the reach is impossible, not on a judgement
+//       that a particular match looked harmless. It is only sound while
+//       `guard:core` runs; if that changes, this prefix goes with it.
 //
 // See `scripts/guard-storage.test.mjs` for a fixture-driven self-test that
 // exercises this file's own detection logic, including permanent regression
@@ -347,6 +357,30 @@ export const ALLOWED_LOCAL_PATH = 'apps/extension/src/storage/library.ts';
  * see residual limit L9 for why `chrome-mock.ts` needs it.
  */
 const EXCLUDED_PATHS = new Set(['apps/extension/src/test/chrome-mock.ts']);
+
+/**
+ * Directory prefixes excluded from every check in this script, repo-relative
+ * and posix-separated.
+ *
+ * `packages/core/` is excluded on a structural argument, not a convenience
+ * one. This script is deliberately receiver- and method-agnostic: a bare
+ * string literal `'local'` counts as addressing the local area no matter what
+ * surrounds it, because WXT addresses an area by key prefix with no member
+ * access at all (the round-5 bypass). That breadth is correct for the
+ * extension, and wrong for `packages/core`, which cannot reach any storage
+ * area even in principle — `guard-core-no-extension-apis.mjs` proves, on
+ * every CI run, that nothing under `packages/core/src` references `chrome.*`
+ * or `browser.*`, and there is no other route to extension storage. So a
+ * `'local'` in core is necessarily something else: `capture/faces.ts` uses it
+ * for the CSS `local()` font source function, which is the spelling
+ * `@font-face` uses for a system-installed face.
+ *
+ * The two guards compose, and the exclusion is only sound while they do. If
+ * `guard:core` is ever weakened or dropped from CI, delete this prefix in the
+ * same change — core would then be able to touch storage, and this script
+ * would be the only thing watching.
+ */
+const EXCLUDED_DIR_PREFIXES = ['packages/core/'];
 
 /**
  * The storage areas that persist to disk and are therefore forbidden to font
@@ -720,6 +754,7 @@ export function scanRepo(repoRoot) {
   for (const fullPath of collectScanFiles(repoRoot)) {
     const relPath = toPosixRelative(repoRoot, fullPath);
     if (EXCLUDED_PATHS.has(relPath)) continue;
+    if (EXCLUDED_DIR_PREFIXES.some((prefix) => relPath.startsWith(prefix))) continue;
 
     const text = readFileSync(fullPath, 'utf8');
     const aliases = collectStorageAliases(text);
