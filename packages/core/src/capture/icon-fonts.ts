@@ -1041,11 +1041,66 @@ export function scanIconFonts(document: Document, readStyle: IconFontStyleReader
  *
  * Like {@link isDenylistedIconFamily}, `familyOrStack` takes one name or a
  * whole stack, and any matching entry answers `true`.
+ *
+ * BOTH branches compare {@link matchKey}s — the stem with its spaces removed —
+ * and that symmetry is load-bearing rather than tidy. The denylist branch has
+ * always done it; the scan-membership branch used to compare bare stems
+ * against `scan.normalizedFamilies`, and the two disagree for any family whose
+ * spelling has a camelCase boundary, because {@link splitCompoundSpelling} runs
+ * BEFORE lowercasing. `AcmeGlyphs` stems to `acme glyphs`; `acmeglyphs` — the
+ * same family, and identity-equal under fonts/classify.ts's
+ * `normalizeFamilyName` — stems to `acmeglyphs`. A page that spells one icon
+ * family both ways had the second spelling sail straight through the scan
+ * layer, into a capture's token set and its type scale. There is a regression
+ * test for exactly that page.
+ *
+ * The key set is rebuilt per call rather than cached on {@link IconFontScan}.
+ * `scan.families` is the icon families DETECTED on a page — zero to a handful,
+ * never more — so this is a few string operations, and a derived field on the
+ * scan would be a second representation of the same fact for a caller to get
+ * out of sync with.
+ *
+ * What this deliberately does NOT change: `scanIconFonts` still TALLIES
+ * evidence per bare stem, so `AcmeGlyphs` and `acmeglyphs` accumulate
+ * codepoints and glyph runs separately. Merging those tallies looks like the
+ * same fix and is not — it would let one spelling's prose dilute the other
+ * spelling's icon ratio and could flip a family from detected to undetected,
+ * i.e. tofu. The residual cost of not merging is a page that splits its icon
+ * markup across spellings finely enough that neither tally clears
+ * {@link MIN_ICON_GLYPH_RUN_ELEMENTS}; once either one does, this function
+ * covers every spelling of it.
  */
 export function isIconFamilyInScan(scan: IconFontScan, familyOrStack: string): boolean {
-  return stackEntries(familyOrStack).some(
-    (entry) =>
-      isDenylistedIconFamily(entry) || scan.normalizedFamilies.has(normalizeIconFamilyStem(entry)),
+  const scannedKeys = new Set<string>();
+  for (const normalized of scan.normalizedFamilies) scannedKeys.add(matchKey(normalized));
+
+  return stackEntries(familyOrStack).some((entry) => {
+    if (isDenylistedIconFamily(entry)) return true;
+    return scannedKeys.has(matchKey(normalizeIconFamilyStem(entry)));
+  });
+}
+
+/**
+ * True for a CSS generic family keyword or global value (`sans-serif`,
+ * `system-ui`, `monospace`, `inherit`, …) — a value that names no real face.
+ *
+ * Exported because M2-6 needs the same judgement this module already makes
+ * internally when attributing sampled text ({@link stackEntries} drops these
+ * before picking a primary family): a capture must not synthesise a
+ * `FontDescriptor` for "sans-serif", since there is nothing to fetch and no
+ * provenance to state about it. Sharing the one list rather than duplicating
+ * it is the point — two copies would drift, and the drift would be silent.
+ *
+ * Compared against the raw name (unquoted, lower-cased), never the normalised
+ * stem, because normalisation turns `sans-serif` into `sans serif`.
+ */
+export function isGenericFamilyKeyword(family: string): boolean {
+  return GENERIC_FAMILIES.has(
+    family
+      .trim()
+      .replace(/^["']|["']$/g, '')
+      .trim()
+      .toLowerCase(),
   );
 }
 

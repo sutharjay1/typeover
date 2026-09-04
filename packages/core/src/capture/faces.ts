@@ -240,9 +240,35 @@ export type FontFaceCollection = {
    * A non-zero value means `faces` is missing at least one declaration. See
    * {@link FontFaceCollection.complete} for why that is reported here and not
    * there, and for what a caller wanting "did I see every font declaration"
-   * must actually check.
+   * must actually check — and {@link FontFaceCollection.malformedFamilies} for
+   * WHICH families a non-zero count actually affects.
    */
   malformedRules: number;
+  /**
+   * The `font-family` descriptors of the rules counted in `malformedRules`,
+   * deduplicated, in first-seen order — but only for rules where that
+   * descriptor was itself readable, which is the usual case, since the far
+   * more common defect is an unparseable `src`. A rule with no readable
+   * `font-family` at all contributes to `malformedRules` and nothing here,
+   * because there is no family to name.
+   *
+   * This exists to make the precise version of the `malformedRules` caveat
+   * possible. A caller deciding whether "no rule declares family X" is
+   * EVIDENCE (rather than a gap) must not treat a family listed here as
+   * absent: a rule for it was reached and dropped. Without this field the only
+   * available fix was the coarse one — treat any malformed rule anywhere as
+   * poisoning every family on the page — which lets one author typo suppress
+   * a correct 'system' verdict for every other family. M2-6 consumes it
+   * exactly that way; see orchestrate.ts's `resolveFonts`.
+   *
+   * Deliberately raw, unnormalised strings: this module does not own family
+   * identity normalisation (`normalizeFamilyName` lives in fonts/classify.ts,
+   * and importing it here would pull the CSSOM walk into the classification
+   * module's orbit for a report field). A caller joining these against its own
+   * family names must normalise BOTH sides with the same function it uses
+   * everywhere else.
+   */
+  malformedFamilies: string[];
   /**
    * True when the walk REACHED every stylesheet and every rule it set out to —
    * no sheet was inaccessible and no bound was hit.
@@ -994,6 +1020,8 @@ type WalkContext = {
   ruleBudgetExhausted: boolean;
   depthLimitedRules: number;
   malformedRules: number;
+  /** Deduplicated, insertion-ordered — see `FontFaceCollection.malformedFamilies`. */
+  malformedFamilies: Set<string>;
 };
 
 function collectFace(
@@ -1006,14 +1034,23 @@ function collectFace(
   const family = unquote(declaration.getPropertyValue('font-family'));
   const rawSrc = declaration.getPropertyValue('src').trim();
 
+  // A dropped rule is recorded BY FAMILY wherever the family is readable, not
+  // just counted. `font-family` and `src` fail independently: the overwhelmingly
+  // common defect is an `src` this parser cannot use (an unsubstituted `var()`,
+  // a truncated declaration) on a rule whose family name is perfectly legible.
+  // Counting those without naming them forces every consumer into the coarse
+  // "any malformed rule poisons the whole page" reading — see
+  // `FontFaceCollection.malformedFamilies`.
   if (family.length === 0 || rawSrc.length === 0) {
     context.malformedRules++;
+    if (family.length > 0) context.malformedFamilies.add(family);
     return;
   }
 
   const sources = parseFontFaceSrc(rawSrc, base);
   if (sources.length === 0) {
     context.malformedRules++;
+    context.malformedFamilies.add(family);
     return;
   }
 
@@ -1168,6 +1205,7 @@ export function resolveFontFaces(
     ruleBudgetExhausted: false,
     depthLimitedRules: 0,
     malformedRules: 0,
+    malformedFamilies: new Set<string>(),
   };
 
   const sheets = document.styleSheets;
@@ -1188,6 +1226,7 @@ export function resolveFontFaces(
     inaccessibleSheets: context.inaccessibleSheets,
     limits,
     malformedRules: context.malformedRules,
+    malformedFamilies: [...context.malformedFamilies],
     complete:
       context.inaccessibleSheets.length === 0 &&
       limits.skippedSheets === 0 &&

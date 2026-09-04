@@ -937,3 +937,47 @@ describe('resolveFontFaces — corroboration wiring', () => {
     expect(result.faces[0]?.rendered).toBe('not-corroborated');
   });
 });
+
+// ---------------------------------------------------------------------------
+// Malformed rules, by family (M2-6 review round 1, C1)
+// ---------------------------------------------------------------------------
+
+describe('resolveFontFaces — malformed rules are named, not just counted', () => {
+  it('records the family of a rule whose src yields nothing usable', () => {
+    // The common shape: a perfectly readable `font-family`, and an `src` this
+    // parser cannot turn into a single entry. `complete` stays true — the walk
+    // went everywhere it meant to — so a consumer that reads only `complete`
+    // concludes "no rule declares Inter", which is false.
+    const result = walkInlineCss(`
+      @font-face { font-family: 'Inter'; src: var(--brand-font-src); font-weight: 400; }
+    `);
+
+    expect(result.complete).toBe(true);
+    expect(result.faces).toEqual([]);
+    expect(result.malformedRules).toBe(1);
+    expect(result.malformedFamilies).toEqual(['Inter']);
+  });
+
+  it('deduplicates and reports only families it could actually read', () => {
+    const result = walkInlineCss(`
+      @font-face { font-family: 'Inter'; src: var(--a); }
+      @font-face { font-family: 'Inter'; src: var(--b); }
+      @font-face { font-family: 'Söhne'; src: ''; }
+    `);
+
+    expect(result.malformedRules).toBe(3);
+    expect(result.malformedFamilies).toEqual(['Inter', 'Söhne']);
+  });
+
+  it('counts but cannot name a rule whose font-family is unreadable too', () => {
+    // Named as a residual rather than papered over: nothing downstream can
+    // narrow the withholding for this rule, because there is no family to
+    // withhold.
+    const result = walkInlineCss(`
+      @font-face { src: url(/x.woff2) format('woff2'); }
+    `);
+
+    expect(result.malformedRules).toBe(1);
+    expect(result.malformedFamilies).toEqual([]);
+  });
+});

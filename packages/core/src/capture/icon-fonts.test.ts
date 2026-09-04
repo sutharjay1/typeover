@@ -21,6 +21,7 @@ import {
   ICON_FONT_DENYLIST,
   type IconFontStyleReader,
   isDenylistedIconFamily,
+  isGenericFamilyKeyword,
   isIconFamilyInScan,
   isPrivateUseCodepoint,
   MAX_STYLE_READS,
@@ -642,5 +643,55 @@ describe('icon-fonts: scanIconFonts — degenerate input', () => {
     expect(result.normalizedFamilies.size).toBe(0);
     expect(result.stylesRead).toBe(0);
     expect(result.truncated).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Normaliser symmetry (M2-6 review round 1, C2)
+// ---------------------------------------------------------------------------
+
+describe('icon-fonts: isIconFamilyInScan compares match keys on both branches', () => {
+  it('matches a detected family however its spelling folds', () => {
+    // `splitCompoundSpelling` runs before lowercasing, so `AcmeGlyphs` stems to
+    // `acme glyphs` while `acmeglyphs` — the same family, and identity-equal
+    // under fonts/classify.ts's `normalizeFamilyName` — stems to `acmeglyphs`.
+    // Comparing bare stems let the second spelling through the scan layer
+    // entirely, and M2-6 carried it into a capture's tokens and type scale.
+    const result = scan(
+      `<i data-family="AcmeGlyphs" ${content(PUA_BMP)}></i>`.repeat(MIN_ICON_GLYPH_RUN_ELEMENTS),
+    );
+
+    expect(result.normalizedFamilies.has('acme glyphs')).toBe(true);
+    expect(isIconFamilyInScan(result, 'AcmeGlyphs')).toBe(true);
+    expect(isIconFamilyInScan(result, 'acmeglyphs')).toBe(true);
+    expect(isIconFamilyInScan(result, 'ACMEGLYPHS')).toBe(true);
+    expect(isIconFamilyInScan(result, 'acme-glyphs')).toBe(true);
+    expect(isIconFamilyInScan(result, '"acmeglyphs", sans-serif')).toBe(true);
+  });
+
+  it('still refuses a different family that merely looks similar', () => {
+    const result = scan(
+      `<i data-family="AcmeGlyphs" ${content(PUA_BMP)}></i>`.repeat(MIN_ICON_GLYPH_RUN_ELEMENTS),
+    );
+
+    expect(isIconFamilyInScan(result, 'Acme Sans')).toBe(false);
+    expect(isIconFamilyInScan(result, 'Glyphs')).toBe(false);
+    expect(isIconFamilyInScan(result, 'Inter')).toBe(false);
+  });
+});
+
+describe('icon-fonts: isGenericFamilyKeyword', () => {
+  it('recognises the CSS generics and global values, quoted or not', () => {
+    expect(isGenericFamilyKeyword('sans-serif')).toBe(true);
+    expect(isGenericFamilyKeyword('  SERIF ')).toBe(true);
+    expect(isGenericFamilyKeyword('"system-ui"')).toBe(true);
+    expect(isGenericFamilyKeyword('ui-monospace')).toBe(true);
+    expect(isGenericFamilyKeyword('inherit')).toBe(true);
+  });
+
+  it('does not flag a real face whose name resembles one', () => {
+    expect(isGenericFamilyKeyword('Inter')).toBe(false);
+    expect(isGenericFamilyKeyword('Serif Display')).toBe(false);
+    expect(isGenericFamilyKeyword('Font Awesome 6 Free')).toBe(false);
   });
 });

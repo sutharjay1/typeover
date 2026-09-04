@@ -462,6 +462,20 @@ function describeElement(element: Element): string {
 // Value normalisation — computed style, not declared style
 // ---------------------------------------------------------------------------
 
+/**
+ * Stand-in `TypeSample.fontFamily` for an element whose computed
+ * `font-family` was blank or unparseable — vanishingly rare in a real browser
+ * (computed style always resolves to something) but reachable through an
+ * injected reader and through happy-dom.
+ *
+ * Exported because it is a SENTINEL, not a font: it reads like an ordinary
+ * family name, and a consumer that cannot tell the difference will present it
+ * to a user as one, or go looking for its `@font-face`. M2-6 checks against
+ * this constant rather than the bare string so the two cannot drift, and
+ * declines to build a `FontDescriptor` for it.
+ */
+export const UNKNOWN_FAMILY = 'unknown';
+
 /** Split a computed `font-family` value into its stack entries, unquoted. */
 function parseFontFamilyStack(raw: string): string[] {
   return raw
@@ -603,7 +617,7 @@ function finishSample(
   const fontSize = Number.isFinite(parsedFontSize) ? parsedFontSize : 16;
 
   const fontFamilyStack = parseFontFamilyStack(style.fontFamily);
-  const fontFamily = fontFamilyStack[0] ?? (style.fontFamily.trim() || 'unknown');
+  const fontFamily = fontFamilyStack[0] ?? (style.fontFamily.trim() || UNKNOWN_FAMILY);
 
   return {
     tagName: element.tagName.toLowerCase(),
