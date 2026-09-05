@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Icon preservation fixture - custom icon font</title>
+    <style>
+      /*
+       * M4-3 (design doc 7.3), third acceptance criterion: "a custom icon font
+       * absent from the denylist is preserved via the PUA heuristic."
+       *
+       * "Acme Glyphs" is on no denylist and never will be - the whole point of
+       * icon-fonts.ts's layer 2 is the long tail of site-specific icons.woff2
+       * builds that no name list can cover. The e2e suite pins that by
+       * asserting the detection's `reason` is `private-use-area`, so this test
+       * cannot silently become a denylist test if the name is ever added.
+       *
+       * The markup is shaped to clear the heuristic honestly rather than
+       * barely: twelve elements whose entire text is one private-use codepoint
+       * (MIN_ICON_GLYPH_RUN_ELEMENTS is 3), against a page whose prose is set
+       * in a different family so the 0.5 PUA ratio is computed over a real
+       * denominator rather than over nothing.
+       */
+      @font-face {
+        font-family: 'Acme Glyphs';
+        src: url('/assets/typeover-icon-solid.ttf') format('truetype');
+        font-weight: 400;
+        font-style: normal;
+        font-display: block;
+      }
+      @font-face {
+        font-family: 'Typeover Body Face';
+        src: url('/assets/typeover-body-face.ttf') format('truetype');
+        font-weight: 100 900;
+        font-style: normal;
+        font-display: block;
+      }
+
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 2rem;
+      }
+
+      .acme-icon {
+        font-family: 'Acme Glyphs', sans-serif;
+        font-size: 32px;
+        line-height: 1;
+      }
+
+      /*
+       * The purity probe's own styling (see the element comment below). It has
+       * to declare the icon family itself, because the probe deliberately does
+       * NOT carry `acme-icon`. Declared BEFORE `.badge` so that the badge, which
+       * carries both tokens at equal specificity, keeps its own family - source
+       * order is what separates them.
+       */
+      .acme-i0 {
+        font-family: 'Acme Glyphs', sans-serif;
+        font-size: 32px;
+        line-height: 1;
+      }
+
+      /*
+       * THE PURITY CONTROL. This element is not an icon - it is a text badge -
+       * and it deliberately shares the class token `acme-i0` with one of the
+       * icon elements below. A restoration rule that keyed on `.acme-i0` would
+       * set this badge's text in an icon font, which is WORSE than the tofu
+       * M4-3 exists to prevent. The e2e suite asserts both halves: `.acme-i0`
+       * is absent from the emitted selector, and this badge still receives the
+       * captured typeface.
+       */
+      .badge {
+        font-family: system-ui, sans-serif;
+        font-size: 16px;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin: 1rem 0;
+      }
+
+      .prose {
+        font-family: system-ui, sans-serif;
+        font-size: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 class="prose">Custom icon font</h1>
+    <p class="prose">
+      Ordinary prose in an ordinary family, which is the denominator the
+      private-use ratio is measured against.
+    </p>
+    <p class="prose">
+      A second paragraph, so the page's text volume is realistic rather than
+      tuned to make the heuristic fire.
+    </p>
+
+    <nav class="toolbar" id="acme-toolbar" aria-label="Icon toolbar">
+      <!--
+        THE PURITY PROBE. This icon carries ONLY `acme-i0`, the token the badge
+        below also carries, so `acme-i0` is the one token that would ADD
+        coverage - every other icon here is already reached by `acme-icon`.
+        That makes the purity check load-bearing rather than incidental:
+        without it this token is emitted and the badge's text is set in an icon
+        font. (Found by mutation. Before this element existed, `acme-i0` was
+        redundant under `acme-icon` and the greedy cover dropped it anyway, so
+        deleting the purity check changed nothing and the e2e test passed.)
+        The cost is that THIS element cannot be preserved, which the e2e suite
+        asserts by name.
+      -->
+      <i class="acme-i0" id="acme-shared" aria-hidden="true">&#xe900;</i>
+      <i class="acme-icon acme-i1" aria-hidden="true">&#xe901;</i>
+      <i class="acme-icon acme-i2" aria-hidden="true">&#xe902;</i>
+      <i class="acme-icon acme-i3" aria-hidden="true">&#xe903;</i>
+      <i class="acme-icon acme-i4" aria-hidden="true">&#xe904;</i>
+      <i class="acme-icon acme-i5" aria-hidden="true">&#xe905;</i>
+      <i class="acme-icon acme-i6" aria-hidden="true">&#xe906;</i>
+      <i class="acme-icon acme-i7" aria-hidden="true">&#xe907;</i>
+      <i class="acme-icon acme-i8" aria-hidden="true">&#xe908;</i>
+      <i class="acme-icon acme-i9" aria-hidden="true">&#xe909;</i>
+      <i class="acme-icon acme-i10" aria-hidden="true">&#xe90a;</i>
+      <i class="acme-icon acme-i11" id="acme-probe" aria-hidden="true">&#xe90b;</i>
+    </nav>
+
+    <p><span class="badge acme-i0" id="acme-badge">Sale</span></p>
+
+    <p>
+      <!-- The documented gap: an icon element with no class hook at all. See
+           the matching element in icon-preserve-fa/index.html. -->
+      <i id="acme-orphan" aria-hidden="true" style="font-family: 'Acme Glyphs', sans-serif; font-size: 32px"
+        >&#xe900;</i
+      >
+    </p>
+  </body>
+</html>

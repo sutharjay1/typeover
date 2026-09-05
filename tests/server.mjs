@@ -28,6 +28,11 @@ const CONTENT_TYPES = {
   '.json': 'application/json; charset=utf-8',
   '.woff2': 'font/woff2',
   '.woff': 'font/woff',
+  // M4-3: the icon-preservation fixtures need fonts with real glyph coverage
+  // at real icon codepoints, and those are generated as bare TrueType by
+  // scripts/make-icon-test-fonts.mjs (see that file for why they are
+  // synthesised rather than vendored, and why the format is TTF).
+  '.ttf': 'font/ttf',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
 };

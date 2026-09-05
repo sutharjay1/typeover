@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Icon preservation fixture - a large page</title>
+    <style>
+      /*
+       * M4-3 (design doc 7.3). The bound fixture: an ORDINARY large page - a
+       * long feed, a big pull-request page - not a pathological one. It exists
+       * because M4-3's hook pass is bounded by MAX_HOOK_STYLE_READS, and a page
+       * with more elements than that bound loses its icons.
+       *
+       * The failure is sharper than "the icons past the cut are missed". The
+       * purity check compares an observed count against a WHOLE-DOCUMENT
+       * `getElementsByClassName` count, so an icon element the pass never
+       * reached makes the token look impure and the rule is dropped ENTIRELY:
+       * every icon on the page tofus, including the ones above the cut. Failing
+       * closed is the right direction - it can never mis-apply an icon font to
+       * prose - but the blast radius is the whole page, and that is worth a
+       * fixture rather than a sentence.
+       *
+       * Same synthetic faces as the other icon-preserve fixtures; see
+       * scripts/make-icon-test-fonts.mjs.
+       */
+      @font-face {
+        font-family: 'Acme Glyphs';
+        src: url('/assets/typeover-icon-solid.ttf') format('truetype');
+        font-weight: 400;
+        font-style: normal;
+        font-display: block;
+      }
+      @font-face {
+        font-family: 'Typeover Body Face';
+        src: url('/assets/typeover-body-face.ttf') format('truetype');
+        font-weight: 100 900;
+        font-style: normal;
+        font-display: block;
+      }
+
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 2rem;
+      }
+
+      .acme-icon {
+        font-family: 'Acme Glyphs', sans-serif;
+        font-size: 32px;
+        line-height: 1;
+      }
+
+      .prose {
+        font-family: system-ui, sans-serif;
+        font-size: 16px;
+      }
+
+      /* The filler is invisible and unstyled; only its ELEMENT COUNT matters. */
+      .filler {
+        font-family: system-ui, sans-serif;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 class="prose">A large page</h1>
+    <p class="prose">
+      The icon toolbar is at the top and one more icon is at the very bottom,
+      with the page's bulk in between - the ordinary shape of a feed or a long
+      diff.
+    </p>
+
+    <nav id="large-toolbar" aria-label="Icon toolbar">
+      <i class="acme-icon" id="large-icon-0" aria-hidden="true">&#xe900;</i>
+      <i class="acme-icon" id="large-icon-1" aria-hidden="true">&#xe901;</i>
+      <i class="acme-icon" id="large-icon-2" aria-hidden="true">&#xe902;</i>
+      <i class="acme-icon" id="large-icon-3" aria-hidden="true">&#xe903;</i>
+      <i class="acme-icon" id="large-icon-4" aria-hidden="true">&#xe904;</i>
+      <i class="acme-icon" id="large-icon-5" aria-hidden="true">&#xe905;</i>
+      <i class="acme-icon" id="large-icon-6" aria-hidden="true">&#xe906;</i>
+      <i class="acme-icon" id="large-icon-7" aria-hidden="true">&#xe907;</i>
+      <i class="acme-icon" id="large-icon-8" aria-hidden="true">&#xe908;</i>
+      <i class="acme-icon" id="large-icon-9" aria-hidden="true">&#xe90a;</i>
+      <i class="acme-icon" id="large-icon-10" aria-hidden="true">&#xe90b;</i>
+      <i class="acme-icon" id="large-icon-11" aria-hidden="true">&#xe909;</i>
+    </nav>
+
+    <div id="filler"></div>
+
+    <p><i class="acme-icon" id="large-footer-icon" aria-hidden="true">&#xe900;</i></p>
+
+    <script>
+      /*
+       * The filler is generated rather than committed, so this fixture stays a
+       * few kilobytes instead of a megabyte and the page SIZE is a test
+       * parameter rather than a constant baked into markup.
+       *
+       *   ?fill=<chains>&depth=<divs per chain>
+       *
+       * Each chain is `depth` nested <div>s with one text leaf at the bottom.
+       * That shape is chosen to separate the two bounds that could otherwise
+       * both fire at once: `scanIconFonts` spends a style read only on an
+       * element with direct text or on a childless leaf, so a chain costs the
+       * SCAN exactly 1 read whatever its depth, while M4-3's hook pass reads
+       * every element and so pays `depth`. Raising `depth` therefore drives the
+       * hook pass past its bound while leaving the scan far inside M2-5's,
+       * which is what makes a test about MAX_HOOK_STYLE_READS a test about that
+       * bound and nothing else.
+       */
+      const params = new URLSearchParams(location.search);
+      const chains = Number(params.get('fill') ?? '0');
+      const depth = Math.max(1, Number(params.get('depth') ?? '2'));
+      const host = document.getElementById('filler');
+      const fragment = document.createDocumentFragment();
+      for (let index = 0; index < chains; index += 1) {
+        const outer = document.createElement('div');
+        outer.className = 'filler';
+        let inner = outer;
+        for (let level = 1; level < depth; level += 1) {
+          const next = document.createElement('div');
+          inner.append(next);
+          inner = next;
+        }
+        inner.textContent = 'filler text';
+        fragment.append(outer);
+      }
+      host.append(fragment);
+    </script>
+  </body>
+</html>

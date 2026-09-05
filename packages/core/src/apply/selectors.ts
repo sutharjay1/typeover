@@ -196,6 +196,26 @@
 // preservation "the single highest-leverage detail in the whole spec"; this is
 // the cheapest possible way to be right about most of it.
 //
+// --- CORRECTION (M4-3): THIS COVERS LESS OF FONT AWESOME THAN IT LOOKS ----
+//
+// The exemplar above is the v4-era shape, where the PSEUDO-ELEMENT declares the
+// family. Since v5, Font Awesome declares the family on the ELEMENT
+// (`.fa-solid { font-family: "Font Awesome 6 Free"; font-weight: 900 }`) and
+// puts only `content` on the pseudo. A pseudo-element with no family of its own
+// INHERITS from its originating element — which `*` has just rewritten — so the
+// modern shape IS clobbered. Measured in Chromium against this module's real
+// output, advance width of U+F015 in em (tests/e2e/icon-preservation.spec.ts):
+//
+//   markup shape                                    untouched   M4-2 alone
+//   ---------------------------------------------------------------------
+//   .fa-legacy::before { font-family; content }        0.611       0.611  ✓
+//   .fa-solid { font-family } + ::before { content }   0.611       0.500  ✗
+//
+// So what is structurally safe is "a pseudo-element that declares its own
+// family", not "Font Awesome" and not "pseudo-element icons". The second row is
+// M4-3's to repair, and Material Icons and Material Symbols land there too.
+// See packages/core/src/apply/icon-preservation.ts.
+//
 // The cost is a visible inconsistency: a drop cap or a decorative
 // `::before` that names its own display face keeps the target's font while
 // the surrounding prose changes. That is cosmetic. Tofu is not.
@@ -508,6 +528,20 @@ const METRIC_RELATIVE_PROPERTIES: readonly WhitelistedProperty[] = Object.freeze
  * declared them absolutely. (This is not testable in the unit suite —
  * happy-dom's font-size cascade is not faithful here; see selectors.test.ts's
  * fidelity note.)
+ *
+ * ## Adding a property here has an obligation attached (M4-3)
+ *
+ * This table and {@link BASE_PROPERTIES} decide what M4-3's icon-restoration
+ * rules must put BACK. Today the two face-selecting properties emitted here are
+ * `font-family` and `font-weight`, and those are exactly what
+ * `buildIconPreservation` restores. IF A PROPERTY IS ADDED TO THIS TABLE AND IT
+ * CAN CHANGE WHICH GLYPH IS PAINTED — `font-style` selects a different face of
+ * the same family; `font-feature-settings` can switch off the `liga` a ligature
+ * icon font renders its icons through — IT MUST BE ADDED TO M4-3'S RESTORATION
+ * DECLARATIONS IN THE SAME CHANGE. Nothing enforces this: the two lists are in
+ * different modules, neither imports the other, and no test can cover a
+ * property this module does not yet emit. See the "THE COUPLING" section of
+ * packages/core/src/apply/icon-preservation.ts.
  *
  * The lost thing is real either way: a capture whose headings are
  * dramatically larger than the target's produces a milder page than the

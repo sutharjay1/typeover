@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Icon preservation fixture - Material shape</title>
+    <style>
+      /*
+       * M4-3 (design doc 7.3). Companion to icon-preserve-fa/: same synthetic
+       * faces from scripts/make-icon-test-fonts.mjs, wearing Material's family
+       * NAMES. No Material Symbols binary is redistributed here; see the note
+       * in icon-preserve-fa/index.html and FONT-LICENSING.md.
+       *
+       * Material is the reason M4-3 exists at all: unlike Font Awesome's
+       * pseudo-element `content`, Material Icons and Material Symbols declare
+       * the family ON THE ELEMENT and put the icon in the element's own text.
+       * That lands squarely in the window M4-2's base `*` rule clobbers.
+       *
+       * BOTH MATERIAL MARKUP SHAPES ARE HERE, because they fail differently:
+       *
+       *   - Material Icons, CODEPOINT form. `<span>&#xe8b8;</span>` is a
+       *     private-use codepoint. Lose the family and the character has no
+       *     glyph in the applied face: a real notdef, real tofu.
+       *   - Material Symbols, LIGATURE form. `<span>home</span>` is plain
+       *     ASCII rendered as an icon by a font ligature. Lose the family and
+       *     there is NO tofu - the literal word "home" appears in the middle of
+       *     the UI instead. Equally broken, and not detectable by looking for
+       *     notdefs. The e2e suite therefore asserts the ligature case by
+       *     advance width (the icon faces set ASCII at 0.85em, the body face at
+       *     0.5em) rather than by tofu, and says so.
+       */
+      @font-face {
+        font-family: 'Material Symbols Outlined';
+        src: url('/assets/typeover-icon-solid.ttf') format('truetype');
+        font-weight: 400;
+        font-style: normal;
+        font-display: block;
+      }
+      @font-face {
+        font-family: 'Material Icons';
+        src: url('/assets/typeover-icon-solid.ttf') format('truetype');
+        font-weight: 400;
+        font-style: normal;
+        font-display: block;
+      }
+      @font-face {
+        font-family: 'Typeover Body Face';
+        src: url('/assets/typeover-body-face.ttf') format('truetype');
+        font-weight: 100 900;
+        font-style: normal;
+        font-display: block;
+      }
+
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 2rem;
+      }
+
+      .material-symbols-outlined {
+        font-family: 'Material Symbols Outlined', sans-serif;
+        font-weight: 400;
+        font-size: 24px;
+        line-height: 1;
+      }
+
+      .material-icons {
+        font-family: 'Material Icons', sans-serif;
+        font-weight: 400;
+        font-size: 24px;
+        line-height: 1;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin: 1rem 0;
+      }
+
+      .prose {
+        font-family: system-ui, sans-serif;
+        font-size: 16px;
+      }
+
+      /*
+       * The pixel probe's host. Absolutely positioned at an integer origin so
+       * the probe's box never moves when the rest of the page reflows under an
+       * applied capture. Without this, an element screenshot of a correctly
+       * preserved icon still differs from the untouched one: the surrounding
+       * prose changes size, the element lands on a different subpixel offset,
+       * and the glyph rasterises differently. That is a harness artefact, not a
+       * preservation failure, and pinning the origin removes it.
+       */
+      #pixel-probe-host {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 80px;
+        height: 48px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="pixel-probe-host">
+      <span class="material-icons" id="pixel-probe" aria-hidden="true">&#xe8b8;</span>
+    </div>
+
+    <h1 class="prose">Material shape</h1>
+    <p class="prose">
+      Ordinary prose, so the page has a body face to transfer onto and the icon
+      elements are not the only content.
+    </p>
+    <p class="prose">A second paragraph, for the same reason.</p>
+
+    <p>
+      Codepoint form (Material Icons):
+      <span class="material-icons" id="material-codepoint" aria-hidden="true">&#xe8b8;</span>
+      <span class="material-icons" id="material-codepoint-2" aria-hidden="true">&#xe8b8;</span>
+      <span class="material-icons" id="material-codepoint-3" aria-hidden="true">&#xe8b8;</span>
+    </p>
+
+    <!--
+      The ligature toolbar. Twelve elements rather than one, for the reason
+      tests/fixtures/icon-fonts/index.html records at length: a smaller icon
+      population never out-numbers the page's ordinary paragraphs, so tests
+      about it pass for reasons unrelated to the mechanism under test. Twelve
+      is also what a real app bar looks like.
+    -->
+    <nav class="toolbar" id="ligature-toolbar" aria-label="Icon toolbar">
+      <span class="material-symbols-outlined">home</span>
+      <span class="material-symbols-outlined">search</span>
+      <span class="material-symbols-outlined">settings</span>
+      <span class="material-symbols-outlined">account_circle</span>
+      <span class="material-symbols-outlined">notifications</span>
+      <span class="material-symbols-outlined">bookmark</span>
+      <span class="material-symbols-outlined">favorite</span>
+      <span class="material-symbols-outlined">download</span>
+      <span class="material-symbols-outlined">share</span>
+      <span class="material-symbols-outlined">delete</span>
+      <span class="material-symbols-outlined">edit</span>
+      <span class="material-symbols-outlined" id="ligature-probe">more_vert</span>
+    </nav>
+  </body>
+</html>
