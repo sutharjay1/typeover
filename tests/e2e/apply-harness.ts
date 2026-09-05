@@ -204,6 +204,38 @@ export async function sendApply(popup: Page, tabId: number): Promise<ApplyResult
   );
 }
 
+export type RevertResult = {
+  type: string;
+  ok: boolean;
+  tabId?: number;
+  error?: { code: string; message: string };
+};
+
+/**
+ * Send a real `revert/request` from a real extension page.
+ *
+ * NOT `background.evaluate(() => chrome.runtime.sendMessage(...))`, for the
+ * reason {@link sendApply} gives: a script's own `sendMessage` is never
+ * delivered back to its own `onMessage` listeners. Sending from the popup also
+ * means the message travels the real transport and is validated by the real
+ * `guards.ts` on arrival — and, critically for revert.spec.ts's `revert after
+ * eviction`, that it is capable of WAKING a worker that is not running.
+ *
+ * Lives here rather than in revert.spec.ts (M4-5 wrote it there) because M4-6's
+ * suite needs the same real message path, and a second copy of it would be a
+ * second thing to keep in step with `guards.ts`.
+ */
+export async function sendRevert(popup: Page, tabId: number): Promise<RevertResult> {
+  return popup.evaluate(
+    (target) =>
+      chrome.runtime.sendMessage({
+        type: 'revert/request',
+        tabId: target,
+      }) as Promise<RevertResult>,
+    tabId,
+  );
+}
+
 /** The exact string the executor persisted for this tab, which M4-5 will byte-compare. */
 export async function persistedCss(background: Worker, tabId: number): Promise<string | null> {
   return background.evaluate(async (key) => {

@@ -68,6 +68,7 @@ import {
   preservedStyles,
   seed,
   sendApply,
+  sendRevert,
   snapshot,
   tabIdFor,
 } from './apply-harness';
@@ -76,33 +77,9 @@ import {
 // Sending a revert
 // ---------------------------------------------------------------------------
 
-type RevertResult = {
-  type: string;
-  ok: boolean;
-  tabId?: number;
-  error?: { code: string; message: string };
-};
-
-/**
- * Send a real `revert/request` from a real extension page.
- *
- * NOT `background.evaluate(() => chrome.runtime.sendMessage(...))`, for the
- * reason `sendApply` gives: a script's own `sendMessage` is never delivered back
- * to its own `onMessage` listeners. Sending from the popup also means the
- * message travels the real transport and is validated by the real `guards.ts` on
- * arrival — and, critically for `revert after eviction`, that it is capable of
- * WAKING a worker that is not running.
- */
-async function sendRevert(popup: Page, tabId: number): Promise<RevertResult> {
-  return popup.evaluate(
-    (target) =>
-      chrome.runtime.sendMessage({
-        type: 'revert/request',
-        tabId: target,
-      }) as Promise<RevertResult>,
-    tabId,
-  );
-}
+// `sendRevert` lived here in M4-5. M4-6's revert-equality suite needs the same
+// real message path, so it moved to apply-harness.ts next to `sendApply` rather
+// than being copied.
 
 /** Whether the session area still holds a record for this tab. */
 async function hasRecord(worker: Worker, tabId: number): Promise<boolean> {
