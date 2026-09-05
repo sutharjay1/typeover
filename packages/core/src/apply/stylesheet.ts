@@ -123,10 +123,14 @@
 //     for free by the allowlist; no special case needed.
 //   - `</style>`. This output goes to the extension's `scripting.insertCSS`
 //     call (SPEC §6.5), which never touches an HTML parser, so an HTML-context
-//     escape is not reachable TODAY. It becomes reachable the day anyone puts
-//     this text
-//     in a `<style>` element — and M4-5 already introduces a shadow host,
-//     which is exactly where someone would. `<` and `>` are outside the
+//     escape is not reachable TODAY, and NOTHING IN THE SHIPPED EXTENSION PUTS
+//     THIS TEXT IN A `<style>` ELEMENT. (An earlier version of this comment
+//     said "M4-5 already introduces a shadow host, which is exactly where
+//     someone would". That was false in both halves: M4-5 is revert, which adds
+//     no DOM at all, and the shadow host is the revert pill — M5-2, still
+//     unbuilt. Corrected in M4-5 rather than left as a forward reference to
+//     work that does not exist.) It becomes reachable the day the pill lands
+//     and renders any of this text inside its root. `<` and `>` are outside the
 //     alphabet, so `</style>` cannot survive, and that safety costs nothing
 //     and needs no one to remember it.
 //   - C0/C1 CONTROLS, DEL, U+0000. Escaped. (A `\0` escape resolves to U+FFFD

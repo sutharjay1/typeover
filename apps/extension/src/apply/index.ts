@@ -14,6 +14,26 @@
 // The split is not incidental: it is the same asymmetry `capture/execute.ts`
 // exists for, in the opposite direction, and the message between them is the
 // only reason `apply/scan-request` is in the protocol.
+//
+// M4-5 adds the third half, and it lives beside apply rather than in a module
+// of its own because it is the same lifecycle:
+//
+//   revert.ts  — SERVICE WORKER. Reads the persisted string back out of session
+//                storage and hands it to the SAME `removeCSS` function
+//                `execute.ts` injects through, so the origin `removeCSS`
+//                matches on cannot drift. Also owns the tab-lifetime cleanup
+//                for those persisted strings. Read its DECISION 1 before
+//                changing what an unreadable record does, and DECISION 3
+//                before touching the navigation rule.
+//   tab-lock.ts — SERVICE WORKER. Per-tab mutual exclusion shared by all three
+//                of the above. `chrome.storage.session` has no
+//                compare-and-swap, so apply, revert and the cleanup listener
+//                are each a read-modify-write on one key; review reproduced two
+//                concurrent applies stacking two sheets under one record, which
+//                one revert cannot undo. Read its header before adding a fourth
+//                writer, and note that it MUST NOT be nested.
 
 export * from './execute.js';
+export * from './revert.js';
 export * from './scan.js';
+export * from './tab-lock.js';

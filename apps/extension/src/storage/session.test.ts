@@ -12,6 +12,7 @@ import {
   readFontLedger,
   readSessionBytesInUse,
   removeAppliedCss,
+  removeAppliedCssIfUnchanged,
   removeFontAsset,
   sessionEntryCostBytes,
   writeFontLedger,
@@ -85,6 +86,54 @@ describe('storage/session — font bytes and applied-CSS handles', () => {
     await putAppliedCss({ tabId: 5, css: 'body{}', appliedAt: 1 });
     await removeAppliedCss(5);
     await expect(readAppliedCss(5)).resolves.toEqual({ state: 'none' });
+  });
+
+  it('removes an applied-CSS handle conditionally, and only when it is unchanged', async () => {
+    // The compare-and-swap review asked for. `withTabLock` is what makes it
+    // impossible to fail in production; this is that invariant as code, and it
+    // FAILS CLOSED — a mismatch keeps the record, which is the recoverable
+    // direction.
+    const handle = { tabId: 7, css: 'body{}', appliedAt: 100 };
+    await putAppliedCss(handle);
+
+    // A NEWER apply landed while the caller was awaiting something. Same tab,
+    // same CSS (re-applying one capture is byte-identical by design), different
+    // `appliedAt` — which is exactly why identity is BOTH fields.
+    await putAppliedCss({ tabId: 7, css: 'body{}', appliedAt: 200 });
+    await expect(removeAppliedCssIfUnchanged(7, handle)).resolves.toBe(false);
+    await expect(readAppliedCss(7)).resolves.toEqual({
+      state: 'present',
+      handle: { tabId: 7, css: 'body{}', appliedAt: 200 },
+    });
+
+    // A changed CSS string with the same timestamp is also a mismatch.
+    await expect(
+      removeAppliedCssIfUnchanged(7, { tabId: 7, css: 'p{}', appliedAt: 200 }),
+    ).resolves.toBe(false);
+    expect((await readAppliedCss(7)).state).toBe('present');
+
+    // THE CONTROL: the matching handle IS removed, so every `false` above is a
+    // refusal rather than a function that never deletes anything.
+    await expect(
+      removeAppliedCssIfUnchanged(7, { tabId: 7, css: 'body{}', appliedAt: 200 }),
+    ).resolves.toBe(true);
+    await expect(readAppliedCss(7)).resolves.toEqual({ state: 'none' });
+  });
+
+  it('refuses a conditional removal when the record is absent or unreadable', async () => {
+    await expect(
+      removeAppliedCssIfUnchanged(11, { tabId: 11, css: 'body{}', appliedAt: 1 }),
+    ).resolves.toBe(false);
+
+    // An unreadable record must never be deleted by this path either: dropping
+    // it is what would let a later apply stack on a sheet whose string is lost.
+    await handles.session.set({
+      'typeover.session.appliedCss.12': { tabId: 12, css: 'body{}', appliedAt: 'nope' },
+    });
+    await expect(
+      removeAppliedCssIfUnchanged(12, { tabId: 12, css: 'body{}', appliedAt: 1 }),
+    ).resolves.toBe(false);
+    expect((await readAppliedCss(12)).state).toBe('unreadable');
   });
 
   it('reports a corrupted handle as unreadable, NOT as absent', async () => {

@@ -430,7 +430,9 @@ describe('stylesheet escaping', () => {
     it('cannot emit a </style> sequence', () => {
       // Not reachable through `insertCSS`, which never sees an HTML parser,
       // but free from the alphabet and load-bearing the day this text lands in
-      // a <style> element inside M4-5's shadow host.
+      // a <style> element. NO SUCH ELEMENT EXISTS TODAY: this used to say
+      // "inside M4-5's shadow host", and M4-5 is revert, which adds no DOM at
+      // all. The shadow host is the revert pill (M5-2, unbuilt).
       const escaped = quoteCssString('x</style><script>alert(1)</script>');
       expect(escaped).not.toContain('<');
       expect(escaped).not.toContain('>');

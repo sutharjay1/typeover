@@ -183,6 +183,7 @@ import {
   removeAppliedCss,
 } from '../storage/session.js';
 import { iconRestorationRuleToStyleRule } from './scan.js';
+import { withTabLock } from './tab-lock.js';
 
 // ---------------------------------------------------------------------------
 // Policy constants
@@ -195,6 +196,41 @@ import { iconRestorationRuleToStyleRule } from './scan.js';
  * one on both sides — which is why it is a constant and not two literals.
  */
 export const APPLY_CSS_ORIGIN = 'AUTHOR' as const;
+
+/**
+ * The ONLY `chrome.scripting.insertCSS` call in this extension.
+ *
+ * A function rather than an inline arrow inside {@link defaultApplyContext},
+ * so that it and {@link removeApplyCss} are the single pair every injection and
+ * every teardown routes through. `apply/revert.ts` imports the removal side
+ * from here rather than declaring its own — see that function's note on why the
+ * coupling is structural instead of "two constants that happen to agree".
+ */
+export function insertApplyCss(tabId: number, css: string): Promise<void> {
+  return chrome.scripting.insertCSS({ target: { tabId }, css, origin: APPLY_CSS_ORIGIN });
+}
+
+/**
+ * The ONLY `chrome.scripting.removeCSS` call in this extension — apply's own
+ * "replace, not add" step and M4-5's revert both call THIS function.
+ *
+ * MEASURED (M4-4, Chromium 151): `removeCSS` is ORIGIN-MATCHED. A sheet
+ * inserted as `AUTHOR` and removed as `USER` is not removed, and vice versa —
+ * silently, with a resolved promise either way. So an origin disagreement
+ * between the injector and the reverter is a permanently unrevertable page that
+ * reports success, which is exactly the failure SPEC §6.5 says destroys trust.
+ *
+ * Naming {@link APPLY_CSS_ORIGIN} once is necessary and not sufficient: two
+ * call sites can each read a shared constant and still drift, because nothing
+ * stops the second from being written with a literal. ONE FUNCTION removes the
+ * opportunity — there is no second call site to get wrong. `revert.test.ts`
+ * asserts the function identity across both default contexts, and
+ * `scripting-origin.test.ts` asserts by scanning `src/` that no other module
+ * calls `chrome.scripting.insertCSS`/`removeCSS` at all.
+ */
+export function removeApplyCss(tabId: number, css: string): Promise<void> {
+  return chrome.scripting.removeCSS({ target: { tabId }, css, origin: APPLY_CSS_ORIGIN });
+}
 
 // ---------------------------------------------------------------------------
 // The injected context
@@ -279,10 +315,8 @@ export const defaultApplyContext: ApplyContext = {
       }
       return parsed.value;
     },
-    insertCss: (tabId, css) =>
-      chrome.scripting.insertCSS({ target: { tabId }, css, origin: APPLY_CSS_ORIGIN }),
-    removeCss: (tabId, css) =>
-      chrome.scripting.removeCSS({ target: { tabId }, css, origin: APPLY_CSS_ORIGIN }),
+    insertCss: insertApplyCss,
+    removeCss: removeApplyCss,
   },
 };
 
@@ -401,141 +435,157 @@ export async function runApply(
   targetTabId: number,
   context: ApplyContext = defaultApplyContext,
 ): Promise<ApplyResponseMessage> {
-  try {
-    const capture = await context.library.getCapture(libraryEntryId);
-    if (capture === null) {
-      // `invalid-message` rather than `invalid-capture`: nothing failed to
-      // parse. The request named a library entry that does not exist, which is
-      // a fact about the REQUEST. `path` points at the field that was wrong,
-      // matching how every other failure on this protocol reports one.
-      return failure(
-        'invalid-message',
-        'no capture is stored under that library entry id',
-        'message.libraryEntryId',
-      );
-    }
-
-    // --- Step 1: clear any prior apply on this tab -------------------------
-    //
-    // Before the scan, not just before the insert. See DECISION 2.
-    const prior = await context.applied.get(targetTabId);
-    if (prior.state === 'unreadable') {
-      // A HANDLE EXISTS AND CANNOT BE READ, so this tab's state is unknown: a
-      // sheet is probably on the page and its exact string — the only thing
-      // `removeCSS` accepts — is lost. Refusing is the only honest answer.
-      // Injecting would stack a second sheet on an unremovable first (P0-3 gone,
-      // permanently, for that tab), and reporting `replacedPriorApply: false`
-      // would additionally be a lie of exactly the shape P0-6 forbids.
-      //
-      // This is the branch review found fail-OPEN while every other decision on
-      // this path aborts. It needs a corrupted handle today; it is what EVERY
-      // live handle becomes the moment `AppliedCssHandle`'s shape changes.
-      return failure(
-        'internal-error',
-        `this tab's previous apply cannot be read, so a new one would be impossible to revert (${prior.reason})`,
-      );
-    }
-    const replacedPriorApply = prior.state === 'present';
-    if (prior.state === 'present') {
-      // NOT wrapped in a try/catch that continues. If we cannot remove the old
-      // sheet we must not add a second one on top of it — that is the
-      // cumulative behaviour this whole ordering exists to prevent, and it
-      // would also be unrevertable, since only one string is persisted per tab.
-      // A `removeCSS` for a sheet that is already gone (the tab navigated)
-      // succeeds silently — measured — so the only way this throws is a real
-      // loss of access to the tab, which would make the insert fail anyway.
-      await context.target.removeCss(targetTabId, prior.handle.css);
-      // The record is cleared SEPARATELY, and a failure here does NOT abort.
-      // The sheet is already off the page at this point, so the worst case is a
-      // handle naming a removed sheet: the next apply's `removeCSS` of it is a
-      // measured no-op, a revert of it removes nothing from an already-pristine
-      // page, and step 5's `put` overwrites it outright if this apply succeeds.
-      // Aborting here would GUARANTEE that stale record persists, where
-      // continuing has every chance of repairing it.
-      await context.applied.remove(targetTabId).catch(() => {});
-    }
-
-    // --- Step 2: scan the now-pristine target ------------------------------
-    const scan = await context.target.scan(targetTabId);
-    if (!scan.ok) {
-      // A refusal, not a partial apply. See DECISION 3.
-      return failure(scan.error.code, scan.error.message, scan.error.path);
-    }
-    const iconRules: StyleRuleInput[] = scan.rules.map(iconRestorationRuleToStyleRule);
-
-    // --- Step 3: compose ---------------------------------------------------
-    const { faces, fontIds } = await collectFaces(capture, context);
-    const composition = composeApplyStylesheet({
-      tokens: capture.tokens.typography,
-      scale: capture.scale,
-      faces,
-      iconRules,
-    });
-
-    if (composition.css.length === 0) {
-      // `buildApplyRules` returns `[]` for a capture with no usable tokens, and
-      // `insertCSS('')` would be a call with nothing in it whose handle
-      // `parseAppliedCssHandle` would then reject on read-back (`css` is
-      // required non-blank) — an apply that reported success and could never be
-      // reverted. Refused instead.
-      return failure(
-        'invalid-capture',
-        'this capture produced no style rules, so there is nothing to apply',
-        'message.libraryEntryId',
-      );
-    }
-
-    // --- Step 4: inject ----------------------------------------------------
-    await context.target.insertCss(targetTabId, composition.css);
-
-    // --- Step 5: persist the handle, with a compensating removal -----------
-    //
-    // The order matters and neither direction is free. Handle-first would leave
-    // a stale handle after a failed insert, and the next apply would remove a
-    // sheet that is not there (harmless — measured). Insert-first, as here,
-    // risks a sheet with no handle, which is UNREVERTABLE and breaks P0-3. So
-    // insert first and UNDO the insert if the handle cannot be written: the
-    // page is left exactly as it was, and the failure is reported.
-    const handle: AppliedCssHandle = {
-      tabId: targetTabId,
-      css: composition.css,
-      appliedAt: context.now(),
-    };
+  // SERIALISED PER TARGET TAB (M4-5, review C1). DECISION 2's replace-not-add
+  // ordering is a READ-MODIFY-WRITE over a store with no compare-and-swap, and
+  // review reproduced the consequence 3/3 in real Chromium with no artificial
+  // delays: two `apply/request` messages for one tab both read `state: 'none'`
+  // before either writes, so NEITHER removes a prior sheet, both `insertCSS`
+  // the identical string — which stacks TWO sheets — and only one record is
+  // persisted. The subsequent revert removes one sheet, reports success, and
+  // deletes the record, leaving the page restyled and permanently unrevertable.
+  // The gesture is a double-click on Apply.
+  //
+  // The lock wraps the WHOLE flow, scan included, rather than just the record
+  // access: the scan must run against a page no other apply is midway through
+  // restyling, which is the same reason DECISION 2 puts the removal before it.
+  // See `apply/tab-lock.ts` for why an in-memory chain is the right scope.
+  return withTabLock(targetTabId, async () => {
     try {
-      await context.applied.put(handle);
-    } catch (error) {
-      await context.target.removeCss(targetTabId, composition.css).catch(() => {
-        // The compensating removal failed too. Nothing left to try; the
-        // original failure is the one worth reporting, and swallowing this one
-        // is what keeps it from masking that.
+      const capture = await context.library.getCapture(libraryEntryId);
+      if (capture === null) {
+        // `invalid-message` rather than `invalid-capture`: nothing failed to
+        // parse. The request named a library entry that does not exist, which is
+        // a fact about the REQUEST. `path` points at the field that was wrong,
+        // matching how every other failure on this protocol reports one.
+        return failure(
+          'invalid-message',
+          'no capture is stored under that library entry id',
+          'message.libraryEntryId',
+        );
+      }
+
+      // --- Step 1: clear any prior apply on this tab -------------------------
+      //
+      // Before the scan, not just before the insert. See DECISION 2.
+      const prior = await context.applied.get(targetTabId);
+      if (prior.state === 'unreadable') {
+        // A HANDLE EXISTS AND CANNOT BE READ, so this tab's state is unknown: a
+        // sheet is probably on the page and its exact string — the only thing
+        // `removeCSS` accepts — is lost. Refusing is the only honest answer.
+        // Injecting would stack a second sheet on an unremovable first (P0-3 gone,
+        // permanently, for that tab), and reporting `replacedPriorApply: false`
+        // would additionally be a lie of exactly the shape P0-6 forbids.
+        //
+        // This is the branch review found fail-OPEN while every other decision on
+        // this path aborts. It needs a corrupted handle today; it is what EVERY
+        // live handle becomes the moment `AppliedCssHandle`'s shape changes.
+        return failure(
+          'internal-error',
+          `this tab's previous apply cannot be read, so a new one would be impossible to revert (${prior.reason})`,
+        );
+      }
+      const replacedPriorApply = prior.state === 'present';
+      if (prior.state === 'present') {
+        // NOT wrapped in a try/catch that continues. If we cannot remove the old
+        // sheet we must not add a second one on top of it — that is the
+        // cumulative behaviour this whole ordering exists to prevent, and it
+        // would also be unrevertable, since only one string is persisted per tab.
+        // A `removeCSS` for a sheet that is already gone (the tab navigated)
+        // succeeds silently — measured — so the only way this throws is a real
+        // loss of access to the tab, which would make the insert fail anyway.
+        await context.target.removeCss(targetTabId, prior.handle.css);
+        // The record is cleared SEPARATELY, and a failure here does NOT abort.
+        // The sheet is already off the page at this point, so the worst case is a
+        // handle naming a removed sheet: the next apply's `removeCSS` of it is a
+        // measured no-op, a revert of it removes nothing from an already-pristine
+        // page, and step 5's `put` overwrites it outright if this apply succeeds.
+        // Aborting here would GUARANTEE that stale record persists, where
+        // continuing has every chance of repairing it.
+        await context.applied.remove(targetTabId).catch(() => {});
+      }
+
+      // --- Step 2: scan the now-pristine target ------------------------------
+      const scan = await context.target.scan(targetTabId);
+      if (!scan.ok) {
+        // A refusal, not a partial apply. See DECISION 3.
+        return failure(scan.error.code, scan.error.message, scan.error.path);
+      }
+      const iconRules: StyleRuleInput[] = scan.rules.map(iconRestorationRuleToStyleRule);
+
+      // --- Step 3: compose ---------------------------------------------------
+      const { faces, fontIds } = await collectFaces(capture, context);
+      const composition = composeApplyStylesheet({
+        tokens: capture.tokens.typography,
+        scale: capture.scale,
+        faces,
+        iconRules,
       });
+
+      if (composition.css.length === 0) {
+        // `buildApplyRules` returns `[]` for a capture with no usable tokens, and
+        // `insertCSS('')` would be a call with nothing in it whose handle
+        // `parseAppliedCssHandle` would then reject on read-back (`css` is
+        // required non-blank) — an apply that reported success and could never be
+        // reverted. Refused instead.
+        return failure(
+          'invalid-capture',
+          'this capture produced no style rules, so there is nothing to apply',
+          'message.libraryEntryId',
+        );
+      }
+
+      // --- Step 4: inject ----------------------------------------------------
+      await context.target.insertCss(targetTabId, composition.css);
+
+      // --- Step 5: persist the handle, with a compensating removal -----------
+      //
+      // The order matters and neither direction is free. Handle-first would leave
+      // a stale handle after a failed insert, and the next apply would remove a
+      // sheet that is not there (harmless — measured). Insert-first, as here,
+      // risks a sheet with no handle, which is UNREVERTABLE and breaks P0-3. So
+      // insert first and UNDO the insert if the handle cannot be written: the
+      // page is left exactly as it was, and the failure is reported.
+      const handle: AppliedCssHandle = {
+        tabId: targetTabId,
+        css: composition.css,
+        appliedAt: context.now(),
+      };
+      try {
+        await context.applied.put(handle);
+      } catch (error) {
+        await context.target.removeCss(targetTabId, composition.css).catch(() => {
+          // The compensating removal failed too. Nothing left to try; the
+          // original failure is the one worth reporting, and swallowing this one
+          // is what keeps it from masking that.
+        });
+        return failure('internal-error', describeThrown(error));
+      }
+
+      // --- Step 6: reference the faces to this tab ---------------------------
+      //
+      // AFTER the insert, so that a failed apply does not extend the lifetime of
+      // bytes nothing is rendering. `touchFontAssets` is what makes the faces a
+      // tab is actually using the LAST ones evicted under quota pressure, and
+      // what makes closing that tab release them (`registerFontAssetTabCleanup`).
+      if (fontIds.length > 0) await context.fonts.touch(fontIds, targetTabId);
+
+      const report: ApplyReport = {
+        cssLength: composition.css.length,
+        fontFaces: composition.fontFaceCount,
+        droppedFaces: composition.droppedFaceCount,
+        ladderLevels: composition.ladderLevelCount,
+        iconRules: composition.iconRuleCount,
+        iconElements: scan.iconElements,
+        iconScanTruncated: scan.truncated,
+        replacedPriorApply,
+      };
+      return { type: 'apply/response', ok: true, tabId: targetTabId, report };
+    } catch (error) {
+      // protocol.ts defines `internal-error` as "a handler throwing while
+      // processing an otherwise well-formed message", which is precisely this.
       return failure('internal-error', describeThrown(error));
     }
-
-    // --- Step 6: reference the faces to this tab ---------------------------
-    //
-    // AFTER the insert, so that a failed apply does not extend the lifetime of
-    // bytes nothing is rendering. `touchFontAssets` is what makes the faces a
-    // tab is actually using the LAST ones evicted under quota pressure, and
-    // what makes closing that tab release them (`registerFontAssetTabCleanup`).
-    if (fontIds.length > 0) await context.fonts.touch(fontIds, targetTabId);
-
-    const report: ApplyReport = {
-      cssLength: composition.css.length,
-      fontFaces: composition.fontFaceCount,
-      droppedFaces: composition.droppedFaceCount,
-      ladderLevels: composition.ladderLevelCount,
-      iconRules: composition.iconRuleCount,
-      iconElements: scan.iconElements,
-      iconScanTruncated: scan.truncated,
-      replacedPriorApply,
-    };
-    return { type: 'apply/response', ok: true, tabId: targetTabId, report };
-  } catch (error) {
-    // protocol.ts defines `internal-error` as "a handler throwing while
-    // processing an otherwise well-formed message", which is precisely this.
-    return failure('internal-error', describeThrown(error));
-  }
+  });
 }
 
 // ---------------------------------------------------------------------------

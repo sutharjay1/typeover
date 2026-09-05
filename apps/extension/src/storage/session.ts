@@ -171,6 +171,47 @@ export async function removeAppliedCss(tabId: number): Promise<void> {
   await chrome.storage.session.remove(appliedCssKey(tabId));
 }
 
+/**
+ * Delete the record for `tabId` ONLY IF it is still the one the caller read.
+ * Returns whether it was deleted.
+ *
+ * WHY THIS IS NOT MERELY {@link removeAppliedCss}. Every writer of this record
+ * is a read-then-write with an await in between, and this area has no
+ * compare-and-swap. Review found two live instances of the resulting TOCTOU
+ * (`apply/tab-lock.ts` has the reproduction): a revert whose `removeCSS` is out
+ * at the renderer, and a cleanup whose `executeScript` is — measured at up to
+ * 3000ms against a busy one — can each come back and delete a record that a
+ * NEWER apply wrote in the meantime, stranding that apply's live sheet with no
+ * string that can remove it.
+ *
+ * BE HONEST ABOUT WHAT THIS IS: it is not atomic. It is a read and a delete,
+ * with the same gap in miniature. What makes it correct is `withTabLock`, which
+ * serialises the three writers so nothing can change the record between this
+ * function's read and its delete. This check is the invariant that lock
+ * establishes, written down as code rather than as a comment — it FAILS CLOSED
+ * (a mismatch keeps the record, which is always the recoverable direction), it
+ * costs one keyed read, and it still holds if a future caller forgets the lock
+ * or if an extension page writes this area directly, which this repo's own e2e
+ * tests do.
+ *
+ * IDENTITY IS `css` AND `appliedAt` TOGETHER. `css` alone is not enough —
+ * re-applying the same capture produces a byte-identical string, which is the
+ * whole point of M4-4's idempotency — and `appliedAt` alone can collide inside
+ * one millisecond.
+ */
+export async function removeAppliedCssIfUnchanged(
+  tabId: number,
+  expected: AppliedCssHandle,
+): Promise<boolean> {
+  const current = await readAppliedCss(tabId);
+  if (current.state !== 'present') return false;
+  if (current.handle.css !== expected.css || current.handle.appliedAt !== expected.appliedAt) {
+    return false;
+  }
+  await removeAppliedCss(tabId);
+  return true;
+}
+
 // ---------------------------------------------------------------------------
 // Quota accounting (M3-4)
 // ---------------------------------------------------------------------------

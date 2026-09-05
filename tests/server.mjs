@@ -158,6 +158,27 @@ async function handleRequest(req, res) {
     return;
   }
 
+  // M4-5: a navigation that is STARTED and never replaces the document. A 204
+  // is the cleanest way to produce one — the browser begins the navigation and
+  // then keeps the current page, exactly as a link to a download does.
+  //
+  // WHAT IT IS EVIDENCE FOR, stated carefully because the first version of this
+  // comment got it backwards. It is NOT the reason the applied-CSS cleanup
+  // listens for `status: 'complete'` rather than `status: 'loading'` — a
+  // transition that fires NO events cannot be a reason to prefer one event name
+  // over another, and `apply/revert.ts` DECISION 3 says so explicitly after the
+  // measurement contradicted an earlier draft that claimed exactly this.
+  //
+  // What it actually pins is that Chromium emits no `tabs.onUpdated` events at
+  // all for an aborted navigation, so the transition that would be the most
+  // dangerous for any event-shape cleanup rule never reaches the listener. That
+  // is only a claim if there is a real aborted navigation to measure, which is
+  // why this route exists; `tests/e2e/revert.spec.ts` asserts it.
+  if (pathname === '/__no-content') {
+    res.writeHead(204, { 'Cache-Control': 'no-store' }).end();
+    return;
+  }
+
   requestCounts.set(pathname, (requestCounts.get(pathname) ?? 0) + 1);
 
   const redirectTo = REDIRECTS[pathname];
