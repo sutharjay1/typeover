@@ -22,7 +22,14 @@
 // `registerMessageRouter` call in this same worker would race this one. When
 // apply and revert land (M4), they belong in the same handler as further
 // branches, never in a second router.
+//
+// M4-4 took that route: `createApplyMessageHandler` WRAPS the broker's handler,
+// answering `apply/request` itself and delegating everything else, so there is
+// still exactly one `registerMessageRouter` call below. Revert (M4-5) composes
+// on the same way. This is the composition `entrypoints/content.ts` has used
+// since M3-1, now in the worker.
 
+import { createApplyMessageHandler } from '../src/apply/index.js';
 import { registerMessageRouter } from '../src/messaging/guards.js';
 import {
   createFontStoreMessageHandler,
@@ -30,7 +37,7 @@ import {
 } from '../src/storage/broker.js';
 
 export default defineBackground(() => {
-  registerMessageRouter(createFontStoreMessageHandler());
+  registerMessageRouter(createApplyMessageHandler(createFontStoreMessageHandler()));
 
   // `tabs.onRemoved` needs no `tabs` permission — it reports an id and a
   // `removeInfo`, never a URL — so this does not widen the permission set

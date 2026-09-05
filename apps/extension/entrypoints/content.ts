@@ -34,6 +34,15 @@
 //     NOT do is change the posture the paragraph above describes:
 //     `host_permissions` is still `[]` and `<all_urls>` is still optional, so
 //     the `<all_urls>` review cliff SPEC §6.6 is about is untouched.
+//     M4-4 measured the other half of that sentence, because apply depends on
+//     it: a `matches` entry contributes to the install-time WARNING and does
+//     NOT grant the `chrome.scripting` API access to those hosts.
+//     `scripting.insertCSS` on a `localhost:4173` tab, from this build's own
+//     service worker, fails with "Cannot access contents of the page.
+//     Extension manifest must request permission to access the respective
+//     host." (Chromium 151, 2026-09-05). Apply therefore still needs
+//     `activeTab` or a granted host permission on the target tab; the entry
+//     below buys the content script and nothing else.
 //   - The port is explicit. Match patterns take an optional `:port` and treat
 //     its absence as `:*`, so bare `http://localhost/*` would have injected
 //     this script — and its message listener — into every HTTP page on every
@@ -48,6 +57,7 @@
 // of an end-to-end test — with none of the `import.meta.env` machinery a
 // per-mode manifest would need. The whole static list goes away when M4
 // replaces it with `chrome.scripting.registerContentScripts`.
+import { applyScanContext, createApplyScanMessageHandler } from '../src/apply/index.js';
 import { captureDependencies, createCaptureMessageHandler } from '../src/capture/execute.js';
 import {
   createFontFetchMessageHandler,
@@ -98,12 +108,22 @@ export default defineContentScript({
     // identify this installation to Google on every fallback. From here it
     // carries the page's own origin — "the same request the source site was
     // already making", in SPEC §8.3's words. See src/fonts/google.ts.
+    //
+    // M4-4's target scan composes on the same way. It answers
+    // `apply/scan-request` — sent by the BACKGROUND WORKER, the one round trip
+    // on this router that arrives from the worker rather than being answered
+    // back to it — by running M4-3's icon-font detection against this document
+    // so the worker can put the page's own icon faces back into the sheet it is
+    // about to inject (P0-4). It reads the DOM and writes nothing to it.
     registerMessageRouter(
-      createGoogleFontsMessageHandler(
-        googleFontsContext(window),
-        createFontFetchMessageHandler(
-          fontFetchContext(window),
-          createCaptureMessageHandler(() => captureDependencies(window)),
+      createApplyScanMessageHandler(
+        () => applyScanContext(window),
+        createGoogleFontsMessageHandler(
+          googleFontsContext(window),
+          createFontFetchMessageHandler(
+            fontFetchContext(window),
+            createCaptureMessageHandler(() => captureDependencies(window)),
+          ),
         ),
       ),
     );

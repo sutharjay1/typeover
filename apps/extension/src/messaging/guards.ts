@@ -18,7 +18,13 @@
 // serialisation step that reshapes a value before `parseCapture` sees it
 // could accidentally let extra properties leak onto `assets`; passing the
 // raw value straight through avoids that class of bug entirely.
-import { FONT_STYLES, parseCapture, TYPE_ROLES } from '@typeover/core';
+import {
+  FONT_STYLES,
+  MAX_FONT_FAMILY_STACK,
+  MAX_ICON_RESTORATION_RULES,
+  parseCapture,
+  TYPE_ROLES,
+} from '@typeover/core';
 import { FONT_FETCH_FAILURE_KINDS } from '../fonts/fetch.js';
 import { GOOGLE_FONTS_LOAD_FAILURE_KINDS } from '../fonts/google.js';
 import {
@@ -33,6 +39,8 @@ import {
 import type {
   ApplyRequestMessage,
   ApplyResponseMessage,
+  ApplyScanRequestMessage,
+  ApplyScanResponseMessage,
   CaptureRequestMessage,
   CaptureResponseMessage,
   FontFetchRequestMessage,
@@ -42,6 +50,7 @@ import type {
   FontStoreFacePayload,
   FontStoreRequestMessage,
   FontStoreResponseMessage,
+  IconRestorationRule,
   MessageError,
   MessageErrorCode,
   ProtocolErrorMessage,
@@ -322,16 +331,110 @@ function parseApplyRequest(obj: Record<string, unknown>, path: string): ApplyReq
 function parseApplyResponse(obj: Record<string, unknown>, path: string): ApplyResponseMessage {
   const ok = requireBoolean(field(obj, 'ok'), `${path}.ok`);
   if (ok) {
+    const report = requireObject(field(obj, 'report'), `${path}.report`);
     return {
       type: 'apply/response',
       ok: true,
       tabId: requireFiniteNumber(field(obj, 'tabId'), `${path}.tabId`),
+      report: {
+        cssLength: requireFiniteNumber(field(report, 'cssLength'), `${path}.report.cssLength`),
+        fontFaces: requireFiniteNumber(field(report, 'fontFaces'), `${path}.report.fontFaces`),
+        droppedFaces: requireFiniteNumber(
+          field(report, 'droppedFaces'),
+          `${path}.report.droppedFaces`,
+        ),
+        ladderLevels: requireFiniteNumber(
+          field(report, 'ladderLevels'),
+          `${path}.report.ladderLevels`,
+        ),
+        iconRules: requireFiniteNumber(field(report, 'iconRules'), `${path}.report.iconRules`),
+        iconElements: requireFiniteNumber(
+          field(report, 'iconElements'),
+          `${path}.report.iconElements`,
+        ),
+        iconScanTruncated: requireBoolean(
+          field(report, 'iconScanTruncated'),
+          `${path}.report.iconScanTruncated`,
+        ),
+        replacedPriorApply: requireBoolean(
+          field(report, 'replacedPriorApply'),
+          `${path}.report.replacedPriorApply`,
+        ),
+      },
     };
   }
   return {
     type: 'apply/response',
     ok: false,
     error: parseMessageError(field(obj, 'error'), `${path}.error`),
+  };
+}
+
+function parseApplyScanRequest(): ApplyScanRequestMessage {
+  return { type: 'apply/scan-request' };
+}
+
+/**
+ * One icon restoration rule off the wire.
+ *
+ * BOUNDED, not merely shaped, and every bound is `@typeover/core`'s own rather
+ * than a number chosen here. This payload is composed by a CONTENT SCRIPT,
+ * which shares a world with an untrusted page, and it goes on to be
+ * interpolated (through M4-1's serialisers) into CSS injected into that same
+ * page. `buildStyleRule` would refuse an unsafe selector and
+ * `serializeDeclaration` an unusable family, so nothing here is the last line
+ * of defence — but a 10,000-entry stack that is dropped one layer later is
+ * still 10,000 entries this worker allocated and walked on a hostile page's
+ * say-so, and `MAX_FONT_FAMILY_STACK` is the number M4-1 will apply anyway.
+ */
+function parseIconRestorationRule(value: unknown, path: string): IconRestorationRule {
+  const obj = requireObject(value, path);
+  const stackRaw = field(obj, 'stack');
+  if (!Array.isArray(stackRaw)) fail(`${path}.stack`, 'must be an array');
+  if (stackRaw.length === 0) fail(`${path}.stack`, 'must contain at least one entry');
+  if (stackRaw.length > MAX_FONT_FAMILY_STACK) {
+    fail(`${path}.stack`, `must contain at most ${MAX_FONT_FAMILY_STACK} entries`);
+  }
+  const weightRaw = field(obj, 'weight');
+  return {
+    selector: requireNonBlankString(field(obj, 'selector'), `${path}.selector`),
+    stack: stackRaw.map((entry, index) => requireNonBlankString(entry, `${path}.stack[${index}]`)),
+    // `null` is the documented "did not parse" value and is NOT the same as a
+    // missing field — see `IconRestorationRule`.
+    weight: weightRaw === null ? null : requireFiniteNumber(weightRaw, `${path}.weight`),
+  };
+}
+
+function parseApplyScanResponse(
+  obj: Record<string, unknown>,
+  path: string,
+): ApplyScanResponseMessage {
+  const ok = requireBoolean(field(obj, 'ok'), `${path}.ok`);
+  if (!ok) {
+    return {
+      type: 'apply/scan-response',
+      ok: false,
+      error: parseMessageError(field(obj, 'error'), `${path}.error`),
+    };
+  }
+  const rulesRaw = field(obj, 'rules');
+  if (!Array.isArray(rulesRaw)) fail(`${path}.rules`, 'must be an array');
+  // M4-3 emits at most `MAX_ICON_RESTORATION_RULES` and raises `truncated`
+  // rather than exceeding it, so more than that did not come from
+  // `buildIconPreservation`.
+  if (rulesRaw.length > MAX_ICON_RESTORATION_RULES) {
+    fail(`${path}.rules`, `must contain at most ${MAX_ICON_RESTORATION_RULES} entries`);
+  }
+  return {
+    type: 'apply/scan-response',
+    ok: true,
+    rules: rulesRaw.map((rule, index) => parseIconRestorationRule(rule, `${path}.rules[${index}]`)),
+    iconElements: requireFiniteNumber(field(obj, 'iconElements'), `${path}.iconElements`),
+    preservedElements: requireFiniteNumber(
+      field(obj, 'preservedElements'),
+      `${path}.preservedElements`,
+    ),
+    truncated: requireBoolean(field(obj, 'truncated'), `${path}.truncated`),
   };
 }
 
@@ -403,6 +506,10 @@ export function parseTypeoverMessage(input: unknown): MessageParseResult {
         return { ok: true, value: parseApplyRequest(obj, 'message') };
       case 'apply/response':
         return { ok: true, value: parseApplyResponse(obj, 'message') };
+      case 'apply/scan-request':
+        return { ok: true, value: parseApplyScanRequest() };
+      case 'apply/scan-response':
+        return { ok: true, value: parseApplyScanResponse(obj, 'message') };
       case 'revert/request':
         return { ok: true, value: parseRevertRequest(obj, 'message') };
       case 'revert/response':

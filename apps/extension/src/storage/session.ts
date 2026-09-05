@@ -21,6 +21,7 @@
 // not just by this comment; see that script's own header for what it scans.
 import { type FontFormat, TYPE_ROLES, type TypeRole } from '@typeover/core';
 import {
+  FieldError,
   fail,
   field,
   requireEnum,
@@ -110,15 +111,59 @@ export async function putAppliedCss(handle: AppliedCssHandle): Promise<void> {
   await chrome.storage.session.set({ [appliedCssKey(handle.tabId)]: handle });
 }
 
-export async function getAppliedCss(tabId: number): Promise<AppliedCssHandle | null> {
+/**
+ * The three genuinely different answers to "what has been applied to this tab?".
+ *
+ * A TRI-STATE, and not the `AppliedCssHandle | null` this used to be. That
+ * signature collapsed "nothing has been applied here" and "something was applied
+ * here and I cannot read the record of it" into the same `null`, and M4-4's
+ * apply executor — the only caller — could not tell them apart. Review proved
+ * what that cost: a corrupted handle made apply skip its removal step and inject
+ * a SECOND sheet on top of one whose string it no longer had. The page then
+ * needed two removals and only one string was persisted, so revert (P0-3) could
+ * not restore it, and the response reported `replacedPriorApply: false` while a
+ * prior apply plainly existed.
+ *
+ * `unreadable` is not a hypothetical. It is what EVERY live handle becomes the
+ * moment {@link AppliedCssHandle}'s shape changes, all at once, in a session
+ * that is mid-flight across the update.
+ */
+export type AppliedCssRead =
+  | { state: 'none' }
+  | { state: 'present'; handle: AppliedCssHandle }
+  | { state: 'unreadable'; reason: string };
+
+/**
+ * Read the handle for `tabId`, distinguishing absence from corruption.
+ *
+ * Never throws — the parse failure becomes a `state`, matching how every other
+ * read in this file turns a fault into a value. What the CALLER does with
+ * `unreadable` is its decision, and the apply executor's is to refuse: see
+ * `apply/execute.ts`.
+ */
+export async function readAppliedCss(tabId: number): Promise<AppliedCssRead> {
   const key = appliedCssKey(tabId);
   const result = await chrome.storage.session.get(key);
   const raw = result[key];
-  if (raw === undefined) return null;
+  if (raw === undefined) return { state: 'none' };
   try {
-    return parseAppliedCssHandle(raw, `session.appliedCss[${tabId}]`);
-  } catch {
-    return null;
+    return { state: 'present', handle: parseAppliedCssHandle(raw, `session.appliedCss[${tabId}]`) };
+  } catch (error) {
+    // THE PATH IS PREPENDED, not assumed to be in the message. `FieldError`
+    // carries `path` as a separate property and its `message` is only the
+    // predicate ("must be a finite number"), so an earlier version of this
+    // reported a reason that named no field at all — losing exactly the signal
+    // this branch exists to carry, which is WHICH field of a changed schema
+    // stopped parsing. Caught by `storage/session.test.ts`; the executor's own
+    // unit test did not catch it, because its harness fabricates the reason
+    // string rather than producing one.
+    if (error instanceof FieldError) {
+      return { state: 'unreadable', reason: `${error.path} ${error.message}` };
+    }
+    return {
+      state: 'unreadable',
+      reason: error instanceof Error ? error.message : 'the stored handle did not parse',
+    };
   }
 }
 

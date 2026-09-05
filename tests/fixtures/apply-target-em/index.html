@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Apply target fixture (em-sized headings)</title>
+    <!--
+      M4-4. A target page for `pnpm test:e2e -g "apply"`. The existing fixtures
+      were each built to isolate one CSP shape or one icon-font vendor; none of
+      them has a document OUTLINE, and the heading ladder is a claim about an
+      outline. So this one is deliberately ordinary: every heading level, real
+      prose, a code block, a form control, and enough content to scroll.
+
+      THE HEADINGS HERE ARE SIZED IN `em`; the sibling fixture `apply-target/`
+      is the same document sized in `px`. selectors.ts
+      records the measurement those two exist to pin: the body rule ships
+      `body { font-size: 17px !important }`, so an `em`-sized heading
+      re-anchors off it and rescales after apply, while a `px`-sized one does
+      not. The ladder DECLARES a size for the levels it covers, which closes
+      that for those levels and leaves it open for the rest — a claim that
+      needs both fixtures to be more than an assertion.
+
+      `#page-important` is the honest limit of `origin: 'AUTHOR'`. It declares
+      its family at `#id` with `!important`, which the injected author-origin
+      sheet loses to. See `src/apply/execute.ts`'s DECISION 1; the e2e asserts
+      the loss rather than leaving the guarantee as prose.
+
+      No CSP header is sent for this route (tests/server.mjs's EXTRA_HEADERS
+      has no entry for it), so `data:` fonts load — which is what makes it the
+      right place to assert that transferred bytes actually paint.
+    -->
+    <style>
+      body {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 16px;
+        line-height: 1.5;
+        margin: 2rem;
+        max-width: 40rem;
+      }
+      /*
+       * THE ONLY DIFFERENCE FROM `apply-target/`: every heading is sized in
+       * `em`, so each one re-anchors off whatever `body`'s font-size resolves
+       * to. At the page's own `body { font-size: 16px }` these compute to the
+       * identical pixel sizes as the sibling fixture (40, 32, 26, 21, 18, 15),
+       * which is what makes the pair a controlled comparison: any difference
+       * after apply is caused by the unit and by nothing else.
+       */
+      h1 { font-size: 2.5em }
+      h2 { font-size: 2em }
+      h3 { font-size: 1.625em }
+      h4 { font-size: 1.3125em }
+      h5 { font-size: 1.125em }
+      h6 { font-size: 0.9375em }
+      pre, code { font-family: 'Courier New', monospace }
+      button { font-family: Verdana, sans-serif; font-size: 14px }
+      /**
+       * biome-ignore lint/complexity/noImportantStyles: the whole point of this
+       * declaration is to be a page `!important` that the injected author-origin
+       * sheet must lose to. See `apply: an author-origin sheet loses to a page
+       * !important at #id, by design` in tests/e2e/apply.spec.ts, and DECISION 1
+       * in apps/extension/src/apply/execute.ts.
+       */
+      #page-important { font-family: 'Page Wins', cursive !important }
+    </style>
+  </head>
+  <body>
+    <h1 id="h1">A document whose headings are sized in em</h1>
+    <p id="lede">
+      The lede paragraph, set in the page's own serif at its own reading size, so
+      that a transplanted body token has something to replace.
+    </p>
+
+    <h2 id="h2">A second-level heading</h2>
+    <p>Body copy under h2. AAAA BBBB CCCC DDDD EEEE FFFF GGGG HHHH IIII JJJJ.</p>
+
+    <h3 id="h3">A third-level heading</h3>
+    <p>Body copy under h3. AAAA BBBB CCCC DDDD EEEE FFFF GGGG HHHH IIII JJJJ.</p>
+
+    <h4 id="h4">A fourth-level heading</h4>
+    <p>Body copy under h4. AAAA BBBB CCCC DDDD EEEE FFFF GGGG HHHH IIII JJJJ.</p>
+
+    <h5 id="h5">A fifth-level heading</h5>
+    <p>Body copy under h5. AAAA BBBB CCCC DDDD EEEE FFFF GGGG HHHH IIII JJJJ.</p>
+
+    <h6 id="h6">A sixth-level heading</h6>
+    <p id="tail">Body copy under h6. AAAA BBBB CCCC DDDD EEEE FFFF GGGG HHHH IIII JJJJ.</p>
+
+    <pre id="code">column one   column two
+aaaaaaaaaa   bbbbbbbbbb</pre>
+
+    <p><button id="control" type="button">A form control</button></p>
+
+    <p id="page-important">This paragraph declares its family with !important at an id.</p>
+
+    <!--
+      INLINE, deliberately. The advance-width oracle divides an element's
+      border-box width by its character count, and a block-level <p> reports
+      its CONTAINER's width, not its text's — which reads as ~3.8em per
+      character regardless of which face painted. An inline span's box is the
+      text.
+    -->
+    <p><span id="probe">AAAAAAAAAA</span></p>
+
+    <div id="filler">
+      <p>Filler paragraph one, so the document is taller than the viewport and a
+      scroll position exists to be preserved.</p>
+      <p>Filler paragraph two. AAAA BBBB CCCC DDDD EEEE FFFF GGGG HHHH IIII.</p>
+      <p>Filler paragraph three. AAAA BBBB CCCC DDDD EEEE FFFF GGGG HHHH IIII.</p>
+      <p>Filler paragraph four. AAAA BBBB CCCC DDDD EEEE FFFF GGGG HHHH IIII.</p>
+      <p>Filler paragraph five. AAAA BBBB CCCC DDDD EEEE FFFF GGGG HHHH IIII.</p>
+      <p>Filler paragraph six. AAAA BBBB CCCC DDDD EEEE FFFF GGGG HHHH IIII.</p>
+      <p>Filler paragraph seven. AAAA BBBB CCCC DDDD EEEE FFFF GGGG HHHH IIII.</p>
+      <p>Filler paragraph eight. AAAA BBBB CCCC DDDD EEEE FFFF GGGG HHHH IIII.</p>
+      <p>Filler paragraph nine. AAAA BBBB CCCC DDDD EEEE FFFF GGGG HHHH IIII.</p>
+      <p>Filler paragraph ten. AAAA BBBB CCCC DDDD EEEE FFFF GGGG HHHH IIII.</p>
+      <p>Filler paragraph eleven. AAAA BBBB CCCC DDDD EEEE FFFF GGGG HHHH IIII.</p>
+      <p>Filler paragraph twelve. AAAA BBBB CCCC DDDD EEEE FFFF GGGG HHHH IIII.</p>
+      <p>Filler paragraph thirteen. AAAA BBBB CCCC DDDD EEEE FFFF GGGG HHHH IIII.</p>
+      <p>Filler paragraph fourteen. AAAA BBBB CCCC DDDD EEEE FFFF GGGG HHHH IIII.</p>
+      <p>Filler paragraph fifteen. AAAA BBBB CCCC DDDD EEEE FFFF GGGG HHHH IIII.</p>
+      <p id="bottom">Filler paragraph sixteen, the last one.</p>
+    </div>
+  </body>
+</html>

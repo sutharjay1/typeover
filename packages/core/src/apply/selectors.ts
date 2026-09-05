@@ -547,9 +547,16 @@ const METRIC_RELATIVE_PROPERTIES: readonly WhitelistedProperty[] = Object.freeze
  * dramatically larger than the target's produces a milder page than the
  * source. `Capture.scale` already carries the source's own rungs, so the
  * per-level ladder (`h2`→step 1, `h3`→step 2, …) is cheap to add and fits
- * the specificity budget above unchanged — a `h3` rule is still (0,0,1) and,
- * emitted after this module's rules, wins the tie on source order. It is on
- * M4-4's ticket rather than a wish in this comment.
+ * the specificity budget above unchanged — a `h3` rule is still (0,0,1).
+ *
+ * M4-4 UPDATE, and a correction to what this paragraph used to say. It ended
+ * "emitted after this module's rules, wins the tie on source order", which
+ * overstated a true analysis: there is no tie to win, because THIS table gives
+ * `heading` no `font-size` at all. `compose.ts` emits the ladder after these
+ * rules regardless, and its header explains why that is a forward-looking
+ * constraint rather than a present-tense requirement — IF `font-size` is ever
+ * added to `heading` below, the tie becomes real and the ladder's position
+ * starts carrying it. Whoever makes that change owns checking it.
  */
 export const ROLE_PROPERTIES: Readonly<Record<TypeRole, readonly WhitelistedProperty[]>> =
   Object.freeze(

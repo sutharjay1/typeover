@@ -4,11 +4,11 @@ import { installFakeChrome } from '../test/chrome-mock.js';
 import {
   emptyFontLedger,
   fontAssetCostBytes,
-  getAppliedCss,
   getFontAsset,
   listFontAssetIds,
   putAppliedCss,
   putFontAsset,
+  readAppliedCss,
   readFontLedger,
   readSessionBytesInUse,
   removeAppliedCss,
@@ -64,7 +64,7 @@ describe('storage/session — font bytes and applied-CSS handles', () => {
     await putFontAsset({ fontId: 'x', format: 'otf', base64: 'eA==' });
     await getFontAsset('x');
     await putAppliedCss({ tabId: 1, css: 'body{}', appliedAt: Date.now() });
-    await getAppliedCss(1);
+    await readAppliedCss(1);
     await removeAppliedCss(1);
 
     expect(handles.session.setAccessLevelCallCount()).toBe(0);
@@ -77,14 +77,37 @@ describe('storage/session — font bytes and applied-CSS handles', () => {
       appliedAt: 1_700_000_000_000,
     };
     await putAppliedCss(handle);
-    await expect(getAppliedCss(42)).resolves.toEqual(handle);
-    await expect(getAppliedCss(43)).resolves.toBeNull();
+    await expect(readAppliedCss(42)).resolves.toEqual({ state: 'present', handle });
+    await expect(readAppliedCss(43)).resolves.toEqual({ state: 'none' });
   });
 
   it('removes an applied-CSS handle', async () => {
     await putAppliedCss({ tabId: 5, css: 'body{}', appliedAt: 1 });
     await removeAppliedCss(5);
-    await expect(getAppliedCss(5)).resolves.toBeNull();
+    await expect(readAppliedCss(5)).resolves.toEqual({ state: 'none' });
+  });
+
+  it('reports a corrupted handle as unreadable, NOT as absent', async () => {
+    // The distinction this type exists for. Collapsing these two into one
+    // `null` made the apply executor skip its removal step and stack a second
+    // sheet on a tab whose first sheet it could no longer name — unrevertable,
+    // and reported as though no prior apply existed.
+    await handles.session.set({
+      'typeover.session.appliedCss.9': { tabId: 9, css: 'body{}', appliedAt: 'not-a-number' },
+    });
+    const read = await readAppliedCss(9);
+    expect(read.state).toBe('unreadable');
+    // The failing field path survives, which is the whole debugging signal for
+    // a schema drift.
+    if (read.state !== 'unreadable') throw new Error('expected an unreadable handle');
+    expect(read.reason).toContain('appliedAt');
+
+    // THE CONTROL: the same key holding a WELL-FORMED handle reads as present,
+    // and an absent key reads as none — so `unreadable` is a real third answer
+    // and not what this function says about everything.
+    await putAppliedCss({ tabId: 9, css: 'body{}', appliedAt: 1 });
+    expect((await readAppliedCss(9)).state).toBe('present');
+    expect((await readAppliedCss(10)).state).toBe('none');
   });
 
   it('writes applied-CSS handles only to chrome.storage.session', async () => {

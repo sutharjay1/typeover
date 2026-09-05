@@ -40,6 +40,18 @@ const validCapture: Capture = {
   assets: {},
 };
 
+/** A complete `ApplyReport`. Every field is required, so a partial one is a parse failure. */
+const APPLY_REPORT = {
+  cssLength: 512,
+  fontFaces: 2,
+  droppedFaces: 0,
+  ladderLevels: 5,
+  iconRules: 1,
+  iconElements: 4,
+  iconScanTruncated: false,
+  replacedPriorApply: false,
+};
+
 describe('parseTypeoverMessage — valid messages', () => {
   it.each<[string, unknown, TypeoverMessage]>([
     ['capture/request', { type: 'capture/request' }, { type: 'capture/request' }],
@@ -60,8 +72,60 @@ describe('parseTypeoverMessage — valid messages', () => {
     ],
     [
       'apply/response ok:true',
-      { type: 'apply/response', ok: true, tabId: 7 },
-      { type: 'apply/response', ok: true, tabId: 7 },
+      { type: 'apply/response', ok: true, tabId: 7, report: APPLY_REPORT },
+      { type: 'apply/response', ok: true, tabId: 7, report: APPLY_REPORT },
+    ],
+    ['apply/scan-request', { type: 'apply/scan-request' }, { type: 'apply/scan-request' }],
+    [
+      'apply/scan-response ok:true',
+      {
+        type: 'apply/scan-response',
+        ok: true,
+        rules: [{ selector: '.fa', stack: ['Font Awesome 6 Free'], weight: 900 }],
+        iconElements: 4,
+        preservedElements: 4,
+        truncated: false,
+      },
+      {
+        type: 'apply/scan-response',
+        ok: true,
+        rules: [{ selector: '.fa', stack: ['Font Awesome 6 Free'], weight: 900 }],
+        iconElements: 4,
+        preservedElements: 4,
+        truncated: false,
+      },
+    ],
+    [
+      'apply/scan-response ok:true with a null weight',
+      {
+        type: 'apply/scan-response',
+        ok: true,
+        rules: [{ selector: '.material-icons', stack: ['Material Icons'], weight: null }],
+        iconElements: 1,
+        preservedElements: 1,
+        truncated: true,
+      },
+      {
+        type: 'apply/scan-response',
+        ok: true,
+        rules: [{ selector: '.material-icons', stack: ['Material Icons'], weight: null }],
+        iconElements: 1,
+        preservedElements: 1,
+        truncated: true,
+      },
+    ],
+    [
+      'apply/scan-response ok:false',
+      {
+        type: 'apply/scan-response',
+        ok: false,
+        error: { code: 'internal-error', message: 'the scan threw' },
+      },
+      {
+        type: 'apply/scan-response',
+        ok: false,
+        error: { code: 'internal-error', message: 'the scan threw' },
+      },
     ],
     [
       'apply/response ok:false',

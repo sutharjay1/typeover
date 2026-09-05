@@ -24,6 +24,11 @@
 //   - apply: popup asks the background worker to read a stored capture's
 //     bytes back out of session storage and inject them into a target tab
 //     (design doc §6, "popup: Apply").
+//   - apply scan (M4-4): the background worker asks the TARGET tab's content
+//     script to run M4-3's icon-font scan against the live document, before
+//     anything is injected. The one round trip that goes worker → content
+//     script rather than the other way, and the only reason it exists is that
+//     `buildIconPreservation` needs a `Document` and a service worker has none.
 //   - revert: popup asks the background worker to undo a prior apply on a
 //     given tab (design doc §7.4).
 //
@@ -349,8 +354,114 @@ export type ApplyRequestMessage = {
 };
 
 export type ApplyResponseMessage =
-  | { type: 'apply/response'; ok: true; tabId: number }
+  | { type: 'apply/response'; ok: true; tabId: number; report: ApplyReport }
   | { type: 'apply/response'; ok: false; error: MessageError };
+
+/**
+ * What one apply actually did. Carried on the success branch because the
+ * counts answer questions `ok: true` cannot, and two of them are P0-6
+ * obligations rather than diagnostics:
+ *
+ *   - `droppedFaces` is faces whose bytes reached the composer and then failed
+ *     a gate. The user is about to see a page WITHOUT that face and is owed a
+ *     reason.
+ *   - `iconRules` / `iconElements` is how a caller tells "this page has no icon
+ *     fonts" from "the scan found them and could not hook them" — the
+ *     difference between P0-4 being satisfied and P0-4 being unmeasured.
+ *
+ * `cssLength` rather than `css`: the string is already in session storage under
+ * `AppliedCssHandle`, which is where revert reads it from, and echoing a
+ * megabyte of base64 back through the message transport for a popup to ignore
+ * is pure cost.
+ */
+export type ApplyReport = {
+  cssLength: number;
+  fontFaces: number;
+  droppedFaces: number;
+  ladderLevels: number;
+  iconRules: number;
+  iconElements: number;
+  /** The target's icon scan hit one of M4-3's caps; some icons may be unhooked. */
+  iconScanTruncated: boolean;
+  /** A prior apply on this tab was removed first. See `src/apply/execute.ts` on idempotency. */
+  replacedPriorApply: boolean;
+};
+
+// ---------------------------------------------------------------------------
+// Apply — the target-page scan (M4-4)
+// ---------------------------------------------------------------------------
+
+/**
+ * Sent by the BACKGROUND WORKER to the TARGET tab's content script, before any
+ * CSS is injected, asking it to run M4-3's icon-font scan against the live
+ * document.
+ *
+ * Why this crosses a message boundary at all, rather than the worker doing it:
+ * `buildIconPreservation` needs a `Document` and a real `getComputedStyle`, and
+ * a service worker has neither. It is the same asymmetry `capture/request`
+ * exists for, in the same direction.
+ *
+ * WHY IT IS A REQUEST AND NOT A PIGGYBACK ON `apply/request`: the scan must run
+ * against the PRISTINE page. Deriving restoration rules from a document that
+ * already carries an injected sheet reads back the CAPTURE's family as each
+ * element's computed family, matches no icon family, and correctly emits no
+ * rules — a silent, green-looking failure that reads as an M4-3 defect (found
+ * the hard way; see tests/e2e/icon-preservation.spec.ts's `build` helper). A
+ * separate round trip is what lets the executor sequence "remove the prior
+ * sheet, then scan, then compose, then inject" in that order.
+ */
+export type ApplyScanRequestMessage = {
+  type: 'apply/scan-request';
+};
+
+/**
+ * One of M4-3's restoration rules, flattened to the narrowest shape that can be
+ * validated on arrival.
+ *
+ * Deliberately NOT `@typeover/core`'s `StyleRuleInput`. That type's
+ * `DeclarationInput.value` is `unknown` — correct for a builder whose
+ * serialisers do the checking, and unvalidatable at a boundary, where
+ * `guards.ts` would have to accept an arbitrary value and hope. `stack` and
+ * `weight` are the only two things `buildIconPreservation` ever emits (a
+ * `font-family` stack and an optional `font-weight`), so the wire carries
+ * exactly those and the RECEIVER reassembles the `StyleRuleInput`. A property
+ * added to M4-3's declarations therefore has to be added here too, which is the
+ * coupling icon-preservation.ts's "THE COUPLING" section asks for and cannot
+ * otherwise enforce.
+ *
+ * `weight` is `null`, never absent, when the computed weight did not parse —
+ * `parseComputedWeight` returning `null` is a fact about the page, not a
+ * missing field, and an optional property would let a malformed payload and a
+ * genuine unparseable weight arrive as the same value.
+ */
+export type IconRestorationRule = {
+  /** A comma-separated list of class selectors, already through `isSafeSelector`. */
+  selector: string;
+  /** The computed `font-family` stack to restore, most-preferred first. */
+  stack: string[];
+  /** The computed `font-weight` to restore, or `null` when it did not parse. */
+  weight: number | null;
+};
+
+/**
+ * The scan's result. Counts ride along because M4-3's own report distinguishes
+ * "this page has no icon fonts" from "it has them and none could be hooked",
+ * and collapsing those two into an empty `rules` array would throw away the
+ * only signal P0-4 has.
+ */
+export type ApplyScanResponseMessage =
+  | {
+      type: 'apply/scan-response';
+      ok: true;
+      rules: IconRestorationRule[];
+      /** Elements whose computed family named a detected icon face. */
+      iconElements: number;
+      /** Of those, how many a rule actually hooks. */
+      preservedElements: number;
+      /** A cap in M4-3 was hit; the rules are a subset of what the page needs. */
+      truncated: boolean;
+    }
+  | { type: 'apply/scan-response'; ok: false; error: MessageError };
 
 // ---------------------------------------------------------------------------
 // Revert
@@ -401,6 +512,8 @@ export type TypeoverMessage =
   | FontStoreResponseMessage
   | ApplyRequestMessage
   | ApplyResponseMessage
+  | ApplyScanRequestMessage
+  | ApplyScanResponseMessage
   | RevertRequestMessage
   | RevertResponseMessage
   | ProtocolErrorMessage;
@@ -421,6 +534,7 @@ export type MessageContract = {
   'font/google-request': { request: FontGoogleRequestMessage; response: FontGoogleResponseMessage };
   'font/store-request': { request: FontStoreRequestMessage; response: FontStoreResponseMessage };
   'apply/request': { request: ApplyRequestMessage; response: ApplyResponseMessage };
+  'apply/scan-request': { request: ApplyScanRequestMessage; response: ApplyScanResponseMessage };
   'revert/request': { request: RevertRequestMessage; response: RevertResponseMessage };
 };
 
