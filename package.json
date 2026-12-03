@@ -28,11 +28,11 @@
     "guard:storage:selftest": "node --test scripts/guard-storage.test.mjs"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.12",
-    "@playwright/test": "1.62.1",
+    "@biomejs/biome": "2.6.9",
+    "@playwright/test": "1.65.1",
     "@typeover/biome-config": "workspace:*",
     "@typeover/tsconfig": "workspace:*",
-    "turbo": "2.10.12",
+    "turbo": "2.11.13",
     "typescript": "7.0.2"
   }
 }

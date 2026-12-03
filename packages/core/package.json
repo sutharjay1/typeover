@@ -16,10 +16,10 @@
   },
   "devDependencies": {
     "@typeover/tsconfig": "workspace:*",
-    "@vitest/coverage-v8": "5.0.0",
+    "@vitest/coverage-v8": "5.1.2",
     "happy-dom": "20.13.2",
     "typescript": "7.0.2",
-    "vitest": "5.0.0"
+    "vitest": "5.1.2"
   },
   "dependencies": {}
 }
