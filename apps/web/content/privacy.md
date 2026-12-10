@@ -1,13 +1,9 @@
 # Privacy Policy
 
-*Typeover collects no data.*
+Typeover has no accounts, telemetry, or backend.
 
-- No data is collected.
-- No data is transmitted to any server.
-- No accounts, no sign-in, no user identifiers.
-- No telemetry, no analytics, no crash reporting.
-- No backend — Typeover has no server component at all.
+When you use **Copy**, it reads typography values on your active tab. The latest capture, its source origin, any prepared font assets, and the temporary stylesheet needed for Revert are kept in browser session storage. The browser clears that storage when it closes. Typeover does not persist captured font files. Your browser manages its own network cache.
 
-Everything happens locally, in your browser, on the page you explicitly activate the extension on. Font bytes fetched while copying a typography style stay in memory (`chrome.storage.session`) for that browsing session only. Nothing is written to disk and nothing leaves your machine.
+Typeover may directly request an eligible font from Google Fonts when you use the extension. Requests can include font family and style, and the browser may include page origin and other ordinary request metadata. Firefox discloses this in its installation prompt. Typeover does not transmit page text or use a developer server.
 
-This page is a short summary. The canonical, full privacy policy — covering permissions, third-party font CDNs, and exactly what happens to typography data and font bytes — lives at [PRIVACY.md](https://github.com/sutharjay1/typeover/blob/main/PRIVACY.md) in the repository root, and this summary will never contradict it.
+The project site uses local assets and has no analytics. See the [full privacy policy](https://github.com/sutharjay1/typeover/blob/main/PRIVACY.md).

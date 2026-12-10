@@ -48,9 +48,16 @@ import {
   registerFontAssetTabCleanup,
 } from '../src/storage/broker.js';
 
+import {
+  createWorkflowMessageHandler,
+  registerWorkflowCleanup,
+} from '../src/workflow/background.js';
+
 export default defineBackground(() => {
   registerMessageRouter(
-    createRevertMessageHandler(createApplyMessageHandler(createFontStoreMessageHandler())),
+    createWorkflowMessageHandler(
+      createRevertMessageHandler(createApplyMessageHandler(createFontStoreMessageHandler())),
+    ),
   );
 
   // `tabs.onRemoved` needs no `tabs` permission — it reports an id and a
@@ -58,6 +65,7 @@ export default defineBackground(() => {
   // SPEC §6.6 is careful about. It releases the font bytes a closed tab was
   // holding; see `storage/broker.ts` for exactly which rows that covers.
   registerFontAssetTabCleanup(chrome.tabs);
+  registerWorkflowCleanup();
 
   // The same for the applied-CSS records (M4-5): a closed tab releases its
   // record outright, and a tab whose DOCUMENT was replaced releases its record

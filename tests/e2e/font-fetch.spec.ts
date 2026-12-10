@@ -41,10 +41,8 @@
 // Cross-origin is real, not simulated: `http://localhost:4173` and
 // `http://127.0.0.1:4173` are different origins served by one
 // `tests/server.mjs` process, and Chromium applies genuine CORS between them.
-// The content script's `matches` list is untouched — it still covers only
-// `*://*.example.com/*` and `http://localhost:4173/*` (SPEC §6.6 keeps
-// `host_permissions` empty), which is precisely why the control fetch below
-// runs FROM a localhost page rather than from a 127.0.0.1 one.
+// The fixture registers the content script on localhost only. The control
+// fetch runs from localhost and uses 127.0.0.1 as the separate CDN origin.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Worker } from '@playwright/test';

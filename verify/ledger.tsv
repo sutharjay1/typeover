@@ -1,0 +1,2 @@
+id	kind	property	covers	covers_hash	command	level	red	status	checked_at	commit	ran_hash
+manifest-tab-scope	invariant	Built Chrome and Firefox manifests use only activeTab, scripting and storage with no automatic page matches or requested host permissions.	apps/extension/wxt.config.ts,apps/extension/entrypoints/capture-content.ts,scripts/check-manifests.mjs	d137b252070552d8	pnpm guard:manifest	sampled	verify/red/manifest-tab-scope.txt	holds	2026-12-10T16:45:13Z	a2c691f	d137b252070552d8

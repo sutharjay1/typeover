@@ -1,6 +1,13 @@
 {
   "$schema": "https://turborepo.com/schema.json",
-  "globalPassThroughEnv": ["PORT", "SPIKE_OFFLINE"],
+  "globalPassThroughEnv": [
+    "PORT",
+    "SPIKE_OFFLINE",
+    "TYPEOVER_CHROME",
+    "TYPEOVER_FIREFOX",
+    "TYPEOVER_GECKODRIVER",
+    "TYPEOVER_SCREENSHOTS"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
@@ -20,6 +27,19 @@
       "dependsOn": [],
       "outputs": [],
       "cache": true
+    },
+    "web#build": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/extension/public/fonts/*",
+        "$TURBO_ROOT$/apps/extension/public/icon/32.png"
+      ],
+      "outputs": ["dist/**"]
+    },
+    "extension#build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/LICENSE"],
+      "outputs": [".output/**"]
     }
   }
 }

@@ -166,7 +166,7 @@
 
 import { type EncodableFontFormat, FONT_MIME_TYPES, fontMimeType } from '../fonts/encode.js';
 import { sanitizeGoogleFontsStylesheet } from '../fonts/google.js';
-import type { FontStyle, ScaleStep, TypeToken } from '../types/capture.js';
+import type { FontStyle, ScaleStep, TypeRole, TypeToken } from '../types/capture.js';
 import { buildApplyRules } from './selectors.js';
 import { buildStylesheet, type StyleRuleInput, serializeDeclaration } from './stylesheet.js';
 
@@ -595,6 +595,7 @@ export type ApplyCompositionInput = {
    * sender's own validation is not part of this function's trust argument.
    */
   googleStylesheets?: readonly string[];
+  preserveFamilies?: readonly TypeRole[];
   /** M4-3's `buildIconPreservation(...).rules`, derived from the TARGET page. */
   iconRules?: readonly StyleRuleInput[];
 };
@@ -653,7 +654,7 @@ export function composeApplyStylesheet(input: ApplyCompositionInput): ApplyCompo
     if (validation.ok) googleBlocks.push(validation.css);
   }
 
-  const captureRules = buildApplyRules(input.tokens);
+  const captureRules = buildApplyRules(input.tokens, input.preserveFamilies);
   const ladderRules = buildHeadingLadderRules(input.scale, input.tokens);
   // ICON RULES RIDE ON THE CAPTURE'S RULES AND ARE NOT EMITTED WITHOUT THEM.
   // They exist for exactly one reason — to repair what M4-2's `*` rule breaks —

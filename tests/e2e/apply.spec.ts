@@ -92,13 +92,16 @@ test('apply: the shipped artifact cannot inject without a grant, which is what t
   // pinned at once: SPEC §6.6's posture is intact in the artifact, and the
   // harness's one added key is genuinely load-bearing rather than decorative.
   //
-  // It also records a measurement worth having in the repo: a
-  // `content_scripts.matches` entry does NOT grant `chrome.scripting` access to
-  // those hosts, even though the content script is demonstrably running there.
+  // The shipped build neither injects CSS nor starts a content listener before
+  // the user grants the tab.
   test.setTimeout(60_000);
   const context = await chromium.launchPersistentContext('', {
     channel: 'chromium',
-    args: [`--disable-extensions-except=${EXTENSION_PATH}`, `--load-extension=${EXTENSION_PATH}`],
+    args: [
+      '--mute-audio',
+      `--disable-extensions-except=${EXTENSION_PATH}`,
+      `--load-extension=${EXTENSION_PATH}`,
+    ],
   });
   try {
     let [worker] = context.serviceWorkers();
@@ -130,28 +133,22 @@ test('apply: the shipped artifact cannot inject without a grant, which is what t
     }, tabId);
 
     expect(outcome).toContain('Cannot access contents of the page');
-    // And the content script IS running on that page — so the refusal is about
-    // the scripting API's host check and not about the page being unreachable.
-    const scan = await worker.evaluate(
-      (id) => chrome.tabs.sendMessage(id as number, { type: 'apply/scan-request' }),
-      tabId,
-    );
-    expect(scan).toMatchObject({ type: 'apply/scan-response', ok: true });
+    const scan = await worker.evaluate(async (id) => {
+      try {
+        await chrome.tabs.sendMessage(id as number, { type: 'apply/scan-request' });
+        return 'listener present';
+      } catch (error) {
+        return error instanceof Error ? error.message : String(error);
+      }
+    }, tabId);
+    expect(scan).toContain('Receiving end does not exist');
   } finally {
     await context.close();
   }
 });
 
 test('apply: the harness grants exactly one host and nothing else', async ({ background }) => {
-  // `grantedExtensionPath` throws if the shipped manifest's permissions,
-  // host_permissions or matches have drifted; this asserts the resulting
-  // runtime state so the guard is visible in the suite output too.
   const manifest = await background.evaluate(() => chrome.runtime.getManifest());
-  // Sorted on both sides, matching `grantedExtensionPath`'s own `sameStrings`:
-  // the property being guarded is MEMBERSHIP, and a manifest that lists the same
-  // permissions in a different order is not a widened posture. Leaving this
-  // order-sensitive while the harness guard was not would have put the two
-  // checks on different rules.
   expect([...(manifest.permissions ?? [])].sort()).toEqual([...EXPECTED_PERMISSIONS].sort());
   expect(manifest.host_permissions).toEqual([`${FIXTURE_ORIGIN}/*`]);
   expect([...(manifest.content_scripts?.[0]?.matches ?? [])].sort()).toEqual(

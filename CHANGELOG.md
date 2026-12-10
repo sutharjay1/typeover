@@ -8,18 +8,7 @@ once a first release ships.
 
 ## [Unreleased]
 
-Typeover is in initial development. No version has been released yet — nothing here is
-installable from the Chrome Web Store or as a tagged build. This section will be renamed to
-the first version number at launch.
-
-### Added
-
-- Turborepo + pnpm workspace scaffold (`apps/`, `packages/`).
-- Shared strict TypeScript config (`@typeover/tsconfig`).
-- Shared Biome lint/format config (`@typeover/biome-config`).
-- License (`GPL-3.0-or-later`) and initial governance documents (this file, `README.md`,
-  `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `PRIVACY.md`,
-  `FONT-LICENSING.md`).
-- Placeholder landing/legal static site under `apps/web`.
-- Placeholder `@typeover/core` package boundaries (`capture/`, `apply/`, `fonts/`,
-  `tokens/`, `types/`) — implementations land in later milestones.
+- Added a Chrome and Firefox popup for copying page typography, applying it on another tab, and reverting.
+- Added on-demand page injection with temporary tab access and visible font outcome reporting.
+- Added dual-browser release archives and a responsive product page with an interactive typography specimen.
+- Kept the standalone capture, apply, and font engines in the shared core package.

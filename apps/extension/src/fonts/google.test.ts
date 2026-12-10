@@ -23,6 +23,7 @@ import {
   type GoogleFontsContext,
   googleFontsContext,
   loadGoogleFontsStylesheet,
+  readVerifiedOriginal,
   runGoogleFontsLoad,
 } from './google.js';
 
@@ -460,5 +461,38 @@ describe('googleFontsContext', () => {
     };
     const context = googleFontsContext(windowLike as unknown as Window);
     await expect(context.fetch('https://example.invalid/', {})).resolves.toBe(response);
+  });
+});
+
+describe('reusing a verified original font', () => {
+  const url = 'https://fonts.gstatic.com/s/inter/v20/aaa.woff2';
+  const css = REAL_SHAPED_CSS.replace(/unicode-range:[^;]+;/, '');
+  const sheet = { url: 'https://fonts.googleapis.com/css2?family=Inter', css, faceCount: 1 };
+
+  it('fetches only the verified URL without cookies or redirects', async () => {
+    const response = new Response(new Uint8Array([0x77, 0x4f, 0x46, 0x32]));
+    Object.defineProperty(response, 'url', { value: url });
+    const fetch = vi.fn().mockResolvedValue(response);
+
+    expect(await readVerifiedOriginal(url, sheet, { fetch })).toBe('d09GMg==');
+    expect(fetch).toHaveBeenCalledExactlyOnceWith(
+      url,
+      expect.objectContaining({ credentials: 'omit', redirect: 'error' }),
+    );
+  });
+
+  it.each([
+    ['https://font.example/a.woff2', sheet],
+    ['not a URL', sheet],
+    ['https://fonts.gstatic.com/unverified.woff2', sheet],
+    [`${url}?tracking=1`, sheet],
+    [`${url}#fragment`, sheet],
+    [url, { ...sheet, faceCount: 2 }],
+    [url, { ...sheet, css: REAL_SHAPED_CSS }],
+    [url, { ...sheet, css: css.replace(url, 'https://fonts.gstatic.com/s/other/v1/other.woff2') }],
+  ])('does not fetch an unverified or partial original', async (source, stylesheet) => {
+    const fetch = vi.fn();
+    expect(await readVerifiedOriginal(source, stylesheet, { fetch })).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

@@ -1,20 +1,69 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'wxt';
 
-// See https://wxt.dev/api/config.html
 export default defineConfig({
   manifestVersion: 3,
-  manifest: {
-    name: 'Typeover',
-    description:
-      'Copy the typography from any website and try it on your own — live, in the browser.',
-    version: '0.0.1',
-    // SPEC.md §6.6: broad host permissions slow down Chrome Web Store review
-    // significantly (hours vs. weeks). Request the narrowest permission set
-    // that lets the extension function, and gate <all_urls> behind an
-    // optional (runtime-requested) permission instead of a required one.
-    permissions: ['activeTab', 'scripting', 'storage'],
-    host_permissions: [],
-    optional_host_permissions: ['<all_urls>'],
+  hooks: {
+    'build:publicAssets': (_wxt, files) => {
+      files.push({
+        absoluteSrc: fileURLToPath(new URL('../../LICENSE', import.meta.url)),
+        relativeDest: 'LICENSE.txt',
+      });
+    },
   },
+  zip: {
+    name: 'typeover',
+    sourcesRoot: fileURLToPath(new URL('../../', import.meta.url)),
+    dotSources: true,
+    includeSources: [
+      'apps/{extension,web}/**',
+      'packages/**',
+      'scripts/**',
+      'tests/**',
+      'verify/**',
+      '*.json',
+      '*.ts',
+      '*.md',
+      'pnpm-lock.yaml',
+      'pnpm-workspace.yaml',
+      '.npmrc',
+      '.nvmrc',
+      'LICENSE',
+      'README.md',
+      'docs/**',
+    ],
+    excludeSources: [
+      '**/.output/**',
+      '**/.turbo/**',
+      '**/.wxt/**',
+      '**/coverage/**',
+      '**/dist/**',
+      '**/*.tsbuildinfo',
+      '**/.env*',
+      '**/.DS_Store',
+      '**/*.pem',
+      '**/*.key',
+    ],
+  },
+  manifest: ({ browser }) => ({
+    name: 'Typeover',
+    description: 'Copy a site’s typography and preview it on another page in your browser.',
+    permissions: ['activeTab', 'scripting', 'storage'],
+    ...(browser === 'firefox'
+      ? {
+          browser_specific_settings: {
+            gecko: {
+              id: 'typeover@sutharjay.com',
+              strict_min_version: '140.0',
+              // Typeface queries carry page-derived family and style values.
+              // Browser-origin headers can disclose the current site to the font provider.
+              data_collection_permissions: {
+                required: ['browsingActivity', 'websiteContent'],
+              },
+            },
+          },
+        }
+      : { minimum_chrome_version: '106' }),
+  }),
 });

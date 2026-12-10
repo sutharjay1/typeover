@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Copy a website’s type system and see it on your own site. A local browser extension for Chrome and Firefox.">
+    <meta name="color-scheme" content="light dark">
+    <title>Typeover — Try better type on your site</title>
+    <link rel="icon" href="./assets/typeover-32.png" type="image/png">
+    <link rel="stylesheet" href="./assets/landing.css">
+  </head>
+  <body>
+    <header class="masthead wrap">
+      <a class="wordmark" href="./">
+        <img src="./assets/typeover-32.png" width="28" height="28" alt="">
+        Typeover
+      </a>
+      <nav aria-label="Main">
+        <a href="#how">How it works</a>
+        <a class="button button-small" href="#install">Install locally <span aria-hidden="true">↓</span></a>
+      </nav>
+    </header>
+    <main class="wrap" id="main">
+      <section class="hero" aria-labelledby="hero-heading">
+        <div class="intro">
+          <p class="kicker">Browser extension for Chrome and Firefox</p>
+          <h1 id="hero-heading">Borrow the type.<br><em>Keep the page.</em></h1>
+          <p class="intro-copy">Copy a reference site’s typography and see how it looks on your own. Headings, body copy, and buttons change right in the browser.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#install">Install locally <span aria-hidden="true">↓</span></a>
+            <a class="text-link" href="#demo">Try the demo <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+
+        <section class="demo" id="demo" aria-labelledby="demo-heading">
+          <fieldset class="type-demo">
+            <legend id="demo-heading" class="visually-hidden">Preview a different type system</legend>
+            <input type="radio" name="specimen" id="type-original" checked>
+            <input type="radio" name="specimen" id="type-editorial">
+            <input type="radio" name="specimen" id="type-modern">
+            <div class="demo-toolbar">
+              <span class="demo-label">Live specimen</span>
+              <div class="segmented">
+                <label for="type-original">Original</label>
+                <label for="type-editorial">Editorial</label>
+                <label for="type-modern">Modern</label>
+              </div>
+            </div>
+            <div class="specimen">
+              <div class="specimen-nav">
+                <span class="specimen-name">Fieldwork<span>.</span></span>
+                <span>Studio notes</span>
+              </div>
+              <div class="specimen-story">
+                <p class="specimen-topic">The field journal</p>
+                <p class="specimen-title">Room to<br>think clearly.</p>
+                <p class="specimen-description">A small collection of quiet places, good light, and work worth slowing down for.</p>
+              </div>
+            </div>
+            <div class="specimen-meta">
+              <span><span class="indicator" aria-hidden="true"></span> Sample page</span>
+              <output class="original-meta">System Sans</output>
+              <output class="editorial-meta">Georgia</output>
+              <output class="modern-meta">Inter</output>
+            </div>
+          </fieldset>
+        </section>
+      </section>
+
+      <section class="workflow" id="how" aria-labelledby="workflow-heading">
+        <h2 id="workflow-heading">From reference to preview.</h2>
+        <ol class="steps">
+          <li>
+            <span class="step-action">Copy</span>
+            <p>Open a site you like. Copy its heading and body styles from the Typeover popup.</p>
+          </li>
+          <li>
+            <span class="step-action">Apply</span>
+            <p>Switch to your own page and apply the capture. Typeover tells you when a font falls back.</p>
+          </li>
+          <li>
+            <span class="step-action">Revert</span>
+            <p>Restore the page’s original styling from the same popup. Your site’s files stay untouched.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="install" id="install" aria-labelledby="install-heading">
+        <div>
+          <h2 id="install-heading">Run Typeover locally.</h2>
+          <p><!-- install-summary --></p>
+          <!-- release-downloads -->
+          <!-- build-guide -->
+        </div>
+        <dl>
+          <div><dt>Chrome</dt><dd>Open <code>chrome://extensions</code>, turn on Developer mode, and load the built Chrome folder unpacked.</dd></div>
+          <div><dt>Firefox</dt><dd>Open <code>about:debugging</code>, choose This Firefox, and load the built Firefox manifest as a temporary add-on.</dd></div>
+        </dl>
+      </section>
+    </main>
+
+    <footer class="site-footer wrap">
+      <span>Made by <a href="https://sutharjay.com/">Jay Suthar</a></span>
+      <nav aria-label="Project">
+        <a href="./PRIVACY/">Privacy</a>
+        <a href="./FONT-LICENSING/">Font licensing</a>
+        <a href="./SECURITY/">Security</a>
+        <a href="__SOURCE_URL__">Source <span aria-hidden="true">↗</span></a>
+      </nav>
+    </footer>
+  </body>
+</html>

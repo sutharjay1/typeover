@@ -1,12 +1,15 @@
 {
   "name": "extension",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "license": "GPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "dev": "wxt",
-    "build": "wxt build",
+    "build": "pnpm build:chrome && pnpm build:firefox",
+    "build:chrome": "wxt build -b chrome",
+    "build:firefox": "wxt build -b firefox",
+    "zip": "wxt zip -b chrome && wxt zip -b firefox",
     "typecheck": "tsc --noEmit",
     "pretest": "turbo run build --filter=extension^...",
     "test": "vitest run --coverage",

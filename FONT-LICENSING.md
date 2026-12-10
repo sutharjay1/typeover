@@ -1,6 +1,6 @@
 # Font Licensing
 
-**Last updated:** 2026-09-04
+**Last updated:** 2026-12-10
 
 This document explains how Typeover handles font licensing — the legal position it's
 designed around, the specific mitigations built to respect it, and how a foundry can ask to
@@ -27,16 +27,13 @@ one, and Typeover doesn't lean on it as license.
 Given that, Typeover is designed to make the actual exposure as small as it can be, on
 every axis that's under its control.
 
-## Mitigations Typeover is designed around
+## Release behavior
 
-| Mitigation | What it means in practice |
-|---|---|
-| **Session-only, in-memory font bytes; nothing durable on disk** | Font bytes fetched during a capture live only in `chrome.storage.session`, which Chrome clears when the browser closes. They are never written to `chrome.storage.local`, IndexedDB, the filesystem, or anywhere else. A restart leaves nothing behind. |
-| **Never exports a font file** | Typeover's export features (CSS custom properties, a Tailwind theme block, JSON) emit font *names* and typographic *values* — never the font's binary data. There is no "save font" or "download font" action anywhere in the product. |
-| **All fetching happens in the user's own browser; no proxy, ever** | Font bytes are fetched directly by the content script running on the source page — reusing the exact CORS grant that page's own font-loading already relies on — never routed through a server Typeover operates. There is no such server to route through. |
-| **Never bypasses token-gated or referrer-gated font CDNs** | If a font is served behind a signed URL, a referrer check, or any other access control the foundry's CDN enforces, Typeover does not attempt to defeat that control. A font that can't be fetched under the same rules the source page itself relies on falls through to the substitution/fallback chain below, rather than being forced through. |
-| **Substitute-by-default for detected commercial fonts** | Fonts Typeover recognizes as commercially licensed are not carried over as real bytes by default. A metrically similar free alternative is applied instead, and clearly labeled as a substitute in the UI — never silently. **This applies to the Google Fonts fallback too, for a reason that is not obvious — see the note below the table.** |
-| **Foundry name + Buy link on commercial fonts** | Where a font is identified as commercial, the UI shows the foundry's name and a link to purchase a proper license, instead of (or alongside) offering any preview at all. |
+- Typeover uses a curated open Google Fonts catalogue to choose downloadable family and style combinations. A family name from a source page alone does not establish reuse rights.
+- Existing system faces can render from the user’s browser environment. When an eligible original does not render, the popup describes the substitute or target fallback used.
+- Captured assets live in the extension’s session storage. Typeover does not offer a font-download action. The browser manages its own network cache.
+- Font requests go directly from the browser to the font provider. Typeover does not proxy requests or circumvent an origin’s security restrictions.
+- The popup and project page include Inter under the [SIL Open Font License](./apps/extension/public/fonts/Inter-OFL.txt).
 
 ### A hazard the Google Fonts fallback creates, and how it is closed
 
@@ -69,42 +66,7 @@ me a result" — it is whether the CSS2 response for that family contains `fonts
 and no `fonts.gstatic.com/l/font?kit=` ones. The exact command is in
 `packages/core/src/fonts/google.ts`.
 
-These mitigations are described at the design level in the project's
-[spec, §9.1](./SPEC.md#91-font-licensing) and the corresponding entries in the [technical
-design's security model, §8](./docs/superpowers/specs/2026-09-03-typeover-design.md#8-security-model).
-**Every row in the table above describes the product's committed design and intended
-behavior. Some of it is now shipped code and some of it is not, so here is exactly where the
-line falls today**, as of the milestone this document was last updated for:
-
-- **Built and running.** Reading a page's typography, resolving its `@font-face` rules,
-  classifying where each font comes from, detecting icon fonts, and running all of that from
-  the content script on the source page. **None of this fetches a single font byte** — it
-  reads names, URLs and CSS values only.
-- **Built, and now reachable in principle.** The substitution table documented in the next
-  section, and the fallback-chain resolver that orders the four rungs and applies the
-  substitute-by-default rule (`packages/core/src/fonts/resolve.ts`). Both are tested. **Nothing
-  in the live apply path calls the resolver yet** — wiring it in belongs to the apply milestone —
-  so the ordering is a property of tested code that no user-facing flow reaches.
-- **Built.** Fetching font bytes from the source page's own context, validating them, encoding
-  them, holding them in session storage, and loading a family from Google Fonts. Both of those
-  fetches reach a third party in the common case, and the distinction between them is the one
-  that matters here:
-  - The **byte fetch** only ever requests a URL the *source page's own* `@font-face` already
-    named, from that page's own context, under the CORS grant the page itself relies on. Typeover
-    picks nothing; it re-issues a request the browser already made.
-  - The **Google Fonts loader** is the only code in the project that requests an origin
-    *Typeover* chose. That origin is a `https://fonts.googleapis.com` literal in the source with
-    no configuration seam, the request carries nothing but a family name, weight and style, and
-    it is reachable only from an explicit user action — see SPEC §8.3, which carves out exactly
-    this case and nothing wider.
-- **Not built.** Applying a capture to a target page at all, which is where the labelling these
-  mitigations promise ("clearly labeled as a substitute in the UI") actually happens.
-
-So the mitigations that concern *font bytes* — session-only storage, never exporting a font
-file, no proxy, no CDN-bypass — describe committed design for machinery that does not exist
-yet, and should not be read as claims about the current build. This document describes the
-design intent honestly and will be updated if the shipped behavior ever needs to diverge
-from what's written here.
+The toolbar workflow uses that catalogue and substitution table. For an eligible open face, it can reuse exact source bytes only when the source file matches the validated official Google stylesheet. It can also apply eligible declarations from that stylesheet. When neither route is available, Typeover can keep the destination font while applying the captured type metrics.
 
 ## The substitution table
 
@@ -118,9 +80,7 @@ licence that makes it safe to name.
 
 **Every target below is free for anyone to use, redistribute, and serve on any domain**, at
 no cost and with no domain lock — which is precisely the property the commercial licences
-discussed above lack. All of them are published on Google Fonts, which is how the extension
-will deliver them — that delivery step is part of the apply pipeline described as "not
-built" above, and today nothing loads any of these fonts.
+discussed above lack. All of them are published on Google Fonts and can be selected as substitutes when their requested faces are available.
 
 | Substitute family | Licence | Notes |
 |---|---|---|

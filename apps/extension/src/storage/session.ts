@@ -32,6 +32,7 @@ import {
 
 const FONT_ASSET_KEY_PREFIX = 'typeover.session.font.';
 const APPLIED_CSS_KEY_PREFIX = 'typeover.session.appliedCss.';
+const PREVIEW_KEY_PREFIX = 'typeover.session.preview.';
 
 const FONT_FORMATS: ReadonlySet<FontFormat> = new Set(['woff2', 'woff', 'ttf', 'otf']);
 
@@ -142,12 +143,15 @@ export type AppliedCssRead =
  * `apply/execute.ts`.
  */
 export async function readAppliedCss(tabId: number): Promise<AppliedCssRead> {
-  const key = appliedCssKey(tabId);
+  return readAppliedCssAtKey(appliedCssKey(tabId), `session.appliedCss[${tabId}]`);
+}
+
+async function readAppliedCssAtKey(key: string, path: string): Promise<AppliedCssRead> {
   const result = await chrome.storage.session.get(key);
   const raw = result[key];
   if (raw === undefined) return { state: 'none' };
   try {
-    return { state: 'present', handle: parseAppliedCssHandle(raw, `session.appliedCss[${tabId}]`) };
+    return { state: 'present', handle: parseAppliedCssHandle(raw, path) };
   } catch (error) {
     // THE PATH IS PREPENDED, not assumed to be in the message. `FieldError`
     // carries `path` as a separate property and its `message` is only the
@@ -203,13 +207,49 @@ export async function removeAppliedCssIfUnchanged(
   tabId: number,
   expected: AppliedCssHandle,
 ): Promise<boolean> {
-  const current = await readAppliedCss(tabId);
+  return removeAppliedCssAtKeyIfUnchanged(
+    appliedCssKey(tabId),
+    `session.appliedCss[${tabId}]`,
+    expected,
+  );
+}
+
+async function removeAppliedCssAtKeyIfUnchanged(
+  key: string,
+  path: string,
+  expected: AppliedCssHandle,
+): Promise<boolean> {
+  const current = await readAppliedCssAtKey(key, path);
   if (current.state !== 'present') return false;
   if (current.handle.css !== expected.css || current.handle.appliedAt !== expected.appliedAt) {
     return false;
   }
-  await removeAppliedCss(tabId);
+  await chrome.storage.session.remove(key);
   return true;
+}
+
+/** A cached document keeps its own exact stylesheet, even while another page is active. */
+export function documentPreviewStorage(tabId: number, documentId: string) {
+  const key = `${PREVIEW_KEY_PREFIX}${tabId}.${documentId}`;
+  const path = `session.preview[${tabId}][${documentId}]`;
+  const noticeKey = `${key}.notice`;
+  return {
+    get: () => readAppliedCssAtKey(key, path),
+    put: (handle: AppliedCssHandle) => chrome.storage.session.set({ [key]: handle }),
+    remove: () => chrome.storage.session.remove(key),
+    removeIfUnchanged: (_tabId: number, handle: AppliedCssHandle) =>
+      removeAppliedCssAtKeyIfUnchanged(key, path, handle),
+    readNotice: async () => (await chrome.storage.session.get(noticeKey))[noticeKey] as unknown,
+    writeNotice: (appliedAt: number, message: string) =>
+      chrome.storage.session.set({ [noticeKey]: { appliedAt, message } }),
+    removeNotice: () => chrome.storage.session.remove(noticeKey),
+  };
+}
+
+export async function removeTabDocumentPreviews(tabId: number): Promise<void> {
+  const prefix = `${PREVIEW_KEY_PREFIX}${tabId}.`;
+  const keys = (await readSessionKeys()).filter((key) => key.startsWith(prefix));
+  if (keys.length > 0) await chrome.storage.session.remove(keys);
 }
 
 // ---------------------------------------------------------------------------

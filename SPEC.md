@@ -3,6 +3,8 @@
 **Version** 1.0 · **Status** Draft · **Owner** Jay Suthar
 **One-liner** Copy the typography from any website and try it on your own — live, in the browser.
 
+**0.1.0 release scope · 10 December 2026.** The release includes desktop Chrome and Firefox, a single session capture, and a popup for Copy, Apply, and Revert. The library, export, element picker, mobile browsers, and additional visual properties remain roadmap features. Current behavior, font limitations, and release checks are documented in [Build](./docs/BUILD.md), [Architecture](./docs/ARCHITECTURE.md), and [Privacy](./PRIVACY.md). The rest of this document records the original product spec.
+
 ---
 
 ## 1. Problem statement

@@ -1,21 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Shared Playwright fixtures for loading the built Typeover extension as an
-// unpacked MV3 extension in a real Chromium, per the current documented
-// approach (https://playwright.dev/docs/chrome-extensions): a persistent
-// context launched with --disable-extensions-except / --load-extension on
-// the `chromium` channel (the full browser build, not the headless-shell
-// variant, which does not support extensions), and the extension id read
-// off its background service worker's URL.
-import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { type BrowserContext, test as base, chromium, type Worker } from '@playwright/test';
-
-const here = fileURLToPath(new URL('.', import.meta.url));
-
-// M0-13 brief: "Playwright must load THAT built directory as an unpacked
-// extension" - `pnpm --filter extension build` (wired ahead of this test
-// run by the `test:e2e` script) writes it here.
-export const EXTENSION_PATH = resolve(here, '../../apps/extension/.output/chrome-mv3');
+// Message-level fixtures load a copy of the build with localhost-only content
+// script registration. The shipped artifact registers no static scripts.
+import { type BrowserContext, test as base, type Worker } from '@playwright/test';
+import { useFixtureBuild } from './fixture-build';
 
 type ExtensionFixtures = {
   context: BrowserContext;
@@ -38,12 +25,7 @@ export const test = base.extend<ExtensionFixtures>({
   // destructure.
   // biome-ignore lint/correctness/noEmptyPattern: required by the Playwright fixture signature, see above
   context: async ({}, use) => {
-    const context = await chromium.launchPersistentContext('', {
-      channel: 'chromium',
-      args: [`--disable-extensions-except=${EXTENSION_PATH}`, `--load-extension=${EXTENSION_PATH}`],
-    });
-    await use(context);
-    await context.close();
+    await useFixtureBuild(use);
   },
 
   background: async ({ context }, use) => {

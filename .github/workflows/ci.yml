@@ -59,3 +59,12 @@ jobs:
 
       - name: Guard storage
         run: pnpm guard:storage
+
+      - name: Verify shipping manifests
+        run: pnpm guard:manifest
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run Chromium fixtures
+        run: pnpm test:e2e --workers=1

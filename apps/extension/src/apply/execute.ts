@@ -206,8 +206,9 @@ export const APPLY_CSS_ORIGIN = 'AUTHOR' as const;
  * from here rather than declaring its own — see that function's note on why the
  * coupling is structural instead of "two constants that happen to agree".
  */
-export function insertApplyCss(tabId: number, css: string): Promise<void> {
-  return chrome.scripting.insertCSS({ target: { tabId }, css, origin: APPLY_CSS_ORIGIN });
+export function insertApplyCss(tabId: number, css: string, documentId?: string): Promise<void> {
+  const target = documentId === undefined ? { tabId } : { tabId, documentIds: [documentId] };
+  return chrome.scripting.insertCSS({ target, css, origin: APPLY_CSS_ORIGIN });
 }
 
 /**
@@ -228,8 +229,9 @@ export function insertApplyCss(tabId: number, css: string): Promise<void> {
  * `scripting-origin.test.ts` asserts by scanning `src/` that no other module
  * calls `chrome.scripting.insertCSS`/`removeCSS` at all.
  */
-export function removeApplyCss(tabId: number, css: string): Promise<void> {
-  return chrome.scripting.removeCSS({ target: { tabId }, css, origin: APPLY_CSS_ORIGIN });
+export function removeApplyCss(tabId: number, css: string, documentId?: string): Promise<void> {
+  const target = documentId === undefined ? { tabId } : { tabId, documentIds: [documentId] };
+  return chrome.scripting.removeCSS({ target, css, origin: APPLY_CSS_ORIGIN });
 }
 
 // ---------------------------------------------------------------------------
@@ -245,6 +247,8 @@ export function removeApplyCss(tabId: number, css: string): Promise<void> {
  */
 export type ApplyContext = {
   now: () => number;
+  googleStylesheets?: readonly string[];
+  preserveFamilies?: Capture['tokens']['typography'][number]['role'][];
   library: {
     getCapture: (id: string) => Promise<Capture | null>;
   };
@@ -518,6 +522,8 @@ export async function runApply(
         tokens: capture.tokens.typography,
         scale: capture.scale,
         faces,
+        googleStylesheets: context.googleStylesheets ?? [],
+        preserveFamilies: context.preserveFamilies ?? [],
         iconRules,
       });
 

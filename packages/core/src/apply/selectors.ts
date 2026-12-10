@@ -368,6 +368,8 @@ import {
  */
 export const BASE_SELECTOR = '*';
 
+const BODY_TEXT_SELECTOR = 'p, li, dd, blockquote, figcaption';
+
 /**
  * The target-side element set for each role.
  *
@@ -437,7 +439,7 @@ export const ROLE_SELECTORS: Readonly<Record<TypeRole, string>> = Object.freeze(
   Object.assign(Object.create(null) as Record<TypeRole, string>, {
     display: 'h1',
     heading: 'h2, h3, h4, h5, h6',
-    body: 'body, p, li, dd, blockquote, figcaption',
+    body: `body, ${BODY_TEXT_SELECTOR}`,
     mono: 'code, pre, kbd, samp, tt',
     ui: 'button, input, select, textarea, label',
   } satisfies Record<TypeRole, string>),
@@ -707,7 +709,10 @@ function declarationsFor(
  * preservation rule, which exists only to repair damage the base rule does
  * and would be gratuitous CSS on a target nothing else touched.
  */
-export function buildApplyRules(tokens: readonly TypeToken[]): StyleRuleInput[] {
+export function buildApplyRules(
+  tokens: readonly TypeToken[],
+  preserveFamilies: readonly TypeRole[] = [],
+): StyleRuleInput[] {
   const byRole = tokensByRole(tokens);
 
   let baseToken: TypeToken | undefined;
@@ -720,16 +725,20 @@ export function buildApplyRules(tokens: readonly TypeToken[]): StyleRuleInput[] 
   }
   if (baseToken === undefined) return [];
 
-  const rules: StyleRuleInput[] = [
-    { selector: BASE_SELECTOR, declarations: declarationsFor(baseToken, BASE_PROPERTIES) },
-  ];
+  // A universal family rule would also override roles whose destination
+  // family must survive. In this mode only roles with a usable family get
+  // an explicit family declaration.
+  const hasBase = preserveFamilies.length === 0;
+  const rules: StyleRuleInput[] = hasBase
+    ? [{ selector: BASE_SELECTOR, declarations: declarationsFor(baseToken, BASE_PROPERTIES) }]
+    : [];
 
   const hasDisplay = byRole.has('display');
   for (const role of ROLE_EMISSION_ORDER) {
     const token = byRole.get(role);
     if (token === undefined) {
       // The one absent role that still gets a rule. See MONO_PRESERVATION_FAMILY.
-      if (role === 'mono') {
+      if (hasBase && role === 'mono') {
         rules.push({
           selector: ROLE_SELECTORS.mono,
           declarations: [{ property: 'font-family', value: [MONO_PRESERVATION_FAMILY] }],
@@ -739,7 +748,27 @@ export function buildApplyRules(tokens: readonly TypeToken[]): StyleRuleInput[] 
     }
     const selector =
       role === 'heading' && !hasDisplay ? HEADING_SELECTOR_WITH_H1 : ROLE_SELECTORS[role];
-    rules.push({ selector, declarations: declarationsFor(token, ROLE_PROPERTIES[role]) });
+    const properties = ROLE_PROPERTIES[role];
+    const preserveRole = preserveFamilies.includes(role);
+    if (!hasBase && role === 'body' && !preserveRole) {
+      // A new family on body would otherwise flow into headings and other
+      // elements whose own page family was meant to survive.
+      rules.push(
+        {
+          selector,
+          declarations: declarationsFor(
+            token,
+            properties.filter((property) => property !== 'font-family'),
+          ),
+        },
+        { selector: BODY_TEXT_SELECTOR, declarations: declarationsFor(token, BASE_PROPERTIES) },
+      );
+      continue;
+    }
+    const allowed = preserveRole
+      ? properties.filter((property) => property !== 'font-family')
+      : properties;
+    rules.push({ selector, declarations: declarationsFor(token, allowed) });
   }
 
   return rules;

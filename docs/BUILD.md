@@ -1,115 +1,54 @@
-# Build
+# Build and verify Typeover
 
-How to build Typeover from source and load it as an unpacked extension. This
-document stops at "it's loaded and running unpacked" — packaging a release
-zip, versioning, and Chrome Web Store / AMO submission are a separate guide,
-`docs/DEPLOYMENT.md`, planned for M7 and not written yet.
-
-## Prerequisites
-
-| Tool | Version | Pinned by |
-| --- | --- | --- |
-| Node.js | `22.22.3` | [`.nvmrc`](../.nvmrc) |
-| pnpm | `10.10.0` | the `packageManager` field in [`package.json`](../package.json) |
-
-Both are pinned exactly, not as ranges — `pnpm install` with a mismatched pnpm
-version will refuse to run under Corepack. If you use `nvm`, `nvm use` in the
-repo root picks up `.nvmrc` automatically.
-
-## Install
+Use Node.js 22.22.3 and pnpm 10.10.0 from the repository root.
 
 ```sh
-git clone https://github.com/sutharjay1/typeover.git
-cd typeover
-pnpm install
+pnpm install --frozen-lockfile
+pnpm build
+pnpm guard:manifest
 ```
 
-This installs dependencies for every workspace package (`apps/extension`,
-`apps/web`, `packages/core`, `packages/tsconfig`, `packages/biome-config`) in
-one pass, via the workspaces declared in
-[`pnpm-workspace.yaml`](../pnpm-workspace.yaml).
+The build creates Chrome and Firefox extension folders, the shared engine, and the static site. Both extensions use Manifest V3 and request `activeTab`, `scripting`, and `storage`. The Firefox build targets desktop Firefox 140 and newer and discloses font-request data through Firefox’s install prompt.
 
-## Building the Chrome extension
+## Chrome
 
-Chrome (MV3) is the only build target that exists today. Build it with:
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Click **Load unpacked** and select `apps/extension/.output/chrome-mv3/`.
+3. Pin Typeover from the extensions menu.
+
+## Firefox
+
+1. Open `about:debugging#/runtime/this-firefox`.
+2. Click **Load Temporary Add-on** and select `apps/extension/.output/firefox-mv3/manifest.json`.
+3. Pin Typeover from the extensions menu if needed. Temporary add-ons are removed when Firefox closes.
+
+## Try the extension
+
+Open a normal web page and your destination in separate tabs. Click Typeover and **Copy** on the reference, then click Typeover and **Apply** on the destination. Look at the font status in the popup and use **Revert** to restore the destination. For an offline smoke test, run `node tests/server.mjs` and try `http://localhost:4173/toolbar-source/` and `http://localhost:4173/apply-target/`.
+
+Typeover previews typography in the top-level document. Browser pages, restricted store pages, and PDFs are outside its scope. The availability of the exact face depends on the font, browser, and destination policy. A cold font request can extend capture or preview time. With a warning or uncertain result, compare the preview and original visually before using it as a design reference.
+
+## Checks
+
+Run the complete checks from the repository checkout. The store-review source ZIP includes build inputs, documentation, and browser fixture data. WXT omits unit and Playwright spec files from that archive.
 
 ```sh
-pnpm --filter extension build
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm guard:core
+pnpm guard:license
+pnpm guard:storage
+pnpm exec playwright install chromium
+pnpm test:e2e --workers=1
 ```
 
-This runs `wxt build` inside `apps/extension` and writes the built,
-unpacked extension to:
+The Chromium fixture suite tests individual engine behaviors. For the browser-action acceptance test, point `TYPEOVER_CHROME` to a Chrome for Testing executable, `TYPEOVER_FIREFOX` to an official desktop Firefox executable, and `TYPEOVER_GECKODRIVER` to geckodriver, then run `pnpm test:toolbar`. The runner exercises unmodified extension packages in isolated profiles. It records evidence in `test-results/toolbar/` by default.
 
-```
-apps/extension/.output/chrome-mv3/
-```
+## Portfolio and release archives
 
-That directory — not the repo root, not `apps/extension/` — is what you load
-into Chrome and what `pnpm test:e2e` points Playwright at.
+Run `pnpm release:zip` to build the Chrome and Firefox upload archives in `apps/extension/.output/`. They are unsigned local release artifacts. Public distribution requires publishing in the Chrome Web Store and signing or listing through Mozilla Add-ons.
 
-You can also build everything in the workspace (the extension, the web app,
-and `packages/core`) in dependency order with the root `pnpm build` (`turbo
-run build`), but if you only want the extension, `pnpm --filter extension
-build` is faster and sufficient.
+Run `pnpm release:portfolio` to build the portfolio site with downloadable local Chrome and Firefox packages.
 
-## Loading it unpacked in Chrome
-
-1. Open `chrome://extensions`.
-2. Turn on **Developer mode** (top-right toggle).
-3. Click **Load unpacked**.
-4. Select `apps/extension/.output/chrome-mv3/` (the directory produced by the
-   build above, not a zip).
-
-Chrome loads the extension and assigns it a local extension id. The icon
-appears in the toolbar (pin it via the puzzle-piece menu if it doesn't show).
-
-### Confirming the permission list
-
-Chrome's install/details view for the extension should show exactly:
-
-- **Read your browsing history and site content while you're on the page you
-  activate the extension on** — this is `activeTab`, granted only by an
-  explicit click on the extension's icon.
-- Storage — `storage`, used for `chrome.storage.session` (font bytes,
-  in-memory, cleared on browser close) and `chrome.storage.local` (capture
-  metadata only).
-- No standing "read and change all your data on all websites" line. There are
-  no `host_permissions` — the manifest's `host_permissions` is an empty
-  array, and `<all_urls>` is listed only under `optional_host_permissions`,
-  which means it is requested at runtime (if a future edge case needs it),
-  never granted at install.
-
-This matches [`apps/extension/wxt.config.ts`](../apps/extension/wxt.config.ts):
-
-```jsonc
-{
-  "permissions": ["activeTab", "scripting", "storage"],
-  "host_permissions": [],
-  "optional_host_permissions": ["<all_urls>"]
-}
-```
-
-If the installed extension's permission prompt ever shows more than this, the
-manifest has drifted from SPEC §6.6's review-velocity decision and that's
-worth a bug report before anything else.
-
-## Firefox — planned, not built yet
-
-Firefox is Milestone 9 (see the Technical Design's milestone table) and has
-no build script today. There is **no `build:firefox` command** — don't run
-one; it doesn't exist. What's already true is that WXT (the build tool this
-project uses) supports Firefox as a build target out of the box, which is
-part of why it was chosen over alternatives (SPEC §6.1) — porting is expected
-to be a configuration change (a target flag to WXT's build, plus a
-`browser_specific_settings` block for AMO) rather than a second codebase,
-because `packages/core` never references `chrome.*`/`browser.*` in the first
-place (enforced by `pnpm guard:core`).
-
-When that milestone lands, loading a Firefox build unpacked works the same
-way in spirit as Chrome's, through a different door: open
-`about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and
-select the built manifest file (Firefox's temporary-load flow picks a file,
-not a directory). This section will be updated with the real
-`pnpm --filter extension build:firefox`-shaped command once M9 adds it —
-until then, treat any reference to a Firefox build command elsewhere as
-aspirational.
+The static portfolio demo is in `apps/web/dist/`. Serve that directory with any static host or run `python3 -m http.server 4175 --directory apps/web/dist` and open `http://localhost:4175`. Its navigation and assets use relative paths, so the site can also be hosted under a portfolio subdirectory.

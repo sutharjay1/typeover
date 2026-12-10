@@ -48,6 +48,7 @@
 import type { Capture, FontStyle, TypeRole } from '@typeover/core';
 import type { FontFetchFailureKind } from '../fonts/fetch.js';
 import type { GoogleFontsLoadFailureKind } from '../fonts/google.js';
+import type { PopupState, WorkflowAction } from '../workflow/state.js';
 
 // ---------------------------------------------------------------------------
 // Errors
@@ -180,13 +181,9 @@ export type FontFetchResponseMessage =
  * (`externally_connectable` is not declared, so `chrome.runtime.onMessage`
  * is not reachable from a page). See `fonts/google.ts`'s header.
  *
- * The three fields are the FACE, not a URL — deliberately. A sender cannot
- * name the address to be fetched: `@typeover/core` builds that from its own
- * verified catalogue, so no message can point this extension at an arbitrary
- * host, and no message can reach a commercial family Google would otherwise
- * serve from its restricted delivery path. The timeout is module policy in
- * `fonts/google.ts`, not a request field, for the reason
- * `FontFetchRequestMessage` gives.
+ * The face identifies a canonical stylesheet in core's open catalogue.
+ * An optional source URL can request reuse of the original file only if that
+ * canonical stylesheet verifies the exact file and complete character coverage.
  */
 export type FontGoogleRequestMessage = {
   type: 'font/google-request';
@@ -195,16 +192,12 @@ export type FontGoogleRequestMessage = {
   /** `FontDescriptor.weight`. Matched exactly — Google's endpoint 400s on a weight a family lacks. */
   weight: number;
   style: FontStyle;
+  /** Requested only when the canonical stylesheet confirms this exact original URL. */
+  originalUrl?: string;
 };
 
 /**
- * The stylesheet, as CSS TEXT.
- *
- * Unlike `FontFetchReport`, this response carries the actual payload, and it
- * can: `chrome.runtime` messaging serialises as JSON, which mangles an
- * `ArrayBuffer` into `{}` but carries a string intact. So rung 2 has none of
- * rung 1's message-boundary problem — no base64 envelope to design, nothing
- * for M4 to reassemble. `css` goes straight into an `insertCSS` payload.
+ * Sanitized font-face CSS plus optional base64 from a verified original file.
  *
  * It is already validated when it arrives: the content script ran it through
  * `@typeover/core`'s `sanitizeGoogleFontsStylesheet`, which accepts nothing
@@ -216,6 +209,7 @@ export type FontGoogleStylesheet = {
   url: string;
   css: string;
   faceCount: number;
+  originalBase64?: string;
 };
 
 /**
@@ -516,7 +510,20 @@ export type TypeoverMessage =
   | ApplyScanResponseMessage
   | RevertRequestMessage
   | RevertResponseMessage
+  | WorkflowRequestMessage
+  | WorkflowResponseMessage
   | ProtocolErrorMessage;
+
+export type WorkflowRequestMessage = {
+  type: 'workflow/request';
+  action: WorkflowAction;
+  tabId: number | null;
+};
+
+export type WorkflowResponseMessage = {
+  type: 'workflow/response';
+  state: PopupState;
+};
 
 export type TypeoverMessageType = TypeoverMessage['type'];
 
@@ -529,6 +536,7 @@ export type TypeoverMessageType = TypeoverMessage['type'];
  * own payload shape (no missing/extra/mismatched fields).
  */
 export type MessageContract = {
+  'workflow/request': { request: WorkflowRequestMessage; response: WorkflowResponseMessage };
   'capture/request': { request: CaptureRequestMessage; response: CaptureResponseMessage };
   'font/fetch-request': { request: FontFetchRequestMessage; response: FontFetchResponseMessage };
   'font/google-request': { request: FontGoogleRequestMessage; response: FontGoogleResponseMessage };

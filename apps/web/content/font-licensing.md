@@ -1,16 +1,9 @@
 # Font Licensing
 
-Web font licenses are domain-locked: a typical license grants the right to display text via `@font-face` on one licensee-owned domain and forbids sharing that license across other sites. Typeover previews another site's typography on your own page, so it's designed to minimize that exposure on every axis it controls.
+Typeover previews a site’s typography in your browser. It does not grant permission to use a commercial typeface on your own site.
 
-Mitigations built into the product:
+The extension reuses only eligible openly licensed web fonts. Known commercial faces may use a vetted open substitute. When the original or substitute cannot render, Typeover can preserve the destination’s available fonts while applying the captured type metrics. The popup describes the outcome.
 
-- Session-only, in-memory font bytes — never written to disk.
-- Never exports a font file. Only names and typographic values are exported.
-- All font fetching happens in your own browser, directly from the source page — never proxied through a server Typeover operates.
-- Token-gated or referrer-gated font CDNs are never bypassed.
-- Detected commercial fonts are substituted by default with a free alternative, clearly labeled, instead of carrying over real bytes.
-- Commercial fonts show the foundry's name and a link to buy a proper license.
+Typeface previews are temporary. Typeover does not offer to download captured font files. Inter, used by the popup and project site, is bundled with its SIL Open Font License.
 
-Foundries can request that a specific font family be excluded from preview and byte-transfer entirely — see the opt-out process in the canonical document.
-
-This page is a short summary. The canonical, full font-licensing policy — including the foundry opt-out process and where the exclusion list lives in the code — lives at [FONT-LICENSING.md](https://github.com/sutharjay1/typeover/blob/main/FONT-LICENSING.md) in the repository root, and this summary will never contradict it.
+See the [full font licensing notes](https://github.com/sutharjay1/typeover/blob/main/FONT-LICENSING.md).

@@ -1,0 +1,24 @@
+FAIL manifest-tab-scope (Firefox optional_host_permissions planted in a temporary copy)
+chrome: manifest, permission scope and entry points verified
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: firefox: optional_host_permissions must be empty
++ actual - expected
+
++ [
++   '<all_urls>'
++ ]
+- []
+
+    at <checkout>/scripts/check-manifests.mjs:19:12 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [ '<all_urls>' ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.22.3

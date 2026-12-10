@@ -99,14 +99,22 @@
 // `chrome.scripting.registerContentScripts` / `activeTab` work is what makes
 // injection possible at all.
 import {
+  DEFAULT_MAX_FACE_BYTES,
   describeGoogleFontsRefusal,
   describeGoogleFontsStylesheetRejection,
+  encodeBase64,
+  GOOGLE_FONTS_ASSET_ORIGIN,
   type GoogleFontsFaceRequest,
   resolveGoogleFontsFace,
   sanitizeGoogleFontsStylesheet,
 } from '@typeover/core';
 import type { InboundMessageHandler } from '../messaging/guards.js';
-import type { FontGoogleResponseMessage, TypeoverMessage } from '../messaging/protocol.js';
+import type {
+  FontGoogleResponseMessage,
+  FontGoogleStylesheet,
+  TypeoverMessage,
+} from '../messaging/protocol.js';
+import { fetchFontBytes } from './fetch.js';
 
 // ---------------------------------------------------------------------------
 // The browser context
@@ -450,6 +458,55 @@ export async function runGoogleFontsLoad(
 }
 
 /**
+ * Inline a complete original that the canonical open-font stylesheet verifies.
+ * Ranged or subset faces use the stylesheet so glyph coverage stays intact.
+ */
+export async function readVerifiedOriginal(
+  source: string,
+  stylesheet: FontGoogleStylesheet,
+  context: GoogleFontsContext,
+): Promise<string | null> {
+  if (stylesheet.faceCount !== 1 || /unicode-range\s*:/i.test(stylesheet.css)) return null;
+
+  let url: URL;
+  try {
+    url = new URL(source);
+  } catch {
+    return null;
+  }
+  if (
+    url.origin !== GOOGLE_FONTS_ASSET_ORIGIN ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash ||
+    !url.pathname.startsWith('/s/')
+  ) {
+    return null;
+  }
+
+  const declarations = [...stylesheet.css.matchAll(/url\(\s*["']?([^\s"'()]+)["']?\s*\)/gi)];
+  if (declarations.length !== 1 || declarations[0]?.[1] !== url.href) return null;
+
+  const result = await fetchFontBytes(
+    url.href,
+    {
+      fetch: (input, init) =>
+        context.fetch(input, { ...init, redirect: 'error', credentials: 'omit' }),
+    },
+    { timeoutMs: 1500 },
+  );
+  if (
+    !result.ok ||
+    result.value.finalUrl !== url.href ||
+    result.value.byteLength > DEFAULT_MAX_FACE_BYTES
+  ) {
+    return null;
+  }
+  return encodeBase64(new Uint8Array(result.value.bytes));
+}
+
+/**
  * Wrap `next` with a handler for `font/google-request`.
  *
  * A DECORATOR, not a second router, for the reason `fonts/message.ts` spells
@@ -473,10 +530,19 @@ export function createGoogleFontsMessageHandler(
   return async (message: TypeoverMessage, sender): Promise<TypeoverMessage> => {
     if (message.type !== 'font/google-request') return next(message, sender);
     try {
-      return await runGoogleFontsLoad(
+      const response = await runGoogleFontsLoad(
         { family: message.family, weight: message.weight, style: message.style },
         context,
       );
+      if (!response.ok || !message.originalUrl) return response;
+      const originalBase64 = await readVerifiedOriginal(
+        message.originalUrl,
+        response.stylesheet,
+        context,
+      );
+      return originalBase64
+        ? { ...response, stylesheet: { ...response.stylesheet, originalBase64 } }
+        : response;
     } catch {
       // Deliberately no detail from the thrown value: a content script's
       // console and its message payloads are both readable by the page.

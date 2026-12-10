@@ -13,13 +13,15 @@
 // relative — it must resolve correctly under both a domain root and a
 // project subpath.
 
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const contentDir = join(here, 'content');
 const outDir = join(here, 'dist');
+const extensionDir = join(here, '../extension');
+const releaseAssets = join(extensionDir, 'public');
 
 const REPO_URL = 'https://github.com/sutharjay1/typeover';
 
@@ -181,25 +183,58 @@ function legalPageHtml(page, contentHtml, depth) {
   return layout({ title: page.title, bodyHtml: body });
 }
 
-// Always rendered at the site root (index.html and the 404.html fallback),
-// so it always uses depth 0.
-function indexHtml() {
-  const links = siteLinks(0);
-  const body = `<h1>Typeover</h1>
-<p class="lede">Copy the typography from any website and try it on your own — live, in the browser.</p>
-<nav class="links">
-  <a href="${links.privacy}">Privacy</a>
-  <a href="${links.fontLicensing}">Font Licensing</a>
-  <a href="${links.security}">Security</a>
-</nav>`;
-  return layout({ title: 'Typeover', bodyHtml: body });
+async function landingPage() {
+  const template = await readFile(join(contentDir, 'landing.html'), 'utf8');
+  if (!process.argv.includes('--downloads')) {
+    return template
+      .replace(
+        '<!-- install-summary -->',
+        'Build both extension packages with <code>pnpm build</code>. Each browser uses a separate package.',
+      )
+      .replace(
+        '<!-- build-guide -->',
+        `<a class="text-link" href="${REPO_URL}/blob/main/docs/BUILD.md">Build guide <span aria-hidden="true">↗</span></a>`,
+      )
+      .replace('__SOURCE_URL__', REPO_URL);
+  }
+
+  const { version } = JSON.parse(await readFile(join(extensionDir, 'package.json'), 'utf8'));
+  const links = [];
+  const target = join(outDir, 'downloads');
+  await mkdir(target, { recursive: true });
+  for (const [browser, label] of [
+    ['chrome', 'Chrome'],
+    ['firefox', 'Firefox'],
+    ['sources', 'Source'],
+  ]) {
+    const archive = `typeover-${version}-${browser}.zip`;
+    await copyFile(join(extensionDir, '.output', archive), join(target, archive));
+    links.push(
+      `<a class="button" href="./downloads/${escapeHtml(archive)}" download>Download ${label} ZIP</a>`,
+    );
+  }
+  return template
+    .replace(
+      '<!-- install-summary -->',
+      'Download the unsigned ZIP for your browser and follow the setup steps.',
+    )
+    .replace('<!-- release-downloads -->', `<div class="downloads">${links.join('')}</div>`)
+    .replace('__SOURCE_URL__', `./downloads/typeover-${escapeHtml(version)}-sources.zip`);
 }
 
 async function build() {
   await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });
 
-  await writeFile(join(outDir, 'index.html'), indexHtml(), 'utf8');
+  const assets = join(outDir, 'assets');
+  await mkdir(assets, { recursive: true });
+  await Promise.all([
+    writeFile(join(outDir, 'index.html'), await landingPage(), 'utf8'),
+    copyFile(join(here, 'static/landing.css'), join(assets, 'landing.css')),
+    copyFile(join(releaseAssets, 'fonts/inter-latin.woff2'), join(assets, 'inter-latin.woff2')),
+    copyFile(join(releaseAssets, 'fonts/Inter-OFL.txt'), join(assets, 'Inter-OFL.txt')),
+    copyFile(join(releaseAssets, 'icon/32.png'), join(assets, 'typeover-32.png')),
+  ]);
 
   for (const page of pages) {
     const markdown = await readFile(join(contentDir, page.source), 'utf8');
@@ -215,8 +250,14 @@ async function build() {
     await writeFile(join(pageDir, 'index.html'), legalPageHtml(page, contentHtml, 1), 'utf8');
   }
 
-  // GitHub Pages 404 fallback: same as home so a stray path doesn't dead-end.
-  await writeFile(join(outDir, '404.html'), indexHtml(), 'utf8');
+  await writeFile(
+    join(outDir, '404.html'),
+    layout({
+      title: 'Page not found',
+      bodyHtml: '<h1>Page not found</h1><p>Use the project’s main URL to return to Typeover.</p>',
+    }),
+    'utf8',
+  );
 
   console.log(`built ${pages.length + 1} pages to ${outDir}`);
 }

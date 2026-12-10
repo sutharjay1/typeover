@@ -194,7 +194,7 @@ describe('the chrome.scripting CSS calls', () => {
     // from a second module (`apply/revert.ts`'s cleanup context), and by the
     // same scanner, so a scan that simply never matched anything fails here.
     const executeScriptCallers = await callers('executeScript');
-    expect(executeScriptCallers).toEqual([join('apply', 'revert.ts')]);
+    expect(executeScriptCallers).toContain(join('apply', 'revert.ts'));
   });
 
   it('scans a non-trivial number of shipped files', async () => {

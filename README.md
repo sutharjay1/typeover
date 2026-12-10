@@ -1,52 +1,30 @@
 # Typeover
 
-Copy the typography from any website and try it on your own — live, in the browser.
+Copy a website’s type system and preview it on your own page, live in Chrome or Firefox.
 
-**Status: in development.** Typeover is not yet published to the Chrome Web Store. This
-repository tracks the build from foundation through launch; see
-[`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) for how the pieces fit together.
+Typeover captures type families, weights, sizes, line heights, and letter spacing. Click **Copy** on a reference page, switch tabs, and click **Apply**. Use **Revert** to remove the preview. Typeover reports when a browser or page policy prevents a font from rendering.
 
-## What it is
+## Run locally
 
-Typeover is a browser extension that reads the type system of a page you're looking at —
-families, weights, the size scale, line-heights, letter-spacing — and lets you apply that
-same system to a different page, live, so you can judge it in context instead of on a
-specimen page. Two clicks: Copy on the site you admire, Apply on your own. No font picker,
-no design tool, no account.
+Use Node.js 22.22.3 and pnpm 10.10.0.
 
-## Zero Data
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+```
 
-Typeover collects no data, transmits no data, and has no backend, no accounts, and no
-telemetry. Everything runs locally in your browser, on the page you explicitly activate the
-extension on. Font bytes fetched while capturing a typography system live in memory for
-that browsing session only — nothing is written to disk, and no request is ever made to a
-server operated by the developer.
+- **Chrome** · Load `apps/extension/.output/chrome-mv3/` unpacked from `chrome://extensions`.
+- **Firefox** · Load `apps/extension/.output/firefox-mv3/manifest.json` as a temporary add-on from `about:debugging#/runtime/this-firefox`.
+- **Portfolio demo** · Serve the files in `apps/web/dist/` to try switching typography on a sample page.
 
-Fonts are the one part of the extension that fetches anything at all, and that logic lives
-in one place: [`packages/core/src/fonts/`](./packages/core/src/fonts/). If a network call to
-a developer-controlled host ever existed in this codebase, that is where it would be — the
-directory is intentionally free of `chrome.*`/`browser.*` APIs so it stays unit-testable
-(enforced by [`scripts/guard-core-no-extension-apis.mjs`](./scripts/guard-core-no-extension-apis.mjs)),
-and it never talks to anything but the page already open in the user's tab or a public font
-CDN, on the user's own action.
+The [build guide](./docs/BUILD.md) covers local installation, release archives, and verification. Store distribution requires signing and review through the relevant store.
 
-See [`PRIVACY.md`](./PRIVACY.md) for the full policy and [`FONT-LICENSING.md`](./FONT-LICENSING.md)
-for how font licensing is handled.
+## Privacy and fonts
 
-## Install
+Typeover has no backend, accounts, or telemetry. It acts in tabs you explicitly select and keeps the latest capture and fetched font assets in browser session storage. When an eligible font is available through Google Fonts, the browser can request it directly. The [privacy policy](./PRIVACY.md) and [font licensing notes](./FONT-LICENSING.md) explain what happens when fonts are restricted or unavailable.
 
-Not yet published. Typeover is coming to the Chrome Web Store — this line will be replaced
-with a real listing link once the first submission clears review.
+## Contribute
 
-## Contributing
+See the [architecture](./docs/ARCHITECTURE.md), [development guide](./docs/DEVELOPMENT.md), [contribution guidelines](./CONTRIBUTING.md), and [security reporting policy](./SECURITY.md).
 
-Contributions are welcome. See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for local setup, the
-DCO sign-off process, and the project's scripts. Please also read the
-[`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md). To report a security issue, see
-[`SECURITY.md`](./SECURITY.md) instead of filing a public issue.
-
-## License
-
-Typeover is released under [GPL-3.0-or-later](./LICENSE).
-
-> Typeover is released under GPL-3.0. The name "Typeover", the logo, and the Chrome Web Store listing are not covered by that license and remain reserved. Forks are welcome — please ship them under a different name.
+Typeover is released under [GPL-3.0-or-later](./LICENSE). The Typeover name, logo, and store listings are reserved. The bundled Inter font is distributed under the [SIL Open Font License](./apps/extension/public/fonts/Inter-OFL.txt).

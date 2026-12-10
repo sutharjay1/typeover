@@ -18,7 +18,9 @@
 // serialisation step that reshapes a value before `parseCapture` sees it
 // could accidentally let extra properties leak onto `assets`; passing the
 // raw value straight through avoids that class of bug entirely.
+
 import {
+  DEFAULT_MAX_FACE_BYTES,
   FONT_STYLES,
   MAX_FONT_FAMILY_STACK,
   MAX_ICON_RESTORATION_RULES,
@@ -36,6 +38,7 @@ import {
   requireNonBlankString,
   requireObject,
 } from '../shared/validate.js';
+import { parsePopupState, WORKFLOW_ACTIONS } from '../workflow/state.js';
 import type {
   ApplyRequestMessage,
   ApplyResponseMessage,
@@ -183,6 +186,7 @@ function parseFontGoogleRequest(
   obj: Record<string, unknown>,
   path: string,
 ): FontGoogleRequestMessage {
+  const originalUrl = field(obj, 'originalUrl');
   return {
     // Shape only. Whether the family is one core's catalogue verifies, and
     // whether the weight exists for it, are `fonts/google.ts`'s decisions and
@@ -196,6 +200,9 @@ function parseFontGoogleRequest(
     // not know would otherwise be passed through to the URL builder and
     // silently produce an upright face for an italic request.
     style: requireEnum(field(obj, 'style'), FONT_STYLES, `${path}.style`),
+    ...(originalUrl === undefined
+      ? {}
+      : { originalUrl: requireNonBlankString(originalUrl, `${path}.originalUrl`) }),
   };
 }
 
@@ -206,6 +213,13 @@ function parseFontGoogleResponse(
   const ok = requireBoolean(field(obj, 'ok'), `${path}.ok`);
   if (ok) {
     const sheet = requireObject(field(obj, 'stylesheet'), `${path}.stylesheet`);
+    const originalBase64 = field(sheet, 'originalBase64');
+    if (
+      typeof originalBase64 === 'string' &&
+      originalBase64.length > 4 * Math.ceil(DEFAULT_MAX_FACE_BYTES / 3)
+    ) {
+      fail(`${path}.stylesheet.originalBase64`, 'exceeds the single-font size limit');
+    }
     return {
       type: 'font/google-response',
       ok: true,
@@ -216,6 +230,14 @@ function parseFontGoogleResponse(
         // sender and this validator disagree about what success means.
         css: requireNonBlankString(field(sheet, 'css'), `${path}.stylesheet.css`),
         faceCount: requireFiniteNumber(field(sheet, 'faceCount'), `${path}.stylesheet.faceCount`),
+        ...(originalBase64 === undefined
+          ? {}
+          : {
+              originalBase64: requireNonBlankString(
+                originalBase64,
+                `${path}.stylesheet.originalBase64`,
+              ),
+            }),
       },
     };
   }
@@ -486,6 +508,28 @@ export function parseTypeoverMessage(input: unknown): MessageParseResult {
     const obj = requireObject(input, 'message');
     const type = field(obj, 'type');
     switch (type) {
+      case 'workflow/request': {
+        const tabId = field(obj, 'tabId');
+        if (
+          tabId !== null &&
+          (typeof tabId !== 'number' || !Number.isSafeInteger(tabId) || tabId < 0)
+        ) {
+          fail('message.tabId', 'must identify an active tab');
+        }
+        return {
+          ok: true,
+          value: {
+            type,
+            action: requireEnum(field(obj, 'action'), WORKFLOW_ACTIONS, 'message.action'),
+            tabId,
+          },
+        };
+      }
+      case 'workflow/response':
+        return {
+          ok: true,
+          value: { type, state: parsePopupState(field(obj, 'state'), 'message.state') },
+        };
       case 'capture/request':
         return { ok: true, value: parseCaptureRequest() };
       case 'capture/response':
