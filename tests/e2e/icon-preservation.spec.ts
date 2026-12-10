@@ -105,12 +105,29 @@ const CUSTOM_EM = ADVANCE_CUSTOM / EM;
 const ICON_ASCII_EM = ADVANCE_ICON_ASCII / EM;
 const BODY_EM = ADVANCE_BODY / EM;
 
-/**
- * Two decimals: the measured values come back at 0.7331 for a designed 0.733
- * (subpixel layout), and the smallest gap between any two designed advances is
- * 0.111em, so this cannot confuse one face for another.
- */
-const PRECISION = 2;
+// Chromium may round an advance to a whole CSS pixel (Linux) or keep its
+// fractional width. Allow nearest-pixel rounding plus one layout unit.
+const ADVANCE_TOLERANCE_PX = 0.5 + 1 / 64;
+
+type GlyphAdvance = { pixels: number; fontSize: number };
+
+function matchesAdvance(measured: GlyphAdvance, expectedEm: number): boolean {
+  return Math.abs(measured.pixels - expectedEm * measured.fontSize) <= ADVANCE_TOLERANCE_PX;
+}
+
+function expectAdvance(
+  measured: GlyphAdvance | undefined,
+  expectedEm: number,
+  matches: boolean,
+  description?: string,
+): void {
+  if (!measured) throw new Error('Missing glyph advance measurement.');
+  const expectedPx = expectedEm * measured.fontSize;
+  expect(
+    matchesAdvance(measured, expectedEm),
+    `${description ?? 'Glyph advance'}: measured ${measured.pixels}px, designed ${expectedPx}px`,
+  ).toBe(matches);
+}
 
 /**
  * The synthetic capture every test applies.
@@ -309,26 +326,24 @@ async function apply(page: Page, css: string | null): Promise<void> {
 }
 
 /**
- * Per-character advance, in em, for each element id — the oracle. Dividing by
- * the character count makes a multi-character ligature name comparable with a
- * single codepoint, and dividing by the COMPUTED font size makes the number
- * independent of whatever size a role rule just imposed.
+ * Per-character advance in CSS pixels, with the computed font size for each
+ * element. Compare at the actual font size because a role rule may change it.
  */
-async function advances(page: Page, ids: readonly string[]): Promise<Record<string, number>> {
+async function advances(page: Page, ids: readonly string[]): Promise<Record<string, GlyphAdvance>> {
   return page.evaluate((probeIds) => {
-    const out: Record<string, number> = {};
+    const out: Record<string, GlyphAdvance> = {};
     for (const id of probeIds) {
       const element = document.getElementById(id);
       if (element === null) throw new Error(`fixture is missing #${id}`);
       const size = Number.parseFloat(getComputedStyle(element).fontSize);
       const characters = Math.max(1, [...(element.textContent ?? '')].length);
-      out[id] = element.getBoundingClientRect().width / size / characters;
+      out[id] = { pixels: element.getBoundingClientRect().width / characters, fontSize: size };
     }
     return out;
   }, ids);
 }
 
-type PuaMeasurement = { codePoint: number; advance: number; id: string };
+type PuaMeasurement = GlyphAdvance & { codePoint: number; id: string };
 
 /**
  * Every private-use character in the document's TEXT NODES, measured.
@@ -353,7 +368,7 @@ async function privateUseAdvances(page: Page): Promise<PuaMeasurement[]> {
     const base = '/__core/capture/';
     const { isPrivateUseCodepoint } = await import(`${base}icon-fonts.js`);
 
-    const out: { codePoint: number; advance: number; id: string }[] = [];
+    const out: PuaMeasurement[] = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
       const text = node.textContent ?? '';
@@ -370,7 +385,7 @@ async function privateUseAdvances(page: Page): Promise<PuaMeasurement[]> {
           const range = document.createRange();
           range.setStart(node, index);
           range.setEnd(node, index + units);
-          out.push({ codePoint, advance: range.getBoundingClientRect().width / size, id });
+          out.push({ codePoint, pixels: range.getBoundingClientRect().width, fontSize: size, id });
         }
         index += units;
       }
@@ -400,7 +415,7 @@ function designedAdvance(codePoint: number): number {
 function tofuIds(measurements: readonly PuaMeasurement[]): string[] {
   const ids = new Set<string>();
   for (const measurement of measurements) {
-    if (Math.abs(measurement.advance - designedAdvance(measurement.codePoint)) > 0.005) {
+    if (!matchesAdvance(measurement, designedAdvance(measurement.codePoint))) {
       ids.add(measurement.id);
     }
   }
@@ -429,10 +444,7 @@ test('icon preservation: a Font Awesome page renders zero tofu glyphs', async ({
   // The precondition every later assertion rests on: this really is a working
   // icon page, so there is something to break.
   for (const [id, advance] of Object.entries(untouched)) {
-    expect(advance, `${id} is not an icon glyph before anything is applied`).toBeCloseTo(
-      FA_EM,
-      PRECISION,
-    );
+    expectAdvance(advance, FA_EM, true, `${id} is not an icon glyph before anything is applied`);
   }
 
   const built = await build(page);
@@ -441,22 +453,24 @@ test('icon preservation: a Font Awesome page renders zero tofu glyphs', async ({
   const clobbered = await advances(page, ['fa-element', 'fa-element-2', 'fa-button', 'fa-pseudo']);
   // M4-2 ALONE BREAKS THIS PAGE. Without this, "M4-3 preserves the icons" is a
   // claim about a page that was never broken.
-  expect(clobbered['fa-element']).not.toBeCloseTo(FA_EM, PRECISION);
-  expect(clobbered['fa-element-2']).not.toBeCloseTo(FA_EM, PRECISION);
-  expect(clobbered['fa-button']).not.toBeCloseTo(FA_EM, PRECISION);
+  expectAdvance(clobbered['fa-element'], FA_EM, false);
+  expectAdvance(clobbered['fa-element-2'], FA_EM, false);
+  expectAdvance(clobbered['fa-button'], FA_EM, false);
   // …except the legacy shape, whose family is declared ON the pseudo-element.
   // `*` does not match a pseudo-element, so this survives with no dependence on
   // M4-3's detector. This is the boundary M4-2's header describes, verified
   // rather than taken on trust.
-  expect(clobbered['fa-pseudo'], 'a pseudo-declared family is structurally safe').toBeCloseTo(
+  expectAdvance(
+    clobbered['fa-pseudo'],
     FA_EM,
-    PRECISION,
+    true,
+    'a pseudo-declared family is structurally safe',
   );
 
   await apply(page, built.css);
   const repaired = await advances(page, ['fa-element', 'fa-element-2', 'fa-button', 'fa-pseudo']);
   for (const [id, advance] of Object.entries(repaired)) {
-    expect(advance, `${id} is tofu after M4-3`).toBeCloseTo(FA_EM, PRECISION);
+    expectAdvance(advance, FA_EM, true, `${id} is tofu after M4-3`);
   }
 
   // Every private-use character in the whole document, not just the probed
@@ -477,15 +491,15 @@ test('icon preservation: restoring font-weight is load-bearing on an icon button
 
   await apply(page, familyOnly.css);
   const withoutWeight = await advances(page, ['fa-button', 'fa-element']);
-  expect(withoutWeight['fa-button']).not.toBeCloseTo(FA_EM, PRECISION);
+  expectAdvance(withoutWeight['fa-button'], FA_EM, false);
   // The `<i>` is not matched by any role rule, so it keeps its own weight and
   // is repaired by the family alone — which is what makes this test about the
   // weight rather than about the restoration in general.
-  expect(withoutWeight['fa-element']).toBeCloseTo(FA_EM, PRECISION);
+  expectAdvance(withoutWeight['fa-element'], FA_EM, true);
 
   const full = await build(page);
   await apply(page, full.css);
-  expect((await advances(page, ['fa-button']))['fa-button']).toBeCloseTo(FA_EM, PRECISION);
+  expectAdvance((await advances(page, ['fa-button']))['fa-button'], FA_EM, true);
 });
 
 test('icon preservation: an icon element with no class hook is reported, not silently lost', async ({
@@ -504,10 +518,7 @@ test('icon preservation: an icon element with no class hook is reported, not sil
 
   await apply(page, built.css);
   const after = await advances(page, ['fa-orphan']);
-  expect(after['fa-orphan'], 'the gap is real and this element does tofu').not.toBeCloseTo(
-    FA_EM,
-    PRECISION,
-  );
+  expectAdvance(after['fa-orphan'], FA_EM, false, 'the gap is real and this element does tofu');
 });
 
 // ---------------------------------------------------------------------------
@@ -519,8 +530,8 @@ test('icon preservation: a Material Symbols page renders zero tofu glyphs', asyn
 
   const probes = ['material-codepoint', 'ligature-probe'] as const;
   const untouched = await advances(page, probes);
-  expect(untouched['material-codepoint']).toBeCloseTo(MATERIAL_EM, PRECISION);
-  expect(untouched['ligature-probe']).toBeCloseTo(ICON_ASCII_EM, PRECISION);
+  expectAdvance(untouched['material-codepoint'], MATERIAL_EM, true);
+  expectAdvance(untouched['ligature-probe'], ICON_ASCII_EM, true);
 
   const built = await build(page);
   expect(built.selectors).toContain('.material-symbols-outlined');
@@ -528,19 +539,19 @@ test('icon preservation: a Material Symbols page renders zero tofu glyphs', asyn
 
   await apply(page, built.baseCss);
   const clobbered = await advances(page, probes);
-  expect(clobbered['material-codepoint']).not.toBeCloseTo(MATERIAL_EM, PRECISION);
+  expectAdvance(clobbered['material-codepoint'], MATERIAL_EM, false);
   // THE LIGATURE FINDING, asserted rather than described. Losing a ligature
   // icon font produces NO tofu: the ASCII the ligature was built from renders
   // perfectly legibly in the applied face, so the user sees the literal word
   // "more_vert" in the toolbar. Equally broken, and invisible to any notdef
   // detector — which is why the criterion's "zero tofu" wording does not cover
   // this shape and this test measures the FACE instead.
-  expect(clobbered['ligature-probe']).toBeCloseTo(BODY_EM, PRECISION);
+  expectAdvance(clobbered['ligature-probe'], BODY_EM, true);
 
   await apply(page, built.css);
   const repaired = await advances(page, probes);
-  expect(repaired['material-codepoint']).toBeCloseTo(MATERIAL_EM, PRECISION);
-  expect(repaired['ligature-probe']).toBeCloseTo(ICON_ASCII_EM, PRECISION);
+  expectAdvance(repaired['material-codepoint'], MATERIAL_EM, true);
+  expectAdvance(repaired['ligature-probe'], ICON_ASCII_EM, true);
 
   expect(tofuIds(await privateUseAdvances(page))).toEqual([]);
 });
@@ -577,20 +588,17 @@ test('icon preservation: a custom icon font absent from the denylist is preserve
   await open(page, 'icon-preserve-custom');
 
   const untouched = await advances(page, ['acme-probe', 'acme-badge']);
-  expect(untouched['acme-probe']).toBeCloseTo(CUSTOM_EM, PRECISION);
+  expectAdvance(untouched['acme-probe'], CUSTOM_EM, true);
 
   const built = await build(page);
   // Pinned so this can never quietly become a denylist test.
   expect(built.detections).toEqual([{ family: 'Acme Glyphs', reason: 'private-use-area' }]);
 
   await apply(page, built.baseCss);
-  expect((await advances(page, ['acme-probe']))['acme-probe']).not.toBeCloseTo(
-    CUSTOM_EM,
-    PRECISION,
-  );
+  expectAdvance((await advances(page, ['acme-probe']))['acme-probe'], CUSTOM_EM, false);
 
   await apply(page, built.css);
-  expect((await advances(page, ['acme-probe']))['acme-probe']).toBeCloseTo(CUSTOM_EM, PRECISION);
+  expectAdvance((await advances(page, ['acme-probe']))['acme-probe'], CUSTOM_EM, true);
   // The two documented gaps, named: the element with no class at all, and the
   // one whose only class token is shared with a non-icon element. Everything
   // else on the page paints its real glyph.
@@ -623,14 +631,11 @@ test('icon preservation: a class token shared with a non-icon element is not use
 
   await apply(page, built.css);
   const after = await advances(page, ['acme-badge', 'acme-probe']);
-  expect(after['acme-badge'], 'the badge was forced into the icon font').toBeCloseTo(
-    BODY_EM,
-    PRECISION,
-  );
+  expectAdvance(after['acme-badge'], BODY_EM, true, 'the badge was forced into the icon font');
   // …while the icon element sharing that token is still repaired, through
   // `.acme-icon`. Without this, "the token was dropped" could be satisfied by
   // dropping the whole rule.
-  expect(after['acme-probe']).toBeCloseTo(CUSTOM_EM, PRECISION);
+  expectAdvance(after['acme-probe'], CUSTOM_EM, true);
 });
 
 // ---------------------------------------------------------------------------
@@ -664,15 +669,16 @@ test('icon preservation: an ordinary large page is preserved, not truncated away
   expect(built.unpreservedElements).toBe(0);
 
   await apply(page, built.baseCss);
-  expect((await advances(page, ['large-footer-icon']))['large-footer-icon']).not.toBeCloseTo(
+  expectAdvance(
+    (await advances(page, ['large-footer-icon']))['large-footer-icon'],
     CUSTOM_EM,
-    PRECISION,
+    false,
   );
 
   await apply(page, built.css);
   const repaired = await advances(page, ['large-icon-0', 'large-footer-icon']);
-  expect(repaired['large-icon-0']).toBeCloseTo(CUSTOM_EM, PRECISION);
-  expect(repaired['large-footer-icon']).toBeCloseTo(CUSTOM_EM, PRECISION);
+  expectAdvance(repaired['large-icon-0'], CUSTOM_EM, true);
+  expectAdvance(repaired['large-footer-icon'], CUSTOM_EM, true);
   expect(tofuIds(await privateUseAdvances(page))).toEqual([]);
 });
 
@@ -699,11 +705,8 @@ test('icon preservation: past the bound, a whole page of icons is lost — the m
 
   await apply(page, built.css);
   const after = await advances(page, ['large-icon-0', 'large-footer-icon']);
-  expect(after['large-icon-0'], 'an icon ABOVE the cut is lost too').not.toBeCloseTo(
-    CUSTOM_EM,
-    PRECISION,
-  );
-  expect(after['large-footer-icon']).not.toBeCloseTo(CUSTOM_EM, PRECISION);
+  expectAdvance(after['large-icon-0'], CUSTOM_EM, false, 'an icon ABOVE the cut is lost too');
+  expectAdvance(after['large-footer-icon'], CUSTOM_EM, false);
 });
 
 // ---------------------------------------------------------------------------
@@ -721,23 +724,28 @@ test('icon preservation: a restoration rule must be !important and must match th
 
   const normal = await build(page, { important: false });
   await apply(page, normal.css);
-  expect(
+  expectAdvance(
     (await advances(page, ['material-codepoint']))['material-codepoint'],
+    MATERIAL_EM,
+    false,
     'a normal-importance rule at (0,1,0) loses to the base `*` at (0,0,0)-!important',
-  ).not.toBeCloseTo(MATERIAL_EM, PRECISION);
+  );
 
   const negated = await build(page, { notOnly: true });
   await apply(page, negated.css);
-  expect(
+  expectAdvance(
     (await advances(page, ['material-codepoint']))['material-codepoint'],
+    MATERIAL_EM,
+    false,
     'an appended `*:not(.icon)` rule repairs nothing — it does not match the icon element',
-  ).not.toBeCloseTo(MATERIAL_EM, PRECISION);
+  );
 
   const built = await build(page);
   await apply(page, built.css);
-  expect((await advances(page, ['material-codepoint']))['material-codepoint']).toBeCloseTo(
+  expectAdvance(
+    (await advances(page, ['material-codepoint']))['material-codepoint'],
     MATERIAL_EM,
-    PRECISION,
+    true,
   );
 });
 
@@ -764,8 +772,10 @@ test('icon preservation: the harness models the injected sheet ordering', async 
     document.head.append(style);
   });
   await apply(page, built.css);
-  expect(
+  expectAdvance(
     (await advances(page, ['material-codepoint']))['material-codepoint'],
+    MATERIAL_EM,
+    false,
     'a page !important rule at equal specificity must beat the injected sheet',
-  ).not.toBeCloseTo(MATERIAL_EM, PRECISION);
+  );
 });
