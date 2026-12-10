@@ -1,91 +1,77 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Copy a website’s type system and see it on your own site. A local browser extension for Chrome and Firefox.">
-    <meta name="color-scheme" content="light dark">
-    <title>Typeover — Try better type on your site</title>
-    <link rel="icon" href="./assets/typeover-32.png" type="image/png">
-    <link rel="stylesheet" href="./assets/landing.css">
-  </head>
-  <body>
-    <header class="masthead wrap">
-      <a class="wordmark" href="./">
-        <img src="./assets/typeover-32.png" width="28" height="28" alt="">
-        Typeover
-      </a>
-      <nav aria-label="Main">
-        <a href="#how">How it works</a>
-        <a class="button button-small" href="#install">Install locally <span aria-hidden="true">↓</span></a>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Capture typography from one website and try it on another, in Chrome or Firefox.">
+  <meta name="theme-color" content="#202020">
+  <link rel="icon" href="./favicon.png" type="image/png" sizes="64x64">
+  <link rel="preload" href="./fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <title>Typeover | Copy a website’s typography</title>
+  <link rel="stylesheet" href="./assets/landing.css">
+  <script defer src="./demo.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <header class="rail">
+      <a class="brand" href="./"><span aria-hidden="true">T</span>Typeover</a>
+      <nav aria-label="Contents">
+        <a href="#overview">Overview</a>
+        <a href="#playground">Playground</a>
+        <a href="#capture">What gets copied</a>
       </nav>
+      <a class="github" href="https://github.com/sutharjay1/typeover">GitHub <span aria-hidden="true">↗</span></a>
     </header>
-    <main class="wrap" id="main">
-      <section class="hero" aria-labelledby="hero-heading">
-        <div class="intro">
-          <p class="kicker">Browser extension for Chrome and Firefox</p>
-          <h1 id="hero-heading">Borrow the type.<br><em>Keep the page.</em></h1>
-          <p class="intro-copy">Copy a reference site’s typography and see how it looks on your own. Headings, body copy, and buttons change right in the browser.</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#install">Install locally <span aria-hidden="true">↓</span></a>
-            <a class="text-link" href="#demo">Try the demo <span aria-hidden="true">↓</span></a>
+    <main>
+      <section class="intro" id="overview" aria-labelledby="headline">
+        <h1 id="headline">Try another site’s typography<br>on your own page.</h1>
+        <p>Copy the fonts, sizes, and spacing from one browser tab. Apply them to another without editing its CSS.</p>
+        <div class="actions"><a href="#playground" class="cta">Try the demo</a><span><a href="#install">Install locally</a></span></div>
+      </section>
+
+      <section class="playground" id="playground" tabindex="-1" aria-labelledby="demo-title" data-view="source" data-stage="ready">
+        <h2 id="demo-title">Playground</h2>
+        <div class="window">
+          <div class="tabbar">
+            <span class="window-mark" aria-hidden="true">T</span>
+            <fieldset hidden>
+              <legend class="sr">Preview page</legend>
+              <label><input type="radio" name="page" value="source" checked><span>Source tab</span></label>
+              <label><input type="radio" name="page" value="target"><span>Your tab</span></label>
+            </fieldset>
+          </div>
+          <div class="sheet">
+            <div class="sheet-text">
+              <div class="source article">
+                <p class="publication">Field Notes</p>
+                <p class="title">The quiet<br>ridgeline.</p>
+                <p class="excerpt">A walking journal from the high country.</p>
+              </div>
+              <div class="target article">
+                <p class="publication">Trail Journal</p>
+                <p class="title">Over the<br>pass.</p>
+                <p class="excerpt">The last stretch of trail before the valley opens.</p>
+              </div>
+            </div>
+            <img src="./ridgeline.webp" alt="" width="720" height="720">
+          </div>
+          <div class="toolbar">
+            <span class="face">Instrument Serif</span>
+            <p role="status" class="sr" data-status></p>
+            <button type="button" hidden>Copy type</button>
           </div>
         </div>
-
-        <section class="demo" id="demo" aria-labelledby="demo-heading">
-          <fieldset class="type-demo">
-            <legend id="demo-heading" class="visually-hidden">Preview a different type system</legend>
-            <input type="radio" name="specimen" id="type-original" checked>
-            <input type="radio" name="specimen" id="type-editorial">
-            <input type="radio" name="specimen" id="type-modern">
-            <div class="demo-toolbar">
-              <span class="demo-label">Live specimen</span>
-              <div class="segmented">
-                <label for="type-original">Original</label>
-                <label for="type-editorial">Editorial</label>
-                <label for="type-modern">Modern</label>
-              </div>
-            </div>
-            <div class="specimen">
-              <div class="specimen-nav">
-                <span class="specimen-name">Fieldwork<span>.</span></span>
-                <span>Studio notes</span>
-              </div>
-              <div class="specimen-story">
-                <p class="specimen-topic">The field journal</p>
-                <p class="specimen-title">Room to<br>think clearly.</p>
-                <p class="specimen-description">A small collection of quiet places, good light, and work worth slowing down for.</p>
-              </div>
-            </div>
-            <div class="specimen-meta">
-              <span><span class="indicator" aria-hidden="true"></span> Sample page</span>
-              <output class="original-meta">System Sans</output>
-              <output class="editorial-meta">Georgia</output>
-              <output class="modern-meta">Inter</output>
-            </div>
-          </fieldset>
-        </section>
       </section>
 
-      <section class="workflow" id="how" aria-labelledby="workflow-heading">
-        <h2 id="workflow-heading">From reference to preview.</h2>
-        <ol class="steps">
-          <li>
-            <span class="step-action">Copy</span>
-            <p>Open a site you like. Copy its heading and body styles from the Typeover popup.</p>
-          </li>
-          <li>
-            <span class="step-action">Apply</span>
-            <p>Switch to your own page and apply the capture. Typeover tells you when a font falls back.</p>
-          </li>
-          <li>
-            <span class="step-action">Revert</span>
-            <p>Restore the page’s original styling from the same popup. Your site’s files stay untouched.</p>
-          </li>
-        </ol>
+      <section id="capture" class="capture" aria-labelledby="capture-title">
+        <h2 id="capture-title">What gets copied</h2>
+        <dl>
+          <div><dt>Typefaces</dt><dd>The font families used for headings and body text.</dd></div>
+          <div><dt>Scale</dt><dd>The sizes and weights that distinguish a title from a paragraph.</dd></div>
+          <div><dt>Spacing</dt><dd>The line height and letter spacing of each text style.</dd></div>
+        </dl>
       </section>
-
-      <section class="install" id="install" aria-labelledby="install-heading">
+      <section class="capture install" id="install" aria-labelledby="install-heading">
         <div>
           <h2 id="install-heading">Run Typeover locally.</h2>
           <p><!-- install-summary --></p>
@@ -97,16 +83,10 @@
           <div><dt>Firefox</dt><dd>Open <code>about:debugging</code>, choose This Firefox, and load the built Firefox manifest as a temporary add-on.</dd></div>
         </dl>
       </section>
+      <footer><p>Made by <a href="https://sutharjay.com/">Jay Suthar</a></p><nav aria-label="Policies"><a href="__SOURCE_URL__">Source</a>
+        <a href="./PRIVACY/">Privacy</a><a href="./FONT-LICENSING/">Font licensing</a><a href="./SECURITY/">Security</a>
+      </nav></footer>
     </main>
-
-    <footer class="site-footer wrap">
-      <span>Made by <a href="https://sutharjay.com/">Jay Suthar</a></span>
-      <nav aria-label="Project">
-        <a href="./PRIVACY/">Privacy</a>
-        <a href="./FONT-LICENSING/">Font licensing</a>
-        <a href="./SECURITY/">Security</a>
-        <a href="__SOURCE_URL__">Source <span aria-hidden="true">↗</span></a>
-      </nav>
-    </footer>
-  </body>
+  </div>
+</body>
 </html>
