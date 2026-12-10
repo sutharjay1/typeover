@@ -13,7 +13,7 @@
 // relative — it must resolve correctly under both a domain root and a
 // project subpath.
 
-import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -226,6 +226,7 @@ async function build() {
   await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });
 
+  await cp(join(here, 'public'), outDir, { recursive: true });
   const assets = join(outDir, 'assets');
   await mkdir(assets, { recursive: true });
   await Promise.all([
