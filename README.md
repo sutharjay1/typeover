@@ -19,6 +19,10 @@ pnpm build
 
 The [build guide](./docs/BUILD.md) covers local installation, release archives, and verification. Store distribution requires signing and review through the relevant store.
 
+### Annotate the local site
+
+Run `pnpm --filter web dev` and open [the local preview](http://127.0.0.1:50299/). Click the Agentation icon in the bottom-right corner, select an element, and add a note. Use **Copy feedback** to paste the notes into your coding agent. Notes stay in browser storage. Only the local development server loads the toolbar.
+
 ## Privacy and fonts
 
 Typeover has no backend, accounts, or telemetry. It acts in tabs you explicitly select and keeps the latest capture and fetched font assets in browser session storage. When an eligible font is available through Google Fonts, the browser can request it directly. The [privacy policy](./PRIVACY.md) and [font licensing notes](./FONT-LICENSING.md) explain what happens when fonts are restricted or unavailable.
