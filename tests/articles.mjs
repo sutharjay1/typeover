@@ -72,7 +72,11 @@ test('A reader can filter, clear, compare and reset on mobile and desktop', asyn
     await page.getByRole('combobox').selectOption({ label: article.topic });
     await search.fill(article.title);
     assert.equal(await rows.count(), 1);
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    );
     await page.goto(new URL(`articles/${article.slug}/index.html`, dist).href);
     await page.evaluate(() => document.fonts.ready);
     const samples = page.locator('.sample div');
@@ -84,7 +88,11 @@ test('A reader can filter, clear, compare and reset on mobile and desktop', asyn
     assert.deepEqual(await samples.allTextContents(), [article.sample, article.sample]);
     await page.locator('summary').click();
     assert.match(await page.locator('.recipe code').textContent(), /Work Sans/);
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    );
     assert.equal(await page.locator('.articles-link .nav-dot').count(), 1);
     await page.close();
   }
