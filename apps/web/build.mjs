@@ -19,7 +19,6 @@ const REPO_URL = 'https://github.com/sutharjay1/typeover';
 
 /** @type {{ slug: string, title: string, source: string }[]} */
 export const pages = [
-  { slug: 'source', title: 'Source', source: 'source.html' },
   { slug: 'privacy', title: 'Privacy', source: 'privacy.md' },
   { slug: 'font-licensing', title: 'Font licensing', source: 'font-licensing.md' },
   { slug: 'security', title: 'Security', source: 'security.md' },
@@ -110,8 +109,8 @@ async function prepareDownloads() {
   return downloads;
 }
 
-function downloadLink({ label, archive }, base) {
-  return `<a class="button" href="${base}downloads/${escapeHtml(archive)}" download>Download ${label} ZIP</a>`;
+function downloadLink({ label, archive }) {
+  return `<a class="button" href="./downloads/${escapeHtml(archive)}" download>Download ${label} ZIP</a>`;
 }
 
 async function landingPage(downloads) {
@@ -124,7 +123,7 @@ async function landingPage(downloads) {
         )
         .replace(
           '<!-- release-downloads -->',
-          `<div class="downloads">${downloads.map((item) => downloadLink(item, './')).join('')}</div>`,
+          `<div class="downloads">${downloads.map(downloadLink).join('')}</div>`,
         )
     : landing
         .replace(
@@ -156,19 +155,15 @@ async function build() {
     copyFile(join(releaseAssets, 'icon/32.png'), join(assets, 'typeover-32.png')),
   ]);
 
-  const sourceZip = downloads.find(({ label }) => label === 'Source');
   for (const { slug, title, source } of pages) {
-    const file = await readFile(join(contentDir, source), 'utf8');
-    const body = source.endsWith('.md') ? markdownToHtml(file) : file;
+    const content = markdownToHtml(await readFile(join(contentDir, source), 'utf8'));
     // Keep both clean URLs and the .html links used by store listings.
     const render = (base) =>
       layout({
         title: `${title} — Typeover`,
         current: slug,
         base,
-        content: body
-          .replaceAll('{{repo}}', REPO_URL)
-          .replace('<!-- source-download -->', sourceZip ? downloadLink(sourceZip, base) : ''),
+        content,
       });
     await mkdir(join(outDir, slug), { recursive: true });
     await writeFile(join(outDir, `${slug}.html`), render('./'), 'utf8');

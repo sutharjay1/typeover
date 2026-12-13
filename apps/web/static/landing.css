@@ -286,23 +286,8 @@ h2 {
   margin-top: 0.5rem;
   text-wrap: pretty;
 }
-.resource a:not(.cta) {
+.resource a {
   color: var(--success);
-}
-.resource .cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-.resource pre {
-  margin-block: 0.85rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  background: var(--surface);
-  color: var(--ink);
-  font-size: var(--text-sm);
-  white-space: pre-wrap;
 }
 .window {
   --browser-bar: color-mix(in oklab, var(--ink) 12%, var(--canvas));
