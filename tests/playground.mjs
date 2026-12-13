@@ -17,17 +17,22 @@ test('playground loops without resizing and hands control to the visitor', async
     assert.equal(await page.getByRole('button', { name: /play demo|pause demo/i }).count(), 0);
     const action = page.locator('.toolbar button');
     const frame = page.locator('.window');
+    const address = frame.locator('.address');
+    const previous = page.getByRole('button', { name: 'Previous tab' });
+    const next = page.getByRole('button', { name: 'Next tab' });
     const state = () =>
       page.locator('.playground').evaluate((el) => [el.dataset.view, el.dataset.stage]);
     await page.waitForFunction(() => document.querySelector('.pointer').style.transform);
     const bounds = await frame.boundingBox();
+    assert.equal(await address.innerText(), 'fieldnotes.example');
     assert.equal(await action.innerText(), 'Copy styles');
     await page.clock.runFor(2300);
     assert.deepEqual(await state(), ['source', 'copied']);
     await page.clock.runFor(1600);
     assert.deepEqual(await state(), ['target', 'copied']);
+    assert.equal(await address.innerText(), 'trailjournal.example');
     assert.equal(await action.innerText(), 'Apply styles');
-    assert.equal(await page.locator('.hint').innerText(), 'Try Instrument Serif here');
+    assert.equal(await page.locator('.hint').innerText(), 'Try Barlow Condensed');
     await page.clock.runFor(1800);
     assert.deepEqual(await state(), ['target', 'applied']);
     assert.equal(await action.innerText(), 'Undo changes');
@@ -47,6 +52,12 @@ test('playground loops without resizing and hands control to the visitor', async
     await page.locator('#reset').click();
     await page.locator('input[value=source]').focus();
     await page.keyboard.press('ArrowRight');
+    assert.deepEqual(await state(), ['target', 'ready']);
+    assert.ok(await next.isDisabled());
+    await previous.click();
+    assert.deepEqual(await state(), ['source', 'ready']);
+    assert.ok(await previous.isDisabled());
+    await next.click();
     assert.deepEqual(await state(), ['target', 'ready']);
     await page.clock.runFor(7500);
     assert.deepEqual(await state(), ['source', 'copied']);

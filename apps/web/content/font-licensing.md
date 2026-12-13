@@ -4,6 +4,6 @@ Typeover previews a site’s typography in your browser. It does not grant permi
 
 The extension reuses only eligible openly licensed web fonts. Known commercial faces may use a vetted open substitute. When the original or substitute cannot render, Typeover can preserve the destination’s available fonts while applying the captured type metrics. The popup describes the outcome.
 
-Typeface previews are temporary. Typeover does not offer to download captured font files. Inter, used by the popup and project site, is bundled with its SIL Open Font License.
+Typeface previews are temporary. Typeover does not offer to download captured font files. The site and popup use Inter. The playground uses Barlow Condensed and DM Sans. Each font includes its SIL Open Font License.
 
 See the [full font licensing notes](https://github.com/sutharjay1/typeover/blob/main/FONT-LICENSING.md).

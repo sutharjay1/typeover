@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 const demo = document.querySelector('.playground');
 const frame = demo.querySelector('.window');
-const pages = demo.querySelector('.segments');
+const pages = demo.querySelector('.tabs');
+const previous = demo.querySelector('#previous');
+const next = demo.querySelector('#next');
+const address = demo.querySelector('.address span');
 const tabs = [...pages.querySelectorAll('input')];
 const action = demo.querySelector('.toolbar button');
 const face = demo.querySelector('.face');
@@ -14,7 +17,7 @@ const sourceTitle = demo.querySelector('.source .title');
 const commands = {
   copy: ['Copy styles', 'Font, sizes, and spacing'],
   copied: ['Copied', 'Ready for your tab'],
-  apply: ['Apply styles', 'Try Instrument Serif here'],
+  apply: ['Apply styles', 'Try Barlow Condensed'],
   revert: ['Undo changes', 'Applied to your tab'],
   source: ['Go to source', 'Copy styles first'],
   target: ['Open your tab', 'Source styles copied'],
@@ -27,7 +30,10 @@ function render(view, stage) {
   demo.dataset.view = view;
   demo.dataset.stage = stage;
   for (const tab of tabs) tab.checked = tab.value === view;
-  face.textContent = view === 'source' || stage === 'applied' ? 'Instrument Serif' : 'DM Sans';
+  previous.disabled = view === 'source';
+  next.disabled = view === 'target';
+  address.textContent = view === 'source' ? 'fieldnotes.example' : 'trailjournal.example';
+  face.textContent = view === 'source' || stage === 'applied' ? 'Barlow Condensed' : 'DM Sans';
   let command;
   if (view === 'source') {
     command = stage === 'ready' ? 'copy' : 'target';
@@ -86,8 +92,8 @@ function apply() {
   render('target', 'applied');
   frame.classList.add('selecting');
 }
-const pointAtAction = () => pointAt(action, 740, 0.76, 0.51);
-const pressSegment = () => cursor.classList.add('down');
+const pointAtAction = () => pointAt(action, 740, 0.85, 0.62);
+const pressTab = () => cursor.classList.add('down');
 const rest = () => pointAt(sourceTitle, 650, 0.93, 0.83);
 
 // Match the recording's ten-second rhythm. Leave the original face visible
@@ -97,8 +103,8 @@ const cues = [
   [650, pointAtAction],
   [1500, press],
   [1640, copy],
-  [2190, () => pointAt(tabs[1].labels[0], 740)],
-  [3020, pressSegment],
+  [2190, () => pointAt(tabs[1].labels[0], 740, 0.8)],
+  [3020, pressTab],
   [3150, () => switchTab('target', 'copied')],
   [3750, pointAtAction],
   [4660, press],
@@ -108,8 +114,8 @@ const cues = [
   [6910, pointAtAction],
   [7760, press],
   [7900, () => switchTab('target', 'copied')],
-  [8330, () => pointAt(tabs[0].labels[0], 720)],
-  [9140, pressSegment],
+  [8330, () => pointAt(tabs[0].labels[0], 720, 0.82)],
+  [9140, pressTab],
   [9270, () => switchTab('source', 'ready')],
   [9340, rest],
 ];
@@ -151,10 +157,12 @@ frame.addEventListener('pointerdown', (event) => {
   if (event.target.closest('button, label')) takeOver();
 });
 frame.addEventListener('focusin', takeOver);
+previous.addEventListener('click', () => tabs[0].click());
+next.addEventListener('click', () => tabs[1].click());
 pages.addEventListener('change', (event) => {
   takeOver();
   render(event.target.value, demo.dataset.stage);
-  status.textContent = event.target.labels[0].textContent;
+  status.textContent = event.target.labels[0].textContent.trim();
 });
 action.addEventListener('click', () => {
   takeOver();
@@ -162,13 +170,13 @@ action.addEventListener('click', () => {
   if (view === 'source') {
     render('target', stage === 'ready' ? 'copied' : stage);
     status.textContent =
-      stage === 'ready' ? 'Instrument Serif copied. Your tab is open.' : 'Your tab is open.';
+      stage === 'ready' ? 'Barlow Condensed copied. Your tab is open.' : 'Your tab is open.';
   } else if (stage === 'ready') {
     render('source', 'ready');
     status.textContent = 'Source tab is open.';
   } else if (stage === 'copied') {
     render('target', 'applied');
-    status.textContent = 'Instrument Serif applied to your tab.';
+    status.textContent = 'Barlow Condensed applied to your tab.';
   } else {
     render('target', 'copied');
     status.textContent = 'DM Sans restored.';
@@ -185,5 +193,5 @@ new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;
   syncPlayback();
 }).observe(frame);
-for (const control of [pages, action, reset]) control.hidden = false;
+for (const control of [pages, action, previous, next, reset]) control.hidden = false;
 syncPlayback();
