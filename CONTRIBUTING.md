@@ -1,105 +1,53 @@
 # Contributing to Typeover
 
-Thanks for considering a contribution. This project is early — the engine (`packages/core`)
-is still being built out milestone by milestone — so please open an issue before starting
-significant work, to avoid duplicate effort against a moving foundation.
+For a small fix, open a pull request directly. For a feature or a change to how Typeover handles fonts or permissions, [open an issue](https://github.com/sutharjay1/typeover/issues/new/choose) first. Report vulnerabilities [privately](./SECURITY.md).
 
-## Sign-off, not a CLA
+## Set up a fork
 
-Typeover uses the **Developer Certificate of Origin (DCO)** instead of a Contributor
-License Agreement. There is **no CLA** to sign — a CLA adds friction for contributors and
-signals a future relicense, which this project has no intention of doing (see [§8.1 of the
-spec](./SPEC.md#8-open-source-setup)).
-
-The DCO is a lightweight attestation that you wrote the contribution, or otherwise have the
-right to submit it under the project's license. Every commit must carry a `Signed-off-by`
-trailer. The easiest way to add it is the `-s` flag:
+Fork the repository on GitHub. Clone your fork, then run these commands from its root with Node.js 22.22.3 and pnpm 10.10.0.
 
 ```sh
-git commit -s -m "fix: description of the change"
+git switch -c fix/preview-spacing
+pnpm install --frozen-lockfile
+pnpm build
 ```
 
-This appends a line like:
+The [build guide](./docs/BUILD.md) explains how to load the extension in Chrome and Firefox. See the [architecture](./docs/ARCHITECTURE.md) for the boundary between the browser extension and the typography engine. Keep browser APIs and runtime dependencies out of `packages/core`.
 
-```
-Signed-off-by: Your Name <your.email@example.com>
-```
-
-using the name and email from your git config. Pull requests with unsigned commits will be
-asked to amend and force-push before merge (`git commit --amend -s`, or `git rebase
---signoff HEAD~N` for a range).
-
-## Local setup
-
-Requirements: Node (see [`.nvmrc`](./.nvmrc)) and [pnpm](https://pnpm.io) (see the
-`packageManager` field in [`package.json`](./package.json)).
+## Verify your change
 
 ```sh
-pnpm install
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm guard:core
+pnpm guard:license
+pnpm guard:storage
+pnpm guard:manifest
 ```
 
-Key scripts, run from the repo root:
+Use `pnpm format` for formatting. For a browser behavior change, install Chromium with `pnpm exec playwright install chromium` and run `pnpm test:e2e --workers=1`. The [build guide](./docs/BUILD.md#checks) also covers testing the toolbar in Chrome and Firefox.
 
-| Script | What it does |
-|---|---|
-| `pnpm build` | Builds every package/app via Turborepo (`turbo run build`). |
-| `pnpm lint` | Runs Biome (`biome check .`) across the workspace. |
-| `pnpm format` | Applies Biome's formatter in place. |
-| `pnpm typecheck` | Runs `tsc` across every package (`turbo run typecheck`). |
-| `pnpm test` | Runs the test suite (`turbo run test`). Vitest suites land starting with the capture engine milestone; a package with no tests yet is skipped, not a failure. |
-| `pnpm guard:core` | Enforces the `packages/core` boundary: no `chrome.*`/`browser.*` references and zero runtime dependencies. |
-| `pnpm guard:license` | Checks that first-party source files carry the required SPDX header. |
+## Sign off your commits
 
-Run `pnpm lint`, `pnpm typecheck`, and `pnpm test` before opening a pull request. CI runs
-the same checks.
+Read the [Developer Certificate of Origin 1.1](https://developercertificate.org/). By signing off, you certify that you have the right to submit your contribution under the project's license. Typeover uses the DCO and does not require a separate contributor license agreement.
 
-## Code style
+Check your Git name and email before committing. Both appear in the public commit history. Use an email address you are comfortable publishing.
 
-Formatting and linting are handled by [Biome](https://biomejs.dev) via the shared
-[`@typeover/biome-config`](./packages/biome-config) package — don't hand-format. TypeScript
-runs in `strict` mode across the workspace via
-[`@typeover/tsconfig`](./packages/tsconfig).
+```sh
+git commit -s -m "fix(core): preserve spacing when reverting a preview"
+git log -1 --format=%B
+```
 
-`packages/core` must stay free of `chrome.*`/`browser.*` extension APIs and runtime
-dependencies — this is what keeps the capture engine unit-testable without a browser and
-keeps a future Firefox port a configuration change rather than a rewrite. Both constraints
-are enforced by `pnpm guard:core`, not just documented; a pull request that fails it will
-fail CI.
-
-## On the store-publishing secrets
-
-You may notice `.github/workflows/release.yml` (once it lands) references
-`CHROME_CLIENT_ID`, `CHROME_CLIENT_SECRET`, and `CHROME_REFRESH_TOKEN` as GitHub Actions
-secrets, used to drive `chrome-webstore-upload-cli` for automated Chrome Web Store
-publishing.
-
-**This is not a violation of the project's no-API-keys rule.** That rule (spec §8.3) is
-about what ships in the extension bundle a user installs: no key, token, account, or login
-the user has to provide, and nothing like that present in the shipped code. The store
-secrets are the opposite of that — they are the maintainer's own CI credentials, held by
-GitHub Actions, used only to push a built zip to the Chrome Web Store on a tagged release.
-They never appear in, or are read by, any code that ships to users. Forks without these
-secrets configured simply skip the publish job rather than failing the build.
-
-If you're auditing the repo for the "zero API keys" claim, this is the one place secrets
-appear in the codebase, and it's the expected, documented exception — please don't file an
-issue about it without reading this section first.
+Every commit should include a `Signed-off-by: Your Name <your-email>` trailer. To add a missing sign-off to your own latest commit, run `git commit --amend --no-edit -s` before pushing.
 
 ## Pull requests
 
-- Keep PRs scoped to one change. A PR that touches `packages/core` and the extension shell
-  in the same diff is harder to review and more likely to blur the architectural boundary
-  described above.
-- Describe *why*, not just *what*, in the PR description.
-- Add or update tests for anything in `packages/core` — it's the highest-leverage code in
-  the project and the part most worth keeping regression-safe.
+- Keep the change focused. Explain what a user will notice and link the related issue.
+- Include the commands you ran and the results. For bug fixes, give the steps that failed before the change and the outcome after it. Add a regression test for engine changes.
+- For visual changes, include before-and-after screenshots, the browser version, and the viewport size. Remove private URLs, account details, and page content.
+- Include the source, license, and required notices for any new third-party assets. Use synthetic or appropriately licensed test fonts.
+- Push your branch to your fork, open a pull request against `main`, and check the [CI results](https://github.com/sutharjay1/typeover/actions/workflows/ci.yml).
 
-## Reporting bugs and requesting features
-
-Open a GitHub issue. For anything that looks like a security vulnerability, do **not** open
-a public issue — see [`SECURITY.md`](./SECURITY.md) instead.
-
-## Code of Conduct
-
-This project follows the [Contributor Covenant](./CODE_OF_CONDUCT.md). By participating,
-you're expected to uphold it.
+All contributors follow the [Code of Conduct](./CODE_OF_CONDUCT.md).
