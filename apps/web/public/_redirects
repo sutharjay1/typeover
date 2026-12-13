@@ -1,0 +1,3 @@
+/blog /articles/ 301
+/blog/ /articles/ 301
+/feed.xml /rss.xml 301

@@ -1,0 +1,852 @@
+[
+  {
+    "slug": "design-save-button",
+    "title": "How much emphasis does a Save button need?",
+    "topic": "Interface type",
+    "summary": "Give the main action a short verb and a little extra weight. Leave enough room for a more specific label when saving has consequences.",
+    "body": [
+      "A profile editor might have three ways out. Save changes keeps your edits, Cancel drops them, and Back returns to a list. Giving every label heavy capitals makes all three demand equal attention.",
+      "Set the primary action in semibold sentence case. Keep the other controls at regular weight and reserve enough horizontal padding for the primary label to expand after translation.",
+      "Be precise about what happens next. If the change immediately reaches every teammate, try “Publish to team” in the same style. A stronger verb can do more work than a heavier weight."
+    ],
+    "sample": "Save changes",
+    "before": "text-transform: uppercase; font-weight: 850",
+    "after": "font-weight: 600",
+    "tip": "Cover the page heading. Can a reviewer still predict what the main button will do?",
+    "source": "GOV.UK buttons",
+    "url": "https://design-system.service.gov.uk/components/button/"
+  },
+  {
+    "slug": "design-field-labels",
+    "title": "Keep field labels visible after typing",
+    "topic": "Interface type",
+    "summary": "Set a persistent label above the field and give it enough weight to stand apart from the entered value.",
+    "body": [
+      "An empty address form looks tidy when examples sit inside each box. Fill it with real data and two neighboring lines can suddenly look identical. Which one is the billing address?",
+      "Give each field a visible, associated label above the value. A modest weight difference helps someone scanning a completed form find the questions again without reading every answer.",
+      "Save placeholder space for an optional example. Put essential formatting rules in persistent hint text so a person correcting one character can still refer to the instructions while typing."
+    ],
+    "sample": "Billing address",
+    "before": "font-style: italic; font-weight: 350",
+    "after": "font-weight: 600",
+    "tip": "Ask a teammate to correct a prefilled form with two addresses and watch where they hesitate.",
+    "source": "W3C form labels",
+    "url": "https://www.w3.org/WAI/tutorials/forms/labels/"
+  },
+  {
+    "slug": "design-error-copy",
+    "title": "Make a validation error easy to act on",
+    "topic": "Interface type",
+    "summary": "Use sentence case and moderate emphasis for the correction, then place it next to the field that needs attention.",
+    "body": [
+      "The least useful word to emphasize in a failed upload is often “Error.” A person who has already tried twice needs to know which file will pass the next time.",
+      "Put the remedy first. “Choose a PDF under 5 MB” gives the reader two conditions to verify. Use the same family as the field label so the pair feels connected.",
+      "Let longer instructions wrap. Keep the message visible while the file picker is closed and associate it with the input so assistive technology can convey the same correction."
+    ],
+    "sample": "Choose a PDF",
+    "before": "font-weight: 900; text-transform: uppercase",
+    "after": "font-weight: 550",
+    "tip": "Try a filename that takes two lines. Check that the remedy still sits beside the correct upload field.",
+    "source": "GOV.UK error messages",
+    "url": "https://design-system.service.gov.uk/components/error-message/"
+  },
+  {
+    "slug": "design-status-tags",
+    "title": "When a status tag looks clickable",
+    "topic": "Interface type",
+    "summary": "A passive status can use regular sentence case. Reserve the strongest action styling for controls that actually change the status.",
+    "body": [
+      "An order list often pairs a status with a button. If “In review” looks exactly like “View order,” people may try the status first and wonder why nothing opens.",
+      "Start with a quiet text treatment for the state. Remove the heavy weight and wide capitals, then compare it with the buttons that readers already know how to use.",
+      "Test the whole status vocabulary. “Requires a second review” may need two lines. If the state becomes interactive later, give it a real control and a visible focus indicator."
+    ],
+    "sample": "In review",
+    "before": "text-transform: uppercase; font-weight: 750; letter-spacing: .06em",
+    "after": "font-weight: 450",
+    "tip": "Show the row briefly and ask someone to point to every clickable item before touching the screen.",
+    "source": "GOV.UK tags",
+    "url": "https://design-system.service.gov.uk/components/tag/"
+  },
+  {
+    "slug": "design-sidebar",
+    "title": "Mark the current page in a crowded sidebar",
+    "topic": "Interface type",
+    "summary": "Use a modest weight increase for the active page and check the widest label in both states before fixing the sidebar width.",
+    "body": [
+      "A navigation rail can look perfectly aligned until a long item becomes active. Heavier letters can widen the label enough to wrap it, moving every link below the selection.",
+      "Render the entire list in the active weight while deciding how much room to give it. Then return inactive links to regular weight and watch the longest names as you navigate.",
+      "Pair the weight change with a marker in a reserved gutter and expose the current page with aria-current. Readers can then locate their position even when neighboring weights look similar."
+    ],
+    "sample": "Team settings",
+    "before": "font-weight: 400",
+    "after": "font-weight: 650",
+    "tip": "Switch repeatedly between the two widest labels and watch the last link for movement.",
+    "source": "USWDS side navigation",
+    "url": "https://designsystem.digital.gov/components/side-navigation/"
+  },
+  {
+    "slug": "design-breadcrumb",
+    "title": "Give breadcrumb ancestors room to breathe",
+    "topic": "Interface type",
+    "summary": "Keep ancestor links compact and identifiable. Let the page heading carry the strongest emphasis in the path.",
+    "body": [
+      "On a product page the category may appear three times, in navigation, in the breadcrumb and in the product name. A bold breadcrumb adds another headline above the actual title.",
+      "Try a regular underlined style for each parent destination. Leave separators outside the links. The breaks between underlines help show where one destination ends and its neighbor begins.",
+      "If the current page appears at the end, distinguish it from the ancestors. On narrow screens consider retaining just the most useful parent for people heading back up the tree."
+    ],
+    "sample": "Field guides",
+    "before": "font-weight: 800",
+    "after": "font-weight: 400; text-decoration: underline",
+    "tip": "Follow a deep product link on a phone and find the parent category without opening the menu.",
+    "source": "USWDS breadcrumbs",
+    "url": "https://designsystem.digital.gov/components/breadcrumb/"
+  },
+  {
+    "slug": "design-search-match",
+    "title": "Highlight the part of a search result that matched",
+    "topic": "Interface type",
+    "summary": "Keep the result title at a moderate weight so matched words still have somewhere to go.",
+    "body": [
+      "Search for “draft” in a document library and nearly every title may begin with that word. An extra bold highlight can turn the left edge into a solid dark stripe.",
+      "Use a regular title with a semibold match for varied results. If most titles share a prefix, give less emphasis to the match and keep the unique words easy to pick out.",
+      "Preserve the original capitalization of the document. A search highlight that changes the case of a product name or file extension can make the result look like a different item."
+    ],
+    "sample": "Draft",
+    "before": "text-transform: uppercase; font-weight: 900",
+    "after": "font-weight: 600",
+    "tip": "Compare a rare query with one that matches every row and time how quickly you find a specific title.",
+    "source": "MDN marked text",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/mark"
+  },
+  {
+    "slug": "design-shortcut-labels",
+    "title": "Set keyboard shortcuts beside menu commands",
+    "topic": "Interface type",
+    "summary": "Give shortcut hints their own alignment and a compact type treatment that keeps key names and symbols legible.",
+    "body": [
+      "A menu presents two ways to do the same thing. Most people start with the command name. Experienced users may skim the right edge to learn the keys for next time.",
+      "Keep commands in the menu family. Try a regular monospace face for text shortcuts in a separate column, aligned to the end. Allow room for longer combinations such as Ctrl + Shift + P.",
+      "Check platform symbols alongside letters. A missing command symbol can trigger a fallback with a different baseline or stroke weight. If that happens, compare the system interface font for the entire hint."
+    ],
+    "sample": "Ctrl + K",
+    "before": "font-weight: 750",
+    "after": "font-family: monospace; font-weight: 400",
+    "tip": "Render Shift, Esc, the command symbol and a plus sign in one menu on each supported platform.",
+    "source": "MDN keyboard input",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/kbd"
+  },
+  {
+    "slug": "design-dialog-title",
+    "title": "Scale dialog titles to the decision",
+    "topic": "Interface type",
+    "summary": "Give a confirmation question enough weight to lead, then leave room for the object name and the consequences below.",
+    "body": [
+      "A dialog title such as “Remove member?” works at display size in a mockup. Once it includes the name of a person or workspace, the question can occupy half the panel.",
+      "Start with a compact semibold heading a step above the body. Put the identifying detail early enough to survive a quick read, and keep the explanation close below.",
+      "Use the question as the dialog’s accessible name. Keep the confirming button specific, too. “Remove member” still communicates the action if someone moves straight to the controls."
+    ],
+    "sample": "Remove Alex?",
+    "before": "font-size: 1.15em; font-weight: 850",
+    "after": "font-size: .85em; font-weight: 625",
+    "tip": "Insert a long double surname and zoom to 200%. Verify that the question and both actions remain reachable.",
+    "source": "W3C modal dialogs",
+    "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/"
+  },
+  {
+    "slug": "design-optional-fields",
+    "title": "Where to put “optional” on a form",
+    "topic": "Interface type",
+    "summary": "Place the qualifier beside the field name with a lighter weight and enough contrast to survive a quick scan.",
+    "body": [
+      "An optional phone number can feel mandatory when the only clue sits after the input. On a small screen, that clue might be covered by the keyboard before someone notices it.",
+      "Keep the qualifier inside the visible label. If the field name is semibold, set “(optional)” at regular weight in the same family. The parentheses already signal that the word is secondary.",
+      "Pick one convention for the whole form. If nearly every field is optional, an opening instruction and explicit required markers may save readers from encountering the same qualifier ten times."
+    ],
+    "sample": "(optional)",
+    "before": "text-transform: uppercase; font-weight: 650",
+    "after": "font-weight: 400",
+    "tip": "Read the form aloud using only its labels. Confirm that the required information is unambiguous.",
+    "source": "W3C form instructions",
+    "url": "https://www.w3.org/WAI/tutorials/forms/instructions/"
+  },
+  {
+    "slug": "design-section-kicker",
+    "title": "Separate the section name from the headline",
+    "topic": "Editorial type",
+    "summary": "A short category label can use spaced capitals above a mixed-case headline. Keep the label small enough to read as context.",
+    "body": [
+      "A magazine may run dozens of stories under the same section name. If “Field notes” has the same weight and family as the title, someone scanning the archive sees the repeated words first.",
+      "Try a compact sans serif for the section and open the capitals slightly. Keep the title in the publication’s usual headline face, with less space between the label and title than between stories.",
+      "An occasional long category can spoil this arrangement. For a phrase like “Letters from the Pacific Northwest,” switch back to sentence case and let it read as a line of text."
+    ],
+    "sample": "Field notes",
+    "before": "font-family: Georgia, serif; font-weight: bold",
+    "after": "font-family: 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .09em; font-weight: 600; font-size: .8em",
+    "tip": "Line up five stories from one section and read only the changing words.",
+    "source": "MDN letter spacing",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/letter-spacing"
+  },
+  {
+    "slug": "design-standfirst",
+    "title": "Give the opening summary its own pace",
+    "topic": "Editorial type",
+    "summary": "Set the summary slightly larger than the article body and lighter than the headline. Try it with a complete sentence.",
+    "body": [
+      "A summary under a feature title has a different job from a subtitle. It can name the people involved, establish a place or tell readers what changed before the reporting begins.",
+      "Start with the body family one size larger, at regular weight. Let the summary wrap more freely than the headline. A compact headline setting can feel cramped once a sentence includes commas and descenders.",
+      "Keep the first paragraph nearby. If the summary and opening both start with the same anecdote, edit one before adjusting the visual hierarchy. Repeated information can make the entrance feel much longer."
+    ],
+    "sample": "The tide came early.",
+    "before": "font-weight: 800; line-height: 1.05",
+    "after": "font-family: Georgia, serif; font-weight: 400; line-height: 1.4",
+    "tip": "Read the title, summary and opening sentence aloud. Listen for the first new piece of information in each.",
+    "source": "MDN line height",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/line-height"
+  },
+  {
+    "slug": "design-photo-credit",
+    "title": "Separate a photo credit from the caption",
+    "topic": "Editorial type",
+    "summary": "Use a quiet, consistent credit style after the descriptive caption so readers can distinguish the subject from the photographer.",
+    "body": [
+      "A portrait caption might contain two names and no verbs. When both names share the same italic treatment, a reader has to infer which person made the picture and which person appears in it.",
+      "Write the relationship explicitly with “Photo by” and set the credit in regular sans serif. Keep the description in the article family and group both lines with the photograph in its caption.",
+      "Check a syndicated image with an agency, photographer and archive in the credit. Give the credit room to wrap and retain required attribution wording even if the line becomes longer than the description."
+    ],
+    "sample": "Photo by Mira",
+    "before": "font-family: Georgia, serif; font-style: italic",
+    "after": "font-family: Inter, sans-serif; font-size: .8em; font-weight: 450",
+    "tip": "View a gallery with portraits and landscapes together. Identify every photographer without opening an image.",
+    "source": "MDN figure captions",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/figcaption"
+  },
+  {
+    "slug": "design-bylines",
+    "title": "Fit a reporting team into a byline",
+    "topic": "Editorial type",
+    "summary": "Give author names modest emphasis and keep contribution labels lighter so a long byline still reads naturally.",
+    "body": [
+      "A single bold name looks tidy between a title and publication date. Add a second reporter, an illustrator and a translator, and the byline starts to resemble another headline.",
+      "Build the line from roles and names. Keep “Reported by” and “Illustrated by” in regular type, then give the names a medium weight. Let each role begin on a fresh line when space runs short.",
+      "Use real links for names that lead to author biographies. If only some contributors have pages, make that distinction visible with an underline and keep the weight consistent across all names."
+    ],
+    "sample": "Anika Rao",
+    "before": "text-transform: uppercase; font-weight: 800",
+    "after": "font-weight: 550; text-decoration: underline",
+    "tip": "Replace the solo author with three contributors, including one without a profile, and check which names look linked.",
+    "source": "USWDS links",
+    "url": "https://designsystem.digital.gov/components/link/"
+  },
+  {
+    "slug": "design-interview",
+    "title": "Make speaker changes obvious in a transcript",
+    "topic": "Editorial type",
+    "summary": "Use brief, consistent speaker labels and keep long stretches of speech in one comfortable reading style.",
+    "body": [
+      "Setting every question in bold works until the interviewer starts telling a story. A six-line question creates a large patch of heavy text and can draw attention away from the answer.",
+      "Give the speaker’s name its own weight and use ordinary body text for everyone’s words. In a two-person interview, short names often offer enough distinction without forcing readers to decode initials.",
+      "Keep the label attached to the first line of speech. If you publish a printed version, look for page breaks that leave a name stranded at the bottom of a page."
+    ],
+    "sample": "Meera",
+    "before": "font-family: Georgia, serif; font-style: italic",
+    "after": "font-family: Inter, sans-serif; font-weight: 700",
+    "tip": "Start halfway through a long answer and scroll upward until you can identify the speaker.",
+    "source": "USWDS typography",
+    "url": "https://designsystem.digital.gov/components/typography/"
+  },
+  {
+    "slug": "design-pull-quotes",
+    "title": "Keep a pull quote from interrupting the story",
+    "topic": "Editorial type",
+    "summary": "Select a short, self-contained line and separate it from the reading column with a clear change of scale or style.",
+    "body": [
+      "A large quotation near its original sentence can feel like a printing mistake. Choose a line from farther down the story, then check that it still makes sense without the surrounding paragraph.",
+      "Try a regular serif italic with generous space above and below. A short thought can carry that treatment. For a longer passage, use the ordinary reading face with a restrained indent.",
+      "A decorative repeat and an original quotation serve different purposes. Keep the original words in the reading order once, and preserve the speaker’s attribution wherever a quotation stands independently."
+    ],
+    "sample": "“We stayed.”",
+    "before": "font-weight: 850; text-transform: uppercase",
+    "after": "font-family: Georgia, serif; font-style: italic",
+    "tip": "Read the mobile story straight through with a screen reader and listen for a sentence repeated twice.",
+    "source": "MDN block quotations",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/blockquote"
+  },
+  {
+    "slug": "design-subheads",
+    "title": "Keep subheads tied to the paragraphs they introduce",
+    "topic": "Editorial type",
+    "summary": "Give a section heading more space above than below and a distinct weight within the article’s existing scale.",
+    "body": [
+      "Halfway through a long explainer, a reader often jumps straight to a section. Equal space on both sides of its heading can make the heading look like a closing thought for the previous passage.",
+      "Bring the next paragraph closer and increase the heading weight one step. Judge the interval with a heading that wraps, since a second line already adds height to the break.",
+      "Check the underlying heading levels separately. A heading that looks subordinate should occupy the corresponding place in the article outline, even if the template uses a smaller size on mobile."
+    ],
+    "sample": "At the river",
+    "before": "font-family: Georgia, serif; font-weight: normal",
+    "after": "font-family: Georgia, serif; font-weight: bold",
+    "tip": "Scroll until only the heading and two surrounding lines remain visible. Which paragraph appears to belong to it?",
+    "source": "W3C heading structure",
+    "url": "https://www.w3.org/WAI/tutorials/page-structure/headings/"
+  },
+  {
+    "slug": "design-long-headlines",
+    "title": "Make room for a long name in a headline",
+    "topic": "Editorial type",
+    "summary": "Try a narrower headline family before reducing the size of every title in an archive.",
+    "body": [
+      "The toughest title on a city news page might be the name of a railway station. An editor can shorten the surrounding sentence, but the place name needs to survive intact.",
+      "Compare a condensed face at the original size with the ordinary headline style. Look closely at repeated vertical strokes and the gaps inside lowercase letters. The narrower setting should still be easy to identify.",
+      "Check the opposite extreme as well. A two-word title can look unusually sparse in the condensed face. If only one headline needs help, consider a wider story slot or an editorial line break."
+    ],
+    "sample": "Northumberland",
+    "before": "font-weight: 750",
+    "after": "font-family: 'Barlow Condensed', sans-serif; font-weight: 600",
+    "tip": "Collect the shortest, median and longest titles from the archive and fit each into the narrowest card.",
+    "source": "MDN text wrapping",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-wrap"
+  },
+  {
+    "slug": "design-footnotes",
+    "title": "Design footnotes for readers who follow the sources",
+    "topic": "Editorial type",
+    "summary": "Use a modest size step and a clear return link so notes remain useful on small screens.",
+    "body": [
+      "A notes section at the bottom of a research essay can be almost as long as the essay itself. Compressing every citation into tiny italic type makes it difficult to distinguish publication names and dates.",
+      "Start one step below the body size and keep normal letter spacing. Use italics selectively for titles. Give each numbered note a hanging indent so its second line begins under the text.",
+      "Make each reference lead to the relevant note and include a way back. If the same source appears several times, consider separate return links with names that identify their destinations."
+    ],
+    "sample": "See note 12",
+    "before": "font-size: .65em; font-style: italic",
+    "after": "font-size: .85em; text-decoration: underline",
+    "tip": "Follow the fifth reference on a phone, enlarge the text and return to the exact sentence you left.",
+    "source": "W3C resize text",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html"
+  },
+  {
+    "slug": "design-glossary",
+    "title": "Make a glossary easy to skim by term",
+    "topic": "Editorial type",
+    "summary": "Use a distinctive headword and regular definitions. Keep closely related terms visible in full.",
+    "body": [
+      "A glossary asks readers to search before they read. If terms and definitions have identical styling, the eye has to find the beginning of each entry from punctuation alone.",
+      "Set each term in a sturdy weight, then return to regular text for its definition. A separate line for the term helps when names share a long beginning, such as “type specimen” and “type scale.”",
+      "Preserve meaningful capitalization and punctuation in technical names. For abbreviations, give the expansion in visible text near the first use so readers can learn it without hovering over the letters."
+    ],
+    "sample": "Type scale",
+    "before": "font-weight: 400",
+    "after": "font-weight: 700",
+    "tip": "Find two neighboring terms with the same first word and see whether their endings stand apart.",
+    "source": "MDN abbreviations",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/abbr"
+  },
+  {
+    "slug": "design-inline-code",
+    "title": "Match inline code to a prose face",
+    "topic": "Pairing fonts",
+    "summary": "Compare lowercase letters in the two families and adjust code size until a short identifier sits comfortably inside the sentence.",
+    "body": [
+      "A programming tutorial might pair a serif paragraph with a monospace identifier every few words. At the same nominal size, the identifier can look unusually large because its lowercase letters occupy more of the line.",
+      "Set an actual sentence containing a word such as “index” in both faces. Compare the heights of the lowercase x and the dot on the i, then reduce the larger face a little if needed.",
+      "Look at punctuation next. Parentheses, underscores and periods carry meaning in code. If matching the lowercase letters makes those marks hard to see, try another monospace family or keep the larger size."
+    ],
+    "sample": "index.map()",
+    "before": "font-family: monospace; font-size: 1.15em",
+    "after": "font-family: monospace; font-size: .95em",
+    "tip": "Place the identifier between two ordinary words and compare the line with its neighbors at reading size.",
+    "source": "USWDS typesetting",
+    "url": "https://designsystem.digital.gov/design-tokens/typesetting/overview/"
+  },
+  {
+    "slug": "design-recipe",
+    "title": "Pair a recipe title with working instructions",
+    "topic": "Pairing fonts",
+    "summary": "Use a distinctive serif for the dish name and a straightforward sans serif for quantities and steps.",
+    "body": [
+      "A recipe page changes roles when someone starts cooking. The title and photograph attract attention during browsing. Later, the most important line might be the one that says when to add the lemon.",
+      "Try a serif display style for “Lemon tart” and a medium sans serif for step headings. Carry that sans into the instructions at regular weight, keeping measurement abbreviations and punctuation clear.",
+      "Save the title face for dish names in related recipes, too. Repeating that association gives the page a consistent pattern even when the instructions include several subrecipes and separate ingredient lists."
+    ],
+    "sample": "Lemon tart",
+    "before": "font-family: Inter, sans-serif; font-weight: 600",
+    "after": "font-family: Georgia, serif; font-weight: bold",
+    "tip": "Stand a phone on the counter and find the first instruction that mentions the oven from one step away.",
+    "source": "USWDS typography",
+    "url": "https://designsystem.digital.gov/components/typography/"
+  },
+  {
+    "slug": "design-departure-board",
+    "title": "Pair route names with departure times",
+    "topic": "Pairing fonts",
+    "summary": "Try a condensed family for long destinations and reserve a stable column of regular-width digits for times.",
+    "body": [
+      "On a departures board, a station name and a time compete for the same strip of space. Squeezing the entire row can make the minutes difficult to distinguish at a distance.",
+      "Use the narrower family for destinations. Give times a separate column in a sans serif with tabular digits. Align the two faces by their visible text baseline and compare their apparent heights.",
+      "Allow for a destination that needs a second line. Keep its time anchored near the first line so a traveler following the row across the board lands on the correct departure."
+    ],
+    "sample": "Central Station",
+    "before": "font-family: Inter, sans-serif; font-weight: 600",
+    "after": "font-family: 'Barlow Condensed', sans-serif; font-weight: 600",
+    "tip": "Pair the longest destination with 11:11 and 08:58 in succession and watch the column boundary.",
+    "source": "MDN numeric variants",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-variant-numeric"
+  },
+  {
+    "slug": "design-review-card",
+    "title": "Distinguish a book title from a review headline",
+    "topic": "Pairing fonts",
+    "summary": "Use a consistent italic for the work being reviewed and reserve the publication’s headline face for the critic’s argument.",
+    "body": [
+      "A review card may contain two perfectly plausible headlines. “The Last Ferry” names the novel. “A long way home” tells readers what the critic made of it.",
+      "Set the reviewed work in a serif italic and the headline in bold sans serif. Keep the title in the same style when it appears later beside the author and publication details.",
+      "Some book titles already contain a question or quotation. Inspect those marks in the italic face beside the upright headline. If the distinction disappears at small sizes, add a visible label identifying the work."
+    ],
+    "sample": "The Last Ferry",
+    "before": "font-family: Inter, sans-serif; font-weight: 700",
+    "after": "font-family: Georgia, serif; font-style: italic",
+    "tip": "Swap in a novel with a sentence-length title and ask a reader to identify the review headline.",
+    "source": "MDN font families",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-family"
+  },
+  {
+    "slug": "design-museum",
+    "title": "Pair an artwork label with its catalogue number",
+    "topic": "Pairing fonts",
+    "summary": "Use the reading family for human names and a separate monospace treatment for identifiers copied into collection searches.",
+    "body": [
+      "A museum record can contain a title, artist, date, dimensions and an accession number. A single ornamental face gives the page character, but a visitor copying the record needs to distinguish every separator.",
+      "Keep the title in the exhibition serif and switch to regular monospace for the accession number. Preserve periods, leading zeros and letter case exactly as the catalogue stores them.",
+      "Place the identifier near a clear label. If a designer also uses monospace for dates and dimensions, compare the complete block to see whether the catalogue number is still easy to find."
+    ],
+    "sample": "AC.0047.B",
+    "before": "font-family: Georgia, serif; font-style: italic",
+    "after": "font-family: monospace; font-weight: 400",
+    "tip": "Copy a record containing a leading zero into the collection search and check that it retrieves the same object.",
+    "source": "MDN font families",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-family"
+  },
+  {
+    "slug": "design-one-family",
+    "title": "Build a two-role pairing with one font family",
+    "topic": "Pairing fonts",
+    "summary": "When a card has little space, use a clear weight difference within one family for title and description.",
+    "body": [
+      "A small event listing can contain a location, date, title and seating note in four short lines. A different font for each role makes the reader learn a miniature design system on every card.",
+      "Set the description at regular weight, then compare a medium and a bold title in the same family. Keep the size fixed for the first pass so the effect of weight is easy to judge.",
+      "If the heavier title wraps too early, try a slightly lighter weight before shrinking it. A consistent baseline and shared letter shapes can carry the relationship even when the card narrows."
+    ],
+    "sample": "Open studio",
+    "before": "font-family: Inter, sans-serif; font-weight: 400",
+    "after": "font-family: Inter, sans-serif; font-weight: 675",
+    "tip": "Duplicate the card six times with different titles and check whether you can skim only event names.",
+    "source": "USWDS typography",
+    "url": "https://designsystem.digital.gov/components/typography/"
+  },
+  {
+    "slug": "design-fallback",
+    "title": "Choose a backup face for a branded headline",
+    "topic": "Pairing fonts",
+    "summary": "Compare the temporary and final headline across several widths. Similar lowercase height and line breaks matter more than an exact visual match.",
+    "body": [
+      "A slow font request can briefly pair a system headline with already visible body copy. If that headline takes an extra line, the article moves as soon as the intended family arrives.",
+      "Choose a fallback with a comparable silhouette. For a sturdy serif headline, compare the available system serifs with the same title, then check letter widths as well as apparent size.",
+      "Adjust fallback metrics only after checking several real titles. Two faces that agree on a short phrase may diverge on a string full of wide capitals, punctuation or accented names."
+    ],
+    "sample": "Winter walks",
+    "before": "font-family: monospace; font-weight: bold",
+    "after": "font-family: Georgia, serif; font-weight: bold",
+    "tip": "Block the web font request in developer tools and reload at the width where the headline just fits.",
+    "source": "MDN font size adjustment",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-size-adjust"
+  },
+  {
+    "slug": "design-mixed-scripts",
+    "title": "Pair scripts in a bilingual place name",
+    "topic": "Pairing fonts",
+    "summary": "Compare the apparent size and breathing room of both scripts using real names and a reader fluent in each language.",
+    "body": [
+      "A bilingual station sign can look uneven when the two writing systems inherit one size and weight. Letterforms occupy the available height differently, and a missing glyph may silently bring in a third family.",
+      "Start with the local spelling and its transliteration. Assign the correct language to each part, choose families that cover the required characters, and compare prominence at the distance the sign will be read.",
+      "Adjust the quieter line independently. The sample changes the Latin spelling, which can easily become too dominant in heavy capitals. Ask fluent readers to check marks above and below the neighboring line."
+    ],
+    "sample": "Chennai",
+    "before": "font-weight: 900; text-transform: uppercase",
+    "after": "font-weight: 550",
+    "tip": "Try சென்னை alongside Chennai on two operating systems and ask a Tamil reader to check the result.",
+    "source": "W3C language of parts",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html"
+  },
+  {
+    "slug": "design-restaurant-menu",
+    "title": "Pair dish names with menu descriptions",
+    "topic": "Pairing fonts",
+    "summary": "Reserve the characterful family for dish names and let ingredients read as ordinary sentences in a quieter companion.",
+    "body": [
+      "Scanning a dinner menu and checking whether a dish contains walnuts are different tasks. The dish name needs to stand out from its neighbors, while the description must be easy to read word by word.",
+      "Try a bold serif name above a regular sans serif list of ingredients. Let the ingredients wrap to a natural second line instead of squeezing the description into the width of the dish name.",
+      "Compare a two-word description with a long list that includes preparation details. If both look like subtitles, reduce their weight or move them closer to the name they describe."
+    ],
+    "sample": "Pear, rye, walnut",
+    "before": "font-family: Georgia, serif; font-weight: bold; font-style: italic",
+    "after": "font-family: Inter, sans-serif; font-weight: 400; font-size: .85em",
+    "tip": "Find every dish containing the word “walnut” in a full screen of menu entries.",
+    "source": "USWDS typography",
+    "url": "https://designsystem.digital.gov/components/typography/"
+  },
+  {
+    "slug": "design-exhibition-poster",
+    "title": "Turn a poster pairing into a usable event page",
+    "topic": "Pairing fonts",
+    "summary": "Keep the poster’s expressive lettering for the event name and give dates, venue and booking details a quieter companion.",
+    "body": [
+      "Poster lettering often works because the designer controls a single arrangement of words. An event page may need a changed date, a translated venue name and a second performance added after publication.",
+      "Carry one element of the poster into the live heading, such as narrow uppercase lettering. Use a regular sans serif below it for the changing details and repeat that family in the booking flow.",
+      "Test the pairing after the poster image disappears. Someone opening the page with images disabled should still find the event name, place and date in readable text and recognize the booking action."
+    ],
+    "sample": "East Hall",
+    "before": "font-family: 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .12em; font-weight: 600",
+    "after": "font-family: Inter, sans-serif; font-weight: 500",
+    "tip": "Replace the original venue with a much longer name and check the booking section on a narrow screen.",
+    "source": "W3C reflow",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html"
+  },
+  {
+    "slug": "design-line-return",
+    "title": "Help readers find the next line in a long essay",
+    "topic": "Readability",
+    "summary": "Try a narrower reading column and a little more vertical space when readers keep losing their place.",
+    "body": [
+      "A page can feel comfortable for one sentence and exhausting for a chapter. Watch the moment a reader reaches the right edge and has to find the beginning of the next line.",
+      "Start with a column around sixty characters wide and line spacing around one and a half times the text size. These are trial settings. A narrow phone column may benefit from a different rhythm.",
+      "Change one dimension at a time. If a shorter line solves the problem, keep that measure and let the extra desktop space become margin. If lines still blend together, open the spacing."
+    ],
+    "sample": "The rain eased.\nWe walked on.",
+    "before": "line-height: 1.05",
+    "after": "line-height: 1.55",
+    "tip": "Read an unfamiliar paragraph aloud at a relaxed pace and mark any line you skip or repeat.",
+    "source": "W3C visual presentation",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html"
+  },
+  {
+    "slug": "design-hint-contrast",
+    "title": "Keep helpful hints readable on a dark form",
+    "topic": "Readability",
+    "summary": "Give small instructions enough contrast against the actual field background and use weight to separate them from labels.",
+    "body": [
+      "A dim line of help text may contain the one detail that makes a form possible to complete. A delivery field asking for a building entrance is a poor place to hide a requirement.",
+      "Measure the final text and background colors, including any transparency. For ordinary small text, use the WCAG minimum contrast ratio of 4.5 to 1 as a baseline.",
+      "Thin strokes can still look faint when the color pair passes. Compare regular and medium weights on a modest display. Keep the field label more prominent by adjusting its weight or position."
+    ],
+    "sample": "Include the gate",
+    "before": "font-weight: 225",
+    "after": "font-weight: 475",
+    "tip": "Measure the hint against both the empty field and the background shown after a validation error.",
+    "source": "W3C text contrast",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+  },
+  {
+    "slug": "design-links-in-prose",
+    "title": "Make links easy to find inside a paragraph",
+    "topic": "Readability",
+    "summary": "Use underlines in running text and give the line a little clearance when it crowds lowercase letters.",
+    "body": [
+      "A page of documentation can contain ordinary emphasis, technical terms and several links. If links differ only by a slight change of hue, identifying the next step becomes a color comparison exercise.",
+      "Start with a visible underline that survives without hover. Check a phrase with descending letters such as “payment guide.” A little more distance below the baseline can keep the stroke clear of the text.",
+      "Use the same treatment for links that wrap onto a second line. Make the linked words describe the destination so the sentence remains useful when someone scans only the underlined phrases."
+    ],
+    "sample": "payment guide",
+    "before": "font-weight: 500",
+    "after": "font-weight: 500; text-decoration: underline; text-underline-offset: .17em",
+    "tip": "View the paragraph in grayscale and point to each link before moving the pointer.",
+    "source": "W3C use of color",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html"
+  },
+  {
+    "slug": "design-expanded-spacing",
+    "title": "Check whether text still fits after spacing changes",
+    "topic": "Readability",
+    "summary": "Test wider letters, words and lines together. Give controls enough room to grow when readers override your spacing.",
+    "body": [
+      "A compact settings panel often survives larger type but fails when someone increases the distance between letters. A short switch label grows into two lines and the second line disappears behind a fixed row.",
+      "Try the WCAG spacing test on English copy. Set line height to 1.5, space after paragraphs to 2em, letter spacing to .12em and word spacing to .16em together.",
+      "These values simulate a reader override. Keep your preferred everyday setting, then fix any clipping by allowing labels to wrap and rows to grow. Check that labels still align with the correct switches."
+    ],
+    "sample": "Daily digest",
+    "before": "letter-spacing: -.015em",
+    "after": "letter-spacing: .12em; word-spacing: .16em; line-height: 1.5",
+    "tip": "Apply all four overrides at once and turn each switch on and off using the keyboard.",
+    "source": "W3C text spacing",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html"
+  },
+  {
+    "slug": "design-centered-copy",
+    "title": "Know when to stop centering text",
+    "topic": "Readability",
+    "summary": "Center a short announcement if it suits the composition. Give a longer explanation a consistent starting edge.",
+    "body": [
+      "A centered invitation works beautifully with a date and a venue. Add travel directions and a note about late arrivals, and every new line begins at a different horizontal position.",
+      "Keep the ceremonial heading centered and align practical instructions to the start of the line. A clear edge gives readers a reliable place to return after each sentence wraps.",
+      "Try this split in a narrow column. A desktop line that contains the entire address might take three lines on a phone. Keep the address and its directions together as a block."
+    ],
+    "sample": "Meet outside\nby the blue gate.\nBring ID.",
+    "before": "text-align: center",
+    "after": "text-align: start",
+    "tip": "Read the directions while glancing away after each line and compare how easily you resume.",
+    "source": "W3C visual presentation",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html"
+  },
+  {
+    "slug": "design-zoom",
+    "title": "Keep a sticky announcement usable at high zoom",
+    "topic": "Readability",
+    "summary": "Use compact sentence case for persistent notices and let long announcements return to normal page flow on small screens.",
+    "body": [
+      "A two-line notice at the top of a desktop page can occupy most of the viewport after zooming. The words remain technically visible while the content a reader came for slips behind the banner.",
+      "Try the message in ordinary sentence case with a medium weight. Remove unnecessary tracking and keep the key information first. If the notice still dominates, let it scroll away with the document.",
+      "Check both the message and the controls below it. A reader who tabs through the page should be able to see the focused item even when the notice takes up several lines."
+    ],
+    "sample": "Hours changed",
+    "before": "text-transform: uppercase; letter-spacing: .09em; font-weight: 750",
+    "after": "font-weight: 550",
+    "tip": "Zoom to 200%, open the notice and follow the first three links below it with the Tab key.",
+    "source": "W3C resize text",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html"
+  },
+  {
+    "slug": "design-translated-buttons",
+    "title": "Let translated button labels grow",
+    "topic": "Readability",
+    "summary": "Keep translated actions in natural case and allow a second line before reducing the text size.",
+    "body": [
+      "A button designed around “Save” has little room for a longer phrase such as “Änderungen speichern.” Simulating translation with repeated English letters can miss the real break between words.",
+      "Use a real translation and keep its expected capitalization. A global uppercase treatment can widen the label further. Compare the action with the surrounding controls at the same reading size.",
+      "If a row of buttons runs out of room, let the controls stack. Keep the primary action easy to locate in either arrangement and check that a wrapped label still belongs to one button."
+    ],
+    "sample": "Änderungen speichern",
+    "before": "text-transform: uppercase; letter-spacing: .055em",
+    "after": "text-transform: none; letter-spacing: normal",
+    "tip": "Switch languages while a confirmation is open and check both the short and long versions at phone width.",
+    "source": "MDN text transforms",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-transform"
+  },
+  {
+    "slug": "design-long-links",
+    "title": "Keep long web addresses inside a narrow column",
+    "topic": "Readability",
+    "summary": "Give raw URLs an emergency breaking point and use descriptive linked words when readers only need the destination.",
+    "body": [
+      "A source list can look immaculate until one reference includes a long tracking parameter. The address has no convenient spaces, so it may push the entire article wider than the phone.",
+      "Use a descriptive title for ordinary references. When the exact address matters, allow a break inside a long segment. Keep the original characters intact so the address still works when copied.",
+      "Compare the address with the surrounding type. Fixed-width letters can consume much more space than a proportional face. Save them for cases where examining the exact sequence is part of the task."
+    ],
+    "sample": "example.org/fieldnotesarchive",
+    "before": "font-family: monospace; overflow-wrap: normal",
+    "after": "font-family: Inter, sans-serif; overflow-wrap: anywhere",
+    "tip": "Paste the longest address from the page into a 320 CSS pixel column and copy it back out.",
+    "source": "MDN overflow wrapping",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overflow-wrap"
+  },
+  {
+    "slug": "design-initials",
+    "title": "Keep acronyms from overpowering a paragraph",
+    "topic": "Readability",
+    "summary": "Slightly reduce the visual weight of repeated capitals while preserving their spelling and full expansion.",
+    "body": [
+      "A report about public transport might mention the same agency in every paragraph. Its four capital letters can form a series of dark landmarks that draw attention away from the actual argument.",
+      "Introduce the full name once, followed by the abbreviation. Then compare the initials at body weight and a slightly smaller size. Keep them recognizable when the paragraph includes several different organizations.",
+      "An abbreviation that also appears in a chart or legend should retain the same spelling there. Avoid adding spaces between letters just to change their appearance, since those spaces become part of copied text."
+    ],
+    "sample": "UNESCO",
+    "before": "font-weight: 750; letter-spacing: .06em",
+    "after": "font-weight: 450; font-size: .92em",
+    "tip": "Scan a printed paragraph from a short distance and see whether the initials are the only words you notice.",
+    "source": "MDN abbreviations",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/abbr"
+  },
+  {
+    "slug": "design-accent-marks",
+    "title": "Check the spaces above and below a person’s name",
+    "topic": "Readability",
+    "summary": "Inspect accents at real display size and give stacked names enough line height to keep marks separate.",
+    "body": [
+      "A speaker list full of short unaccented names can conceal problems in the event template. Add a capital with an accent above it and a descending letter on the previous line, and the gap changes.",
+      "Test actual names in the chosen weight. Look for marks that touch the line above or vanish at a clipped edge. Increase the line height and remove fixed heights from the name area.",
+      "Inspect the fallback face as well. An accented character may come from another font if the primary file lacks it. Preserve the person’s spelling while you resolve the coverage or spacing problem."
+    ],
+    "sample": "Nguyễn\nÁlvarez",
+    "before": "line-height: 1",
+    "after": "line-height: 1.4",
+    "tip": "Reload the roster with web fonts disabled and inspect the tallest accent in each row.",
+    "source": "MDN line height",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/line-height"
+  },
+  {
+    "slug": "design-invoice",
+    "title": "Line up invoice amounts at the decimal point",
+    "topic": "Numbers",
+    "summary": "Use tabular digits, a shared number of decimal places and end alignment for amounts in the same currency.",
+    "body": [
+      "A column of prices can have a neat right edge and still be hard to add by eye. Compare 11.11 with 88.88 in a proportional face and watch where the decimal points land.",
+      "Give every digit the same width in the amount column and use consistent precision for the currency. On a dollar invoice with two decimal places, each decimal point then sits the same distance from the right edge.",
+      "Look for exceptions such as a credit in parentheses or a tax note after the value. A trailing symbol changes the alignment. Move explanatory text to a separate column when possible."
+    ],
+    "sample": "$111.11\n$888.88",
+    "before": "text-align: end; font-variant-numeric: proportional-nums",
+    "after": "text-align: end; font-variant-numeric: tabular-nums",
+    "tip": "Hold a straight edge over the decimal points in an invoice that includes a discount and a subtotal.",
+    "source": "MDN numeric variants",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-variant-numeric"
+  },
+  {
+    "slug": "design-countdown",
+    "title": "Stop a countdown from nudging its neighbors",
+    "topic": "Numbers",
+    "summary": "Keep the digit count steady and choose equal-width figures so a changing timer can share a line with a label.",
+    "body": [
+      "A countdown beside a checkout button can make the whole sentence twitch every second. The time still occupies five characters, but a row of ones can be much narrower than a row of eights.",
+      "Set the time in tabular figures and pad minutes and seconds consistently. Keep the colon and the surrounding words in place. The two readings below should occupy the same width after the adjustment.",
+      "A change from hours to minutes is a separate problem. Reserve space for the longest format you actually show, then decide whether a leading hour should remain visible when it reaches zero."
+    ],
+    "sample": "11:11\n08:58",
+    "before": "font-variant-numeric: proportional-nums",
+    "after": "font-variant-numeric: tabular-nums",
+    "tip": "Record the transition from 10:00 to 09:59 and check the position of the word immediately after the timer.",
+    "source": "MDN numeric variants",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-variant-numeric"
+  },
+  {
+    "slug": "design-ticket-codes",
+    "title": "Tell zero from O on a printed ticket",
+    "topic": "Numbers",
+    "summary": "Use a visibly marked zero where people must transcribe codes containing both letters and digits.",
+    "body": [
+      "A ticket code can be perfectly readable as a word shape and still be impossible to dictate. The problem shows up when one person sees a round letter and another types the digit zero.",
+      "Compare a slashed or dotted zero with the capital O in the actual ticket face. The marking depends on the fonts installed. Check the numeral one, capital I and lowercase l for similar ambiguities.",
+      "For codes your team generates, consider leaving ambiguous characters out of the alphabet. For existing codes, preserve the underlying characters and choose a font with the distinction you need."
+    ],
+    "sample": "O0O · 010",
+    "before": "font-variant-numeric: normal",
+    "after": "font-family: Menlo, Consolas, 'DejaVu Sans Mono', monospace; font-variant-numeric: slashed-zero",
+    "tip": "Print the ticket at its intended size and have someone enter the code without seeing a digital copy.",
+    "source": "MDN numeric variants",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-variant-numeric"
+  },
+  {
+    "slug": "design-recipe-fractions",
+    "title": "Make recipe fractions readable at a glance",
+    "topic": "Numbers",
+    "summary": "Compare diagonal fractions with plain slash notation at the smallest size where the recipe will be used.",
+    "body": [
+      "A recipe can put “1/2” beside a unit, a cooking time and an oven temperature in the same paragraph. A compact fraction can help the eye group the numerator and denominator together.",
+      "Apply the fraction treatment just to the fractional part. Leave whole numbers, dates and temperatures alone. For a mixed number such as two and a half, keep a visible gap after the two.",
+      "Check less common quantities such as three eighths. Some fonts lack the required features, and a small raised numerator can disappear on a low-resolution display. Plain slash notation remains a useful fallback."
+    ],
+    "sample": "3/8",
+    "before": "font-variant-numeric: normal",
+    "after": "font-variant-numeric: diagonal-fractions",
+    "tip": "Read 1/8 and 7/8 from a phone at arm’s length and ask another person to confirm both quantities.",
+    "source": "MDN numeric variants",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-variant-numeric"
+  },
+  {
+    "slug": "design-story-dates",
+    "title": "Let years sit naturally in running text",
+    "topic": "Numbers",
+    "summary": "Use proportional figures for dates in prose when table settings leave awkward gaps around narrow digits.",
+    "body": [
+      "A history article can inherit number styling from a timeline component. A year like 1911 then occupies as much room as 1888, leaving conspicuous gaps between the narrow ones.",
+      "Compare proportional figures in the same sentence. They let each digit take a width suited to its shape. Look at the spaces beside the year as well as the gaps inside it.",
+      "Keep tabular figures in a separate chronological list if the dates need to line up there. The same year can serve as a word in the story and a visual anchor in the index."
+    ],
+    "sample": "In 1911,",
+    "before": "font-variant-numeric: tabular-nums; letter-spacing: .035em",
+    "after": "font-variant-numeric: proportional-nums; letter-spacing: normal",
+    "tip": "Read a paragraph containing three dates, then scan the same years in a vertical list.",
+    "source": "MDN numeric variants",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-variant-numeric"
+  },
+  {
+    "slug": "design-price-card",
+    "title": "Keep the billing period visible beside a price",
+    "topic": "Numbers",
+    "summary": "Give the amount the strongest weight while keeping recurring terms close enough to read as part of the price.",
+    "body": [
+      "A large price can look complete before the reader reaches a tiny “per month” beneath it. The problem gets worse when a plan switches between a monthly charge and an annual total.",
+      "Set the amount first, then add the period at a readable size and medium weight on the same baseline. Leave space for longer wording such as “per person per month.”",
+      "If billing happens annually, state the annual charge near the monthly equivalent. Try the card with a discount and a renewal price together. Readers should be able to identify which amount applies today."
+    ],
+    "sample": "per month",
+    "before": "font-size: .55em; font-weight: 300",
+    "after": "font-size: .8em; font-weight: 550",
+    "tip": "Show the plan briefly, hide it and ask what amount is charged and how often.",
+    "source": "W3C resize text",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html"
+  },
+  {
+    "slug": "design-chart-labels",
+    "title": "Keep chart labels from competing with the data",
+    "topic": "Numbers",
+    "summary": "Use regular-weight tick labels and save stronger emphasis for the value the reader needs to find.",
+    "body": [
+      "A chart with bold labels at every interval can resemble a column of figures with a faint line running beside it. Start by identifying the reading task before choosing a weight.",
+      "Use a consistent, quieter style for the scale and align labels toward the axis. If the last reading matters most, label that point directly with a stronger weight and include its unit.",
+      "Compare the widest label with the smallest chart width. Reduce the number of labeled intervals if necessary, keeping enough reference points to estimate intermediate values. Avoid shrinking every number to save one crowded tick."
+    ],
+    "sample": "1,000\n2,000",
+    "before": "font-weight: 800",
+    "after": "font-weight: 450; text-align: end; font-variant-numeric: tabular-nums",
+    "tip": "Ask a reader to estimate a point between two ticks and then locate the latest recorded value.",
+    "source": "USWDS typography",
+    "url": "https://designsystem.digital.gov/components/typography/"
+  },
+  {
+    "slug": "design-localized-prices",
+    "title": "Leave room for currency symbols that move",
+    "topic": "Numbers",
+    "summary": "Format prices for the reader’s locale before sizing a price column. Test trailing currency symbols and grouped digits.",
+    "body": [
+      "A shop layout built around $19.99 can run out of space when the currency moves to the end or the price gains a thousands separator. The widest result depends on both amount and locale.",
+      "Generate examples with the same formatter used in production. French euro prices can include narrow spaces between groups and a separate space before the symbol. Preserve those distinctions when copying values into a mockup.",
+      "Compare the complete strings in the checkout font. If they feel crowded, remove decorative tracking and let the amount column grow. Keep mixed currencies identifiable even when two of them share a symbol."
+    ],
+    "sample": "1 299,00 €",
+    "before": "letter-spacing: .1em; font-weight: 750",
+    "after": "letter-spacing: normal; font-weight: 550",
+    "tip": "Format the highest product price in French, German and US English and inspect each at the narrowest checkout width.",
+    "source": "MDN number formatting",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat"
+  },
+  {
+    "slug": "design-calendar",
+    "title": "Balance single and double digits in a calendar",
+    "topic": "Numbers",
+    "summary": "Center dates in equal cells and use a clear weight change for the selected day without shifting the grid.",
+    "body": [
+      "In a month view, the first nine dates have one digit and the rest have two. Aligning every number to the left can make a single 1 appear detached from its weekday heading.",
+      "Center the number inside the cell and keep the cell width independent of its contents. Tabular figures help two-digit dates occupy consistent space. Let a single digit sit naturally in the middle.",
+      "Set the chosen date in a heavier weight and give it a visible outline or background marker. If today is a different date, use a separate cue that survives when colors are removed."
+    ],
+    "sample": "1\n11\n28",
+    "before": "text-align: start; font-variant-numeric: proportional-nums",
+    "after": "text-align: center; font-variant-numeric: tabular-nums",
+    "tip": "Move the selection from the ninth to the tenth and check whether both dates stay centered under their weekdays.",
+    "source": "W3C use of color",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html"
+  },
+  {
+    "slug": "design-negative-values",
+    "title": "Make a negative change visible without color",
+    "topic": "Numbers",
+    "summary": "Keep the sign attached to the value and use a weight that makes the minus easy to distinguish at a glance.",
+    "body": [
+      "A weekly report might present gains in green and losses in red. When it reaches a monochrome printout, the sign becomes the only visible difference between two otherwise identical percentages.",
+      "Include the sign in the displayed value and inspect its length and position next to the digits. A mathematical minus can be easier to distinguish from a small dash in a dense table.",
+      "Give the sign the same weight as the number. Reserve enough room for signed values near the column edge, and check figures close to zero so rounding does not suggest a misleading direction."
+    ],
+    "sample": "−2.4%",
+    "before": "font-weight: 250; letter-spacing: .08em",
+    "after": "font-weight: 600; letter-spacing: normal",
+    "tip": "Print the change column in grayscale and ask someone to circle every decrease without consulting a legend.",
+    "source": "W3C use of color",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html"
+  }
+]

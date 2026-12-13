@@ -5,3 +5,6 @@ ts	id	event	commit	hash	note	result
 2026-12-10T16:39:39Z	manifest-tab-scope	sync	a2c691f	2019ba4b04319899	Expanded the source archive; both real manifests retain the least-privilege contract.	holds
 2026-12-10T16:45:13Z	manifest-tab-scope	run	a2c691f	d137b252070552d8	exit 0, 0.6 s	holds
 2026-12-10T16:45:14Z	manifest-tab-scope	sync	a2c691f	d137b252070552d8	Firefox consent now describes the direct public font request; access remains tab-scoped in both browser builds.	holds
+2026-12-13T17:23:56Z	article-discovery	add	5e341ac	c849cbff6f8a6b9c	Every published article appears in the index, canonical HTML, schema, RSS and sitemap. Filtering and editing samples preserve the article set.	unchecked
+2026-12-13T17:24:11Z	article-discovery	run	5e341ac	c849cbff6f8a6b9c	exit 0, 3.9 s	holds
+2026-12-13T17:24:28Z	article-discovery	run	5e341ac	c849cbff6f8a6b9c	exit 0, 3.7 s	holds

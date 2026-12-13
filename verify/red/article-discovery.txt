@@ -1,0 +1,5 @@
+FAIL article-discovery. Replaced the font-inter URL with a missing URL in a disposable copy of dist/sitemap.xml.
+not ok 1 - Each published article has one static page, canonical URL, RSS item and sitemap entry
+    Expected values to be strictly deep-equal:
+    -   'https://typeover.sutharjay.com/articles/font-inter/',
+    +   'https://typeover.sutharjay.com/articles/missing/',

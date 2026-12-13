@@ -1,0 +1,902 @@
+[
+  {
+    "slug": "font-inter",
+    "title": "Keep a timer steady with Inter",
+    "topic": "Sans serif",
+    "summary": "Use Inter’s tabular figures for a countdown and reserve enough space for the longest time the clock will show.",
+    "body": [
+      "Watch the left edge of a countdown as it ticks from twelve seconds to eleven. A pair of narrow ones can pull the entire readout sideways, especially when the clock sits in a centered button.",
+      "Inter offers a second set of digits that each take up the same width. Apply tabular figures to the time alone. The words beside it can keep their natural spacing.",
+      "The clock still changes width if you drop a leading zero. Choose a consistent format for minutes and seconds, then decide where an extra hour digit will go before a long session starts."
+    ],
+    "sample": "11:11",
+    "before": "font-family: \"Inter\", sans-serif",
+    "after": "font-family: \"Inter\", sans-serif; font-variant-numeric: tabular-nums",
+    "tip": "Alternate between 11:11 and 08:08. Hold a fingertip under the colon to spot any drift.",
+    "source": "Inter on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Inter",
+    "font": "inter"
+  },
+  {
+    "slug": "font-work-sans",
+    "title": "Work Sans for a directory of names",
+    "topic": "Sans serif",
+    "summary": "Give names the widest column in a staff directory and use the shape of the lowercase letters to judge the row spacing.",
+    "body": [
+      "A directory full of initials makes a poor test for Work Sans. Try a name like Maggie Wong. The loops below the line and the broad capital W show two different demands on the row.",
+      "Set the names in mixed case and align their first letters. Move job titles under the names on narrow screens so people can still scan down one edge for a surname.",
+      "Leave a little more space between people than between a name and its role. That difference keeps the rows together even when a long title wraps and the tidy grid disappears."
+    ],
+    "sample": "Maggie Wong",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Work Sans\", sans-serif; line-height: 1.25",
+    "tip": "Put Maggie Wong above Jill Hill. Check the gap between the lowest loop and the tallest stem.",
+    "source": "Work Sans on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Work+Sans",
+    "font": "work-sans"
+  },
+  {
+    "slug": "font-source-sans-3",
+    "title": "Source Sans 3 for a crowded filter panel",
+    "topic": "Sans serif",
+    "summary": "Give filter names room to wrap in Source Sans 3 while keeping the result counts aligned at the outer edge.",
+    "body": [
+      "A filter called “Books” leaves plenty of space for a checkbox and count. “Biographies and memoirs” will tell you much more about the width your sidebar actually needs.",
+      "Source Sans 3 packs a fairly narrow lowercase into a line. Keep the default letter spacing, give the count its own column and let a second line begin directly beneath the first letter.",
+      "When a count grows from nine to a thousand, every label can lose a little room. Size the column against the largest realistic count so changing a filter leaves the other checkboxes in place."
+    ],
+    "sample": "Biographies (128)",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Source Sans 3\", sans-serif; line-height: 1.3",
+    "tip": "Select a filter and watch the checkbox below it. If it jumps, try reserving another digit of space.",
+    "source": "Source Sans 3 on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Source+Sans+3",
+    "font": "source-sans-3"
+  },
+  {
+    "slug": "font-dm-sans",
+    "title": "Setting calendar events in DM Sans",
+    "topic": "Sans serif",
+    "summary": "Start a calendar entry with its most distinctive words and let the event title determine how much space the time needs.",
+    "body": [
+      "In a week view, five boxes might begin with “Meeting with”. Set the same events in DM Sans with the names first. Now the round letters in Jo, Noor and Tom give each box a different silhouette.",
+      "The lowercase g dips below the line in a word like “planning”. If your shortest event can hold just one line, check its bottom edge before adding more padding above the title.",
+      "Show the time once when the grid already labels the hour. On a narrow agenda view, put it back beside the event so the title still makes sense away from the grid."
+    ],
+    "sample": "Noor planning",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"DM Sans\", sans-serif; line-height: 1.2",
+    "tip": "Shrink a day column until only two words fit. Can you still tell which meeting to join?",
+    "source": "DM Sans on Google Fonts",
+    "url": "https://fonts.google.com/specimen/DM+Sans",
+    "font": "dm-sans"
+  },
+  {
+    "slug": "font-manrope",
+    "title": "Manrope for a compact price list",
+    "topic": "Sans serif",
+    "summary": "Set prices and billing periods at different sizes so the amount stays easy to compare across plans.",
+    "body": [
+      "Manrope draws a tall, narrow zero with nearly straight sides. Put two zeros beside a dollar sign and the amount takes on a strong vertical rhythm, even at regular weight.",
+      "Set the whole price, including cents, on one baseline. Make the billing period smaller and give it some room. A tiny raised decimal can easily disappear beside those tall figures.",
+      "Try annual and monthly prices in the same layout. If the yearly amount forces a wrap, move the entire billing period below each amount so the prices keep a shared baseline."
+    ],
+    "sample": "$100.00",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Manrope\", sans-serif; letter-spacing: -.015em",
+    "tip": "Replace $10.00 with $100.00 in the middle plan. Check whether the price still lines up with its neighbors.",
+    "source": "Manrope on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Manrope",
+    "font": "manrope"
+  },
+  {
+    "slug": "font-nunito-sans",
+    "title": "Nunito Sans for an empty inbox",
+    "topic": "Sans serif",
+    "summary": "Use one short sentence in Nunito Sans to explain an empty state, then leave space for a useful next action.",
+    "body": [
+      "An empty inbox might mean the reader finished work or applied a very narrow filter. Start with the sentence that explains which happened. A cheerful headline can be frustrating when messages seem to have vanished.",
+      "The round forms in “No more mail” give Nunito Sans a gentle pace. Try regular weight at the size of a section heading, with a narrower line of supporting text below.",
+      "When the next step is clearing a filter, put that action close to the explanation. A large illustration between the two can turn a simple recovery into a search for the right button."
+    ],
+    "sample": "No more mail",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Nunito Sans\", sans-serif; letter-spacing: -.01em",
+    "tip": "Show the empty state with illustrations hidden. See whether the heading alone explains where the mail went.",
+    "source": "Nunito Sans on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Nunito+Sans",
+    "font": "nunito-sans"
+  },
+  {
+    "slug": "font-space-grotesk",
+    "title": "Space Grotesk on a gig poster",
+    "topic": "Sans serif",
+    "summary": "Use the distinctive tails in Space Grotesk to give a band name character while leaving the venue and date easy to scan.",
+    "body": [
+      "Set “Daylight” in mixed case. The y and g drop below the rest of the word and finish with flat horizontal strokes. Those small shelves give the name a rhythm you lose in capitals.",
+      "Pull the letters slightly closer at poster size, then check where the y meets the l. A tight pair in the middle of the name can divide the word into two uneven groups.",
+      "Put the venue on its own line below the tails. A date pressed against them can look like part of the lettering, especially when a poster shrinks to a thumbnail."
+    ],
+    "sample": "Daylight",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Space Grotesk\", sans-serif; letter-spacing: -.025em",
+    "tip": "Draw a temporary rule beneath Daylight. Lower it until both tails have a strip of clear space.",
+    "source": "Space Grotesk on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Space+Grotesk",
+    "font": "space-grotesk"
+  },
+  {
+    "slug": "font-barlow",
+    "title": "Barlow for station signs",
+    "topic": "Sans serif",
+    "summary": "Try Barlow in mixed case for station names, keeping the direction arrow in a separate strip so long names have a predictable edge.",
+    "body": [
+      "In “Kingston Road”, the rounded sides of Barlow’s lowercase letters sit close to vertical. That shape makes for a compact line while the capital K and R give each word a clear start.",
+      "Choose a fixed position for the arrow across a run of signs. A right arrow drifting toward the last letter of a short name makes the direction harder to find from sign to sign.",
+      "For a long destination, break at a place a passenger would pause when saying it aloud. Allow the sign to grow taller before reducing the size of every name on the route."
+    ],
+    "sample": "Kingston Road",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Barlow\", sans-serif; letter-spacing: .01em",
+    "tip": "Stand across the room and cover the arrows. Check whether you can distinguish Kingston Road from Kingston Park.",
+    "source": "Barlow on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Barlow",
+    "font": "barlow"
+  },
+  {
+    "slug": "font-barlow-condensed",
+    "title": "Fitting a league table with Barlow Condensed",
+    "topic": "Sans serif",
+    "summary": "Use Barlow Condensed for team names in a standings table and protect the last word when two clubs share a city.",
+    "body": [
+      "Put “Manchester City” and “Manchester United” into the same narrow column. An ellipsis after the place name hides the only part a supporter needs to distinguish the clubs.",
+      "Barlow Condensed makes room by drawing tall, narrow letters. Start with the same text size as the scores and resist tightening the gaps further. The upright strokes in United already sit close together.",
+      "If the full names still run out of room, let them wrap at the space. Align each score with the first line so a second line never looks like a new fixture."
+    ],
+    "sample": "Manchester United",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Barlow Condensed\", sans-serif; letter-spacing: .012em",
+    "tip": "Cover the first word of every club name. Check how many teams you can still identify.",
+    "source": "Barlow Condensed on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Barlow+Condensed",
+    "font": "barlow-condensed"
+  },
+  {
+    "slug": "font-atkinson-hyperlegible",
+    "title": "Reading pickup codes in Atkinson Hyperlegible",
+    "topic": "Sans serif",
+    "summary": "Check confusing letters and digits in Atkinson Hyperlegible before deciding how to group a pickup code.",
+    "body": [
+      "A customer reading a code across a counter has little context for guessing the next character. A zero mistaken for a capital O can send someone looking for the wrong parcel.",
+      "Atkinson Hyperlegible puts a diagonal stroke through the zero. Compare it with the round O, then look at the ends of the uppercase I, lowercase l and numeral 1.",
+      "Break a longer code into groups small enough to say in one breath. Leave more room between groups than between characters, and make sure copying the code still produces a value the form accepts."
+    ],
+    "sample": "O0I l18",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Atkinson Hyperlegible\", sans-serif; letter-spacing: .04em",
+    "tip": "Read the sample aloud to someone who cannot see it, then swap places and compare the two transcriptions.",
+    "source": "Atkinson Hyperlegible on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Atkinson+Hyperlegible",
+    "font": "atkinson-hyperlegible"
+  },
+  {
+    "slug": "font-public-sans",
+    "title": "Public Sans for a change of address form",
+    "topic": "Sans serif",
+    "summary": "Use Public Sans to separate a field’s permanent label from its example and any help that appears after a mistake.",
+    "body": [
+      "“Apartment, suite or unit” is a useful stress test for a form label. Public Sans gives the lowercase letters enough height to carry the instruction in regular weight, even beside a much larger heading.",
+      "Place the label above its field and keep the example on a separate line. Someone checking a completed form can then compare the value with the instruction without clearing what they typed.",
+      "Make room for a correction below the input. If the next label sits closer to the correction than the field does, the reader may start fixing the wrong part of the address."
+    ],
+    "sample": "Apartment or unit",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Public Sans\", sans-serif; line-height: 1.35",
+    "tip": "Enter a long street name, trigger an error and trace the gap from the message back to its field.",
+    "source": "Public Sans on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Public+Sans",
+    "font": "public-sans"
+  },
+  {
+    "slug": "font-figtree",
+    "title": "Figtree on a row of filter chips",
+    "topic": "Sans serif",
+    "summary": "Balance the text and close icon in a Figtree filter chip by checking the visible spaces at each end.",
+    "body": [
+      "“Spring” puts a curved capital S at one end of the chip and a descending g at the other. Figtree’s low, curved tail makes it tempting to lift the whole label a pixel.",
+      "Before moving the baseline, try “Winter” in the same chip. A correction that suits Spring alone creates a wavy line when both seasons appear together. Adjust the shared line height first.",
+      "Measure from the visible edge of the close mark to the chip border. An icon with empty space inside its own box can leave a larger gap than the matching padding on the text side."
+    ],
+    "sample": "Spring",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Figtree\", sans-serif; line-height: 1.2",
+    "tip": "Place Spring, Winter and May in one row. Squint and look for a chip that seems to float higher.",
+    "source": "Figtree on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Figtree",
+    "font": "figtree"
+  },
+  {
+    "slug": "font-ibm-plex-sans",
+    "title": "IBM Plex Sans for a device settings panel",
+    "topic": "Sans serif",
+    "summary": "Keep the setting name and its current value distinct in IBM Plex Sans, especially when a value includes a unit.",
+    "body": [
+      "A row labeled “Fan speed 800 rpm” contains a choice and a reading. Try putting the label on the left and the reading on the right, with both sharing a baseline.",
+      "The narrow oval zero in IBM Plex Sans gives repeated zeros a compact rhythm. Leave a clear space before rpm and keep the unit attached when the value grows to four digits.",
+      "On a small panel, move the reading below the label once they start to touch. Keep the control aligned with its original row so the change in layout still points to the right setting."
+    ],
+    "sample": "Fan speed 800 rpm",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"IBM Plex Sans\", sans-serif; line-height: 1.3",
+    "tip": "Change 800 rpm to 12,000 rpm and enlarge the text. Check for a stranded unit beside the control.",
+    "source": "IBM Plex Sans on Google Fonts",
+    "url": "https://fonts.google.com/specimen/IBM+Plex+Sans",
+    "font": "ibm-plex-sans"
+  },
+  {
+    "slug": "font-outfit",
+    "title": "Designing a toy label with Outfit",
+    "topic": "Sans serif",
+    "summary": "Give a toy name a strong shape in Outfit and move the piece count to its own line for easier comparison.",
+    "body": [
+      "Type “Moon Rover” and look at the two circles after the M. Outfit repeats that round shape in Rover, giving a short product name a pattern a child can pick out on a shelf.",
+      "Try a centered name over the product photograph with the piece count below. A line break between Moon and Rover can frame a tall image without forcing the words into a shallow strip.",
+      "The same geometry can make a row of product names look alike. On a catalog page, put the model number in a fixed position so shoppers can tell similar sets apart."
+    ],
+    "sample": "Moon Rover",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Outfit\", sans-serif; letter-spacing: -.02em",
+    "tip": "Compare Moon Rover with Moon Robot at thumbnail size. Check whether their different endings remain visible.",
+    "source": "Outfit on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Outfit",
+    "font": "outfit"
+  },
+  {
+    "slug": "font-karla",
+    "title": "Karla for a field notebook",
+    "topic": "Sans serif",
+    "summary": "Set a short observation in Karla and keep the location beside the entry so the note makes sense away from the map.",
+    "body": [
+      "A field note often begins with a place, followed by a fragment of conversation or a quick description. Karla’s broad lowercase letters suit a few unhurried words across a narrow page.",
+      "Try “Geese gathering” and watch the two loops of each g. Set a second observation beneath it and open the lines until the loops stop pointing into the next sentence.",
+      "Give the date a consistent place in the margin on wider screens. Move it above the note on a phone, where that margin could cost you several words per line."
+    ],
+    "sample": "Geese gathering",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Karla\", sans-serif; line-height: 1.45",
+    "tip": "Add a third line beginning with tall letters, such as “Three hills”. Inspect the space above the h.",
+    "source": "Karla on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Karla",
+    "font": "karla"
+  },
+  {
+    "slug": "font-lexend",
+    "title": "Breaking lesson prompts in Lexend",
+    "topic": "Sans serif",
+    "summary": "Give a Lexend lesson prompt enough width to keep its key instruction together, especially beside a picture.",
+    "body": [
+      "Set “Find the blue circle” beside a square illustration. Lexend’s wide lowercase and generous gaps give the words a strong presence, but the final noun can slip onto a line by itself.",
+      "Read the prompt aloud and notice the natural groups. A break after “Find” leaves the color and shape together. Moving the picture above the instruction can make the entire sentence fit.",
+      "A larger prompt also pushes answer choices farther down the page. Keep the nearest choice visibly separate from the question while checking that the last choice still has room to appear."
+    ],
+    "sample": "Find the blue circle",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Lexend\", sans-serif; line-height: 1.35",
+    "tip": "Replace “blue circle” with “yellow triangle” and see where your eye pauses before choosing a shape.",
+    "source": "Lexend on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Lexend",
+    "font": "lexend"
+  },
+  {
+    "slug": "font-archivo",
+    "title": "Archivo for a live match score",
+    "topic": "Sans serif",
+    "summary": "Center a match score independently of the team names so a long name cannot pull the result to one side.",
+    "body": [
+      "Archivo gives the zeros in a score a solid, upright outline. Set a dash between them and compare the white space on each side before you add crests, team names or a match clock.",
+      "Build the scoreboard from the middle out. Give each team the same available width and align the names toward the score. Short names will stay connected to their numbers.",
+      "That arrangement leaves less room for a long team name on a phone. Move both names beneath their crests together if either needs a second line, keeping the two scores level."
+    ],
+    "sample": "10 – 20",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Archivo\", sans-serif; letter-spacing: .015em",
+    "tip": "Swap the home and away names while leaving the score unchanged. The dash should stay in the same place.",
+    "source": "Archivo on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Archivo",
+    "font": "archivo"
+  },
+  {
+    "slug": "font-urbanist",
+    "title": "Urbanist on an architecture portfolio",
+    "topic": "Sans serif",
+    "summary": "Use Urbanist for short project captions and align the visible letters with the photograph’s edge.",
+    "body": [
+      "The single-storey a in Urbanist echoes its round o. In a title like “Canal House” those repeated curves soften the hard edge of an architectural photograph without needing a decorative frame.",
+      "Start the caption at the image edge. A curved C touches that boundary at just one point, so compare it with a title starting with H before deciding whether the caption looks indented.",
+      "Put the location and year on the next line. One long string of metadata can compete with the horizontal lines in the photograph, especially when the image shows a low roof or horizon."
+    ],
+    "sample": "Canal House",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Urbanist\", sans-serif; letter-spacing: -.012em",
+    "tip": "Set Canal House and Hill House below adjacent photos. Cover the images halfway and compare the left edges.",
+    "source": "Urbanist on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Urbanist",
+    "font": "urbanist"
+  },
+  {
+    "slug": "font-plus-jakarta-sans",
+    "title": "Plus Jakarta Sans in a booking summary",
+    "topic": "Sans serif",
+    "summary": "Keep departure and arrival details easy to pair by aligning each time with its city in Plus Jakarta Sans.",
+    "body": [
+      "In a route like “Oslo to Rome”, the capital O and the smaller round letters give Plus Jakarta Sans a spacious rhythm. Two long place names can quickly fill a narrow booking card.",
+      "Try stacking the cities and putting the times in a column alongside them. The extra line buys room for station names, which often matter more to a traveler than the city alone.",
+      "A trip crossing midnight needs a day marker. Place it beside the arrival time, then increase the space before the next journey so the marker clearly belongs to the correct leg."
+    ],
+    "sample": "Oslo to Rome",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Plus Jakarta Sans\", sans-serif; line-height: 1.25",
+    "tip": "Add “next day” to the return trip. Check which city appears closest to that phrase after wrapping.",
+    "source": "Plus Jakarta Sans on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Plus+Jakarta+Sans",
+    "font": "plus-jakarta-sans"
+  },
+  {
+    "slug": "font-albert-sans",
+    "title": "Albert Sans for a photo credit",
+    "topic": "Sans serif",
+    "summary": "Set the photographer’s name in Albert Sans and use spacing to distinguish the credit from the caption it follows.",
+    "body": [
+      "A caption tells you what happened in a photograph. A credit tells you who took it. When both run together at the same size, a photographer’s name can look like someone in the picture.",
+      "Try setting a short credit in uppercase Albert Sans on a line of its own. Its broad O and narrow I create uneven pockets of space, so test a little extra tracking across the whole name.",
+      "Long credits with multiple contributors need another approach. Return to mixed case and put each role beside its name so the line can wrap without separating a contributor from their work."
+    ],
+    "sample": "IVY MOON",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Albert Sans\", sans-serif; letter-spacing: .08em",
+    "tip": "Compare IVY MOON with LEON WILLIAMS at the same width. Look for gaps large enough to suggest another word.",
+    "source": "Albert Sans on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Albert+Sans",
+    "font": "albert-sans"
+  },
+  {
+    "slug": "font-source-serif-4",
+    "title": "Source Serif 4 for a long essay",
+    "topic": "Serif",
+    "summary": "Find a comfortable essay width in Source Serif 4 by reading across paragraph breaks and back to the start of each line.",
+    "body": [
+      "Pick a paragraph from the middle of an essay, preferably one with a few commas and a long sentence. A polished opening line tells you very little about reading five screens of text.",
+      "In Source Serif 4, the feet of the letters give the baseline a firm edge. Begin with about sixty characters per line and a line height around one and a half times the text size.",
+      "Widen the column by a few words and reread the paragraph. If you find yourself returning to the wrong line, restore the narrower measure or add a little more space between lines."
+    ],
+    "sample": "The river bends",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Source Serif 4\", serif; line-height: 1.5",
+    "tip": "Scroll until the first line is hidden. Start halfway through a sentence and read through the next paragraph break.",
+    "source": "Source Serif 4 on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Source+Serif+4",
+    "font": "source-serif-4"
+  },
+  {
+    "slug": "font-literata",
+    "title": "Pacing a page of dialogue in Literata",
+    "topic": "Serif",
+    "summary": "Use a modest first-line indent in Literata to distinguish speakers without adding a blank line after every reply.",
+    "body": [
+      "A conversation can turn into a ladder of isolated sentences if each new speaker gets a full paragraph gap. Try four short replies in Literata with the ordinary line spacing left intact.",
+      "The strong curves of its opening quotation marks give each reply a visible start. Indent the first line by about one letter M and let a longer reply return to the left edge.",
+      "Keep a larger gap for a genuine change of scene. Readers can then use the shape of the page to spot a pause in the story, even when the dialogue runs for several screens."
+    ],
+    "sample": "“You stayed.”",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Literata\", serif; line-height: 1.5",
+    "tip": "Put a one-word answer between two long speeches. Check whether you can find the answer again after scrolling.",
+    "source": "Literata on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Literata",
+    "font": "literata"
+  },
+  {
+    "slug": "font-lora",
+    "title": "Setting a recipe introduction in Lora",
+    "topic": "Serif",
+    "summary": "Use Lora for the cook’s opening note and give the first ingredient a distinct place to start.",
+    "body": [
+      "“The trick is patience” sounds like an aside from the cook. Lora’s curved strokes and lively terminals suit that voice, especially when the note runs to only two or three lines.",
+      "Give the opening note a comfortable line height and align it with the recipe title. Let the first ingredient begin farther down the page than a normal line of the note would.",
+      "A long family story deserves a separate section. Pull the cooking detail that changes the result into the instructions as well, so a reader who jumps straight there still gets it."
+    ],
+    "sample": "The trick is patience",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Lora\", serif; line-height: 1.45",
+    "tip": "Skim down to the first quantity. Check whether the final line of the introduction looks like an ingredient.",
+    "source": "Lora on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Lora",
+    "font": "lora"
+  },
+  {
+    "slug": "font-newsreader",
+    "title": "Newsreader for a morning briefing",
+    "topic": "Serif",
+    "summary": "Give each Newsreader headline a complete thought and keep its timestamp close enough to identify the story it belongs to.",
+    "body": [
+      "In a list of similar stories, repeated openings like “City council” make the page hard to skim. Move the subject that changed into the first few words whenever the meaning allows.",
+      "Newsreader’s lowercase letters sit relatively low beside its capitals. Set a two-line headline with fairly close leading, then check the space between a descending y and the tall letters below it.",
+      "Place the timestamp beneath the headline with a small gap. Leave more space before the next story, especially when an update adds a line and pushes the rest of the briefing down."
+    ],
+    "sample": "Ferry fares fall",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Newsreader\", serif; line-height: 1.16",
+    "tip": "Mix one-line and three-line headlines in the same list. Cover the dividers and pair each time with a story.",
+    "source": "Newsreader on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Newsreader",
+    "font": "newsreader"
+  },
+  {
+    "slug": "font-eb-garamond",
+    "title": "EB Garamond for a poetry reading",
+    "topic": "Serif",
+    "summary": "Preserve a poem’s intended line endings in EB Garamond and indent any continuation created by a narrow screen.",
+    "body": [
+      "A poet’s line break can change when a reader discovers the object of a sentence. On a phone, a second break added by the screen can accidentally create a different pause.",
+      "EB Garamond has a small lowercase beside its capitals and tall ascenders. Choose a size that makes the middle of each word comfortable to read before measuring the longest line.",
+      "Give wrapped portions of a verse line a hanging indent. That takes a little extra width, but it helps a reader distinguish an accidental wrap from the beginning of a new line."
+    ],
+    "sample": "Under the eaves",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"EB Garamond\", serif; line-height: 1.48",
+    "tip": "Narrow the poem until exactly one verse line wraps. Check whether you can still count the original lines.",
+    "source": "EB Garamond on Google Fonts",
+    "url": "https://fonts.google.com/specimen/EB+Garamond",
+    "font": "eb-garamond"
+  },
+  {
+    "slug": "font-crimson-pro",
+    "title": "Crimson Pro in the margins of a book",
+    "topic": "Serif",
+    "summary": "Make a Crimson Pro sidenote visually distinct from the main text while keeping its opening words easy to match to the reference.",
+    "body": [
+      "A narrow margin can turn a useful note into a stack of single words. Start by setting the longest surname or book title in the note and check where it can break.",
+      "Crimson Pro fits a surprising amount into a short line, partly because its lowercase appears quite small. Try giving the note a narrower column before making the letters much smaller than the main text.",
+      "Align the first line with the reference where space allows. When two notes compete for the same spot, stack them in reading order and give their numbers a clear left edge."
+    ],
+    "sample": "3. Winter letters",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Crimson Pro\", serif; line-height: 1.4",
+    "tip": "Put two references in one sentence. Follow the second number to its note and then back to the sentence.",
+    "source": "Crimson Pro on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Crimson+Pro",
+    "font": "crimson-pro"
+  },
+  {
+    "slug": "font-bitter",
+    "title": "Bitter for garden plant labels",
+    "topic": "Serif",
+    "summary": "Use the sturdy serifs of Bitter for a plant’s common name and reserve a separate line for the variety.",
+    "body": [
+      "A garden label has to work twice. Someone walking past wants to recognize a plant, while a visitor standing still may want the exact name of the variety to write down.",
+      "Bitter’s substantial serifs give a name like “Red maple” a strong horizontal base. Set the common name first and test it against a photograph with busy leaves behind the label.",
+      "When a cultivar name needs two lines, keep its quotation marks with the words. Give that block room to grow downward so neighboring common names keep a consistent height across the display."
+    ],
+    "sample": "Red maple",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Bitter\", serif; line-height: 1.2",
+    "tip": "Arrange three labels over the same leafy image. Step back until the variety names fade and compare the common names.",
+    "source": "Bitter on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Bitter",
+    "font": "bitter"
+  },
+  {
+    "slug": "font-fraunces",
+    "title": "Fraunces on a bakery menu",
+    "topic": "Serif",
+    "summary": "Try Fraunces for the names of signature bakes and give prices a separate edge so customers can compare them.",
+    "body": [
+      "“Fig & rye” gives Fraunces a chance to show its soft curves, a looping g and a lively ampersand. At the size of a menu heading, that little phrase can carry a whole section.",
+      "Use the same size for three featured loaves and set a short description below each. A second decorative typeface for tasting notes can make every item feel like a new section.",
+      "The tail on the numeral 2 adds a flourish to a price. If that detail pulls your eye away from the names, switch the price column to the face used for descriptions."
+    ],
+    "sample": "Fig & rye",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Fraunces\", serif; letter-spacing: -.015em",
+    "tip": "Try “Fig & rye” beside “Seeded country loaf”. Look for a price that seems to belong to the neighboring loaf.",
+    "source": "Fraunces on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Fraunces",
+    "font": "fraunces"
+  },
+  {
+    "slug": "font-libre-baskerville",
+    "title": "Libre Baskerville for a newsletter opening",
+    "topic": "Serif",
+    "summary": "Give Libre Baskerville room for a short opening paragraph and test its line endings inside the narrowest newsletter column.",
+    "body": [
+      "A newsletter often opens with a personal greeting followed by one thought from the editor. Set both in Libre Baskerville and notice how much room its broad lowercase letters take across the line.",
+      "Try a simple left edge with a short gap after the greeting. A narrow centered block can leave a different starting point on every line, slowing the transition into the first story.",
+      "Check the same paragraph in the fallback font. A carefully arranged final line may change when another serif takes over, so remove manual breaks that only flatter one rendering."
+    ],
+    "sample": "Dear neighbors,",
+    "before": "font-family: Georgia, serif",
+    "after": "font-family: \"Libre Baskerville\", serif; line-height: 1.5",
+    "tip": "Switch the opening between Libre Baskerville and Georgia. Check whether the editor’s name still fits beside the sign-off.",
+    "source": "Libre Baskerville on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Libre+Baskerville",
+    "font": "libre-baskerville"
+  },
+  {
+    "slug": "font-cormorant-garamond",
+    "title": "Cormorant Garamond for a concert invitation",
+    "topic": "Serif",
+    "summary": "Set the performers’ names large in Cormorant Garamond and move the practical details into a sturdier companion face.",
+    "body": [
+      "Cormorant Garamond leaves a striking distance between the tops of its short lowercase letters and its tallest strokes. In a name like “Clara Bell”, that difference gives the capitals a ceremonial presence.",
+      "Give both performers the same size and try a line for each. If one name runs long, reconsider the width of the invitation before giving one musician visibly smaller billing.",
+      "The thin strokes need a close look on textured paper or a small screen. Put the date, venue and door time in a face whose digits hold up at the final size."
+    ],
+    "sample": "Clara Bell",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Cormorant Garamond\", serif; letter-spacing: .015em",
+    "tip": "View the invitation at the size of a phone notification. Check the fine joins in Bell and the date below.",
+    "source": "Cormorant Garamond on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Cormorant+Garamond",
+    "font": "cormorant-garamond"
+  },
+  {
+    "slug": "font-spectral",
+    "title": "Spectral for a film review",
+    "topic": "Serif",
+    "summary": "Keep a film title recognizable inside a review by checking how Spectral handles quotation marks, short words and punctuation.",
+    "body": [
+      "A film called “Us” poses a useful problem for a critic. Two ordinary letters have to stand out as a title, sometimes at the beginning of a sentence and sometimes right before a comma.",
+      "Set a paragraph in Spectral with curly quotes around the title. Its fine strokes leave the punctuation relatively light beside the capital U. Look for a clear opening and closing pair at reading size.",
+      "If a review quotes dialogue in the same paragraph, reserve italics for titles and use quotation marks for speech. Load a matching italic cut so you can judge both forms together."
+    ],
+    "sample": "Have you seen “Us”?",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Spectral\", serif; line-height: 1.45",
+    "tip": "Read “I saw ‘Us’ twice” at paragraph size. Check whether the inner and outer marks feel distinct.",
+    "source": "Spectral on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Spectral",
+    "font": "spectral"
+  },
+  {
+    "slug": "font-ibm-plex-serif",
+    "title": "IBM Plex Serif for a technical glossary",
+    "topic": "Serif",
+    "summary": "Start each glossary entry with the term in IBM Plex Serif and make the boundary between a term and its definition easy to spot.",
+    "body": [
+      "A reader looking up “line box” will probably pass “line break” and “line height” on the way. Keep those terms flush left so the eye can move straight down to the second word.",
+      "IBM Plex Serif gives the lowercase letter l a visible foot. Try the terms at a slightly larger size than the definitions and give each definition a small indent to expose the starts of entries.",
+      "When a definition includes code, keep the code in a distinct face. A reader should be able to tell which spelling belongs in a stylesheet and which words describe the idea."
+    ],
+    "sample": "Line height",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"IBM Plex Serif\", serif; line-height: 1.25",
+    "tip": "Scan a list for “line height”, then for “line-height”. Check how quickly you can locate the hyphenated form.",
+    "source": "IBM Plex Serif on Google Fonts",
+    "url": "https://fonts.google.com/specimen/IBM+Plex+Serif",
+    "font": "ibm-plex-serif"
+  },
+  {
+    "slug": "font-alegreya",
+    "title": "Alegreya for a story read aloud",
+    "topic": "Serif",
+    "summary": "Set a story in Alegreya with enough room around punctuation for a reader to spot the next pause while speaking.",
+    "body": [
+      "Try the words “Wait, little fox” in Alegreya. Its angled strokes give the line a skipping rhythm, and the comma asks for a short pause before the next two words.",
+      "Read a page aloud at the distance you would hold a book to share it. If you keep looking ahead for the end of a sentence, try a slightly shorter line.",
+      "Keep a repeated refrain together when you can. A deliberate break before it gives a second reader a cue to join in, even if it costs a line near the bottom of the page."
+    ],
+    "sample": "Wait, little fox",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Alegreya\", serif; line-height: 1.55",
+    "tip": "Have a partner say the refrain. Watch where they lean forward or wait for a cue.",
+    "source": "Alegreya on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Alegreya",
+    "font": "alegreya"
+  },
+  {
+    "slug": "font-vollkorn",
+    "title": "Vollkorn in a local history timeline",
+    "topic": "Serif",
+    "summary": "Give dates a stable position beside Vollkorn entries and inspect how the shapes of the figures change from year to year.",
+    "body": [
+      "Type the years 1812 and 1969 in Vollkorn. Some numerals sit lower than others, much like the changing heights of letters in a word. Each date takes on its own outline.",
+      "Align the years by their baseline with the opening sentence of each event. Centering a year against a paragraph instead can place the date several lines below the event it introduces.",
+      "Give a range of years its own line on narrow screens. Squeezing a long date into the margin leaves less space for the names of people and places in the account."
+    ],
+    "sample": "1812 and 1969",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Vollkorn\", serif; line-height: 1.4",
+    "tip": "Draw a line through the bottoms of the lowercase letters beside each year. See which digits dip below it.",
+    "source": "Vollkorn on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Vollkorn",
+    "font": "vollkorn"
+  },
+  {
+    "slug": "font-domine",
+    "title": "Domine for a neighborhood notice",
+    "topic": "Serif",
+    "summary": "Lead a public notice with the affected place in Domine and keep the date close to the action residents need to take.",
+    "body": [
+      "A board covered in headings like “Important notice” forces everyone to read every sheet. Try naming the affected street or building first, then state what will change and when.",
+      "Domine’s substantial lowercase and broad serifs give a street name enough presence for a short heading. Let a two-word name occupy two lines if the alternative is shrinking the entire notice.",
+      "Put the date immediately after the change and leave the organizer’s details at the foot. A reader photographing the top half should come away with the location, event and day."
+    ],
+    "sample": "Oak Street closure",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Domine\", serif; line-height: 1.18",
+    "tip": "Crop the notice halfway down. Check whether someone could still put the event on a calendar.",
+    "source": "Domine on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Domine",
+    "font": "domine"
+  },
+  {
+    "slug": "font-ibm-plex-mono",
+    "title": "IBM Plex Mono for order references",
+    "topic": "Monospace",
+    "summary": "Set only the order reference in IBM Plex Mono so its characters line up while customer names keep their natural widths.",
+    "body": [
+      "An order list often has a column of near matches. The references might share a prefix and differ by just one digit near the end, exactly where a quick glance can go wrong.",
+      "IBM Plex Mono gives each character the same horizontal space and marks the zero with a dot. Start every reference at the same edge to line up the parts that change.",
+      "Leave the customer column in a proportional face. A wide monospace column of names can use up the space you need to show the last four characters of each reference."
+    ],
+    "sample": "PO-0180",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"IBM Plex Mono\", monospace; letter-spacing: .025em",
+    "tip": "Stack PO-0180 above PO-0108. Follow the dots down the column to find the swapped digits.",
+    "source": "IBM Plex Mono on Google Fonts",
+    "url": "https://fonts.google.com/specimen/IBM+Plex+Mono",
+    "font": "ibm-plex-mono"
+  },
+  {
+    "slug": "font-jetbrains-mono",
+    "title": "JetBrains Mono for code in a tutorial",
+    "topic": "Monospace",
+    "summary": "Use the tall lowercase of JetBrains Mono to keep inline code visible without making the surrounding sentence jump apart.",
+    "body": [
+      "A word like “limit” has very little ink between its upright strokes. Put it inside an ordinary sentence in JetBrains Mono and compare its lowercase height with the surrounding prose.",
+      "Start with the code at the paragraph’s text size. If the letters appear much larger, reduce the code a little and check the smallest punctuation mark in the example again.",
+      "A thick background box around each example can force nearby lines apart. Try a small amount of horizontal padding and a quiet fill, then read a paragraph containing several inline examples."
+    ],
+    "sample": "limit(1)",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"JetBrains Mono\", monospace; line-height: 1.4",
+    "tip": "Add limit(1) to every other line. Check the spacing between baselines and the dot above each i.",
+    "source": "JetBrains Mono on Google Fonts",
+    "url": "https://fonts.google.com/specimen/JetBrains+Mono",
+    "font": "jetbrains-mono"
+  },
+  {
+    "slug": "font-fira-code",
+    "title": "Teaching operators with Fira Code",
+    "topic": "Monospace",
+    "summary": "Turn off Fira Code’s ligatures when a lesson asks readers to type each character of an operator.",
+    "body": [
+      "A student seeing a JavaScript arrow function for the first time needs to know which keys produce the arrow. A joined symbol looks elegant but can hide that small piece of information.",
+      "Fira Code can draw a sequence of punctuation marks as one shape. Set font-variant-ligatures to none for a first example so the equals sign and greater-than sign remain easy to count.",
+      "Once the syntax is familiar, compare a longer function with ligatures enabled. The joined arrow may help separate the argument from the expression while the underlying characters stay the same."
+    ],
+    "sample": "x => x + 1",
+    "before": "font-family: \"Fira Code\", monospace",
+    "after": "font-family: \"Fira Code\", monospace; font-variant-ligatures: none",
+    "tip": "Select the arrow and paste it into a plain text field. Count the characters on both sides of the comparison.",
+    "source": "Fira Code on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Fira+Code",
+    "font": "fira-code"
+  },
+  {
+    "slug": "font-space-mono",
+    "title": "Space Mono for a departure board",
+    "topic": "Monospace",
+    "summary": "Use Space Mono for platform numbers and departure times while giving longer destinations their own flexible column.",
+    "body": [
+      "There is a satisfying rhythm to a column of times in Space Mono. The colon holds its position, the zero carries a dot and the wide feet of the ones fill their allotted spaces.",
+      "Keep the hours and minutes at two digits apiece. Set platform numbers against the opposite edge so a late platform change is easy to locate without reading across every destination.",
+      "A long station name can make an entire board too wide if each letter gets a full cell. Let the destination use a proportional face and save the grid for the short values."
+    ],
+    "sample": "20:08  12A",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Space Mono\", monospace; white-space: pre-wrap",
+    "tip": "Place 11:11 above 20:08 and check the colons. Then add platform 12A beside a single-digit platform.",
+    "source": "Space Mono on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Space+Mono",
+    "font": "space-mono"
+  },
+  {
+    "slug": "font-inconsolata",
+    "title": "Inconsolata for a narrow command example",
+    "topic": "Monospace",
+    "summary": "Try Inconsolata when a short command spills out of a tutorial column and the punctuation still needs to be easy to copy.",
+    "body": [
+      "A command that ends in a filename can look complete when the last few characters slip out of view. A reader might copy only the visible part and wonder why the example fails.",
+      "Inconsolata’s relatively narrow cells can bring those last characters back into the column. Keep its ordinary letter spacing and check the difference between a hyphen, an underscore and a period.",
+      "For commands that still run long, give the code its own horizontal scroll area with a visible cue. Keep the surrounding instructions within the page width so they remain readable throughout."
+    ],
+    "sample": "cat field_notes-02.txt",
+    "before": "font-family: monospace",
+    "after": "font-family: \"Inconsolata\", monospace; line-height: 1.4",
+    "tip": "Replace notes.txt with field_notes-02.txt. Scroll to the last period and check whether the file extension is visible.",
+    "source": "Inconsolata on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Inconsolata",
+    "font": "inconsolata"
+  },
+  {
+    "slug": "font-source-code-pro",
+    "title": "Source Code Pro for a text diff",
+    "topic": "Monospace",
+    "summary": "Align changed lines in Source Code Pro and leave space for a visible marker beside each addition or removal.",
+    "body": [
+      "A one-character edit can be harder to spot than a whole new sentence. Try comparing “color” and “colour” in two versions of a file, with both lines starting at the same position.",
+      "Source Code Pro keeps matching characters in matching columns. Reserve a separate cell for the plus or minus sign, including on unchanged lines, so each line of content starts at the same edge.",
+      "Two columns work well on a wide monitor. Stack the old and new lines on a phone when a side-by-side view would wrap one version and leave the other intact."
+    ],
+    "sample": "+ colour = blue",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Source Code Pro\", monospace; line-height: 1.45",
+    "tip": "Remove the highlight colors. Check whether you can locate the inserted u and tell which version contains it.",
+    "source": "Source Code Pro on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Source+Code+Pro",
+    "font": "source-code-pro"
+  },
+  {
+    "slug": "font-red-hat-mono",
+    "title": "Red Hat Mono on an audio timeline",
+    "topic": "Monospace",
+    "summary": "Give timecodes a consistent format in Red Hat Mono and keep the playhead label clear of the nearest tick mark.",
+    "body": [
+      "A moving playhead can pass through several labels in a second. Put the live reading in a fixed spot above the track and leave the scale free to show where the sound changes.",
+      "Red Hat Mono marks its zero with a slash. In a timecode full of zeros that diagonal repeats, so give each pair of digits a clear separator and keep the surrounding decoration quiet.",
+      "A narrow player can lose every other scale label without losing its minor tick marks. Keep the complete time in the live reading so someone making a precise cut can still find it."
+    ],
+    "sample": "00:00:08",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Red Hat Mono\", monospace; letter-spacing: .02em",
+    "tip": "Pause at 00:00:08, then at 01:11:18. Look for a change in the position of the last digit.",
+    "source": "Red Hat Mono on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Red+Hat+Mono",
+    "font": "red-hat-mono"
+  },
+  {
+    "slug": "font-bebas-neue",
+    "title": "Bebas Neue for a festival lineup",
+    "topic": "Display",
+    "summary": "Fit a long act name into a festival lineup with Bebas Neue and leave a clear break between performers.",
+    "body": [
+      "Bebas Neue turns a line of text into a row of tall capitals. In a name like “Midnight Express”, the narrow strokes leave room to keep both words at a generous height.",
+      "Add a little space between letters, then give separate acts a much larger gap. A single row of tightly spaced names can easily read as one very long band name.",
+      "For names whose spelling depends on lowercase letters, repeat the full lineup in a conventional text face below the poster. That version can also carry set times and stage information."
+    ],
+    "sample": "Midnight Express",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Bebas Neue\", sans-serif; letter-spacing: .035em",
+    "tip": "Hide the separators between acts. Count how many distinct names you can identify before putting them back.",
+    "source": "Bebas Neue on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Bebas+Neue",
+    "font": "bebas-neue"
+  },
+  {
+    "slug": "font-anton",
+    "title": "Anton for a race number",
+    "topic": "Display",
+    "summary": "Use Anton’s heavy, narrow digits for the bib number and give the sponsor and runner name quieter positions.",
+    "body": [
+      "The number on a race bib has to survive a moving shirt and a distant camera. Anton puts a lot of ink into a narrow space, which makes a short number feel especially prominent.",
+      "Make a test sheet of repeated eights, ones and zeros. Look at the white spaces inside each eight after printing. If they fill in, increase the size or try a lighter face.",
+      "Leave space around the number for the fasteners at each corner. A long runner name can sit below it, where a second line will have less effect on the shape of the number."
+    ],
+    "sample": "808",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Anton\", sans-serif; letter-spacing: .03em",
+    "tip": "Fold the test sheet slightly and photograph it from across the room. Compare 808 with 888.",
+    "source": "Anton on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Anton",
+    "font": "anton"
+  },
+  {
+    "slug": "font-abril-fatface",
+    "title": "Abril Fatface for a magazine cover",
+    "topic": "Display",
+    "summary": "Set a short masthead in Abril Fatface and check its thinnest strokes against both light and dark areas of the cover image.",
+    "body": [
+      "An oversized word like “River” puts the heavy stems and fine connecting strokes of Abril Fatface side by side. The contrast can make a plain title feel like a piece of lettering.",
+      "Place the masthead over the quietest part of the image. Follow the thin parts of the R and e across the photograph, especially where a highlight crosses the edge of a letter.",
+      "A solid strip of color behind the title costs some image area. It can also give a publication a consistent location for its name when the next cover features a much busier photograph."
+    ],
+    "sample": "River",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Abril Fatface\", serif; letter-spacing: -.015em",
+    "tip": "Replace a pale sky with a canopy of branches. Check which strokes of the title disappear first.",
+    "source": "Abril Fatface on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Abril+Fatface",
+    "font": "abril-fatface"
+  },
+  {
+    "slug": "font-playfair-display",
+    "title": "Playfair Display for a restaurant menu",
+    "topic": "Display",
+    "summary": "Use Playfair Display to mark the start of each course and reserve the most predictable reading path for dish names and prices.",
+    "body": [
+      "A course heading like “Small plates” contains several tall uprights followed by a low, round ending. Playfair Display gives those shifts in height a fine outline that rewards a little extra size.",
+      "Try centering the course heading above a left-aligned list of dishes. Leave more space above the heading than below it so diners can see at a glance where the next course begins.",
+      "Repeating the same treatment on every dish creates a page full of competing titles. Keep descriptions together in a quieter face and line the prices up at the outside edge."
+    ],
+    "sample": "Small plates",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Playfair Display\", serif; line-height: 1.17",
+    "tip": "Fold the menu so two courses are visible. Check which heading the first dish below the fold appears to follow.",
+    "source": "Playfair Display on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Playfair+Display",
+    "font": "playfair-display"
+  },
+  {
+    "slug": "font-bricolage-grotesque",
+    "title": "Bricolage Grotesque for a workshop title",
+    "topic": "Display",
+    "summary": "Let a short workshop title show the unusual letter shapes in Bricolage Grotesque and keep the topic visible on a phone.",
+    "body": [
+      "Look closely at the f and k in “Bike fixes”. Bricolage Grotesque gives those familiar letters unexpected bends, enough to make a straightforward instruction feel drawn for the occasion.",
+      "Keep the title in sentence case and try a small reduction in letter spacing. Stop when the narrow gap between the i and x starts to close up at the smallest preview size.",
+      "A longer title can begin with the same short phrase. Move the skill level and equipment list below it, where a reader can check the details after choosing the workshop."
+    ],
+    "sample": "Bike fixes",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Bricolage Grotesque\", sans-serif; letter-spacing: -.015em",
+    "tip": "Replace “Bike fixes” with “Bike fixes for beginners”. Check whether the last two words can stay together.",
+    "source": "Bricolage Grotesque on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Bricolage+Grotesque",
+    "font": "bricolage-grotesque"
+  },
+  {
+    "slug": "font-alfa-slab-one",
+    "title": "Alfa Slab One on a market sign",
+    "topic": "Display",
+    "summary": "Set a short produce name in Alfa Slab One and leave clear space around its heavy serifs before adding a border.",
+    "body": [
+      "The feet on the letters in “Peaches” form a dark horizontal pattern. Alfa Slab One gives even a single word enough weight to hold its own above a crowded market stall.",
+      "Try an open sign first. If you add a frame, leave a strip of daylight between the serifs and the bottom rule. A close border can become an accidental underline at a distance.",
+      "Set the price and selling unit together beneath the name. Lighter lettering there buys room for “per basket” and keeps shoppers from having to guess what the price covers."
+    ],
+    "sample": "Peaches",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Alfa Slab One\", serif; letter-spacing: .015em",
+    "tip": "View the sign in grayscale from the end of an aisle. Check whether the bottom rule appears attached to the word.",
+    "source": "Alfa Slab One on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Alfa+Slab+One",
+    "font": "alfa-slab-one"
+  },
+  {
+    "slug": "font-unbounded",
+    "title": "Unbounded for a conference stage",
+    "topic": "Display",
+    "summary": "Design a stage title around the width of Unbounded and move supporting information outside the area a speaker might cover.",
+    "body": [
+      "Set “Open Lab” in Unbounded. Its letters spread sideways, giving a very short title enough presence to stretch across a wide screen. A full conference theme can quickly outgrow the same space.",
+      "Choose a break that leaves a complete phrase on each line. Start with the longest phrase and size the title from there, keeping both lines at the same scale.",
+      "Put a speaker’s name high enough to remain visible behind a lectern. If the name is much longer than the event title, use a narrower companion face for that line."
+    ],
+    "sample": "Open Lab",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Unbounded\", sans-serif; letter-spacing: -.02em",
+    "tip": "Cover the lower third of the slide and view it from one side. Check which words an audience member would lose.",
+    "source": "Unbounded on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Unbounded",
+    "font": "unbounded"
+  },
+  {
+    "slug": "font-righteous",
+    "title": "Righteous for a record sleeve",
+    "topic": "Display",
+    "summary": "Use the rounded lettering of Righteous for a short album title and check the result at music library thumbnail size.",
+    "body": [
+      "The rounded W and tilted cross stroke of the e give “Weekend” a recognizable pattern in Righteous. Keep the word in mixed case so the different letter shapes can play off one another.",
+      "Start with the title on a plain square. Bring in the artwork afterward and see where its strongest curves meet the letters. A tangent at the edge of a round letter can distort its outline.",
+      "The artist credit may need a quieter treatment. Leave a clear strip for the name and make a second version of the cover small enough to sit beside a track listing."
+    ],
+    "sample": "Weekend",
+    "before": "font-family: system-ui",
+    "after": "font-family: \"Righteous\", sans-serif; letter-spacing: .005em",
+    "tip": "Shrink the square to the width of a postage stamp. Check whether the three e shapes still read as separate letters.",
+    "source": "Righteous on Google Fonts",
+    "url": "https://fonts.google.com/specimen/Righteous",
+    "font": "righteous"
+  }
+]

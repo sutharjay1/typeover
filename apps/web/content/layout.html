@@ -7,7 +7,9 @@
   <meta name="description" content="{{description}}">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0b100c">
-  <meta property="og:type" content="website">
+  {{head}}
+  <link rel="alternate" type="application/rss+xml" title="Typeover articles" href="https://typeover.sutharjay.com/rss.xml">
+  <meta property="og:site_name" content="Typeover">
   <meta property="og:title" content="{{title}}">
   <meta property="og:description" content="{{description}}">
   <meta property="og:image" content="https://typeover.sutharjay.com/og.png?v=isometric">
@@ -15,6 +17,10 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="An isometric green T with two eyes beside the Typeover wordmark on a dark background">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{title}}">
+  <meta name="twitter:description" content="{{description}}">
+  <meta name="twitter:image" content="https://typeover.sutharjay.com/og.png?v=isometric">
+  <meta name="twitter:creator" content="@sutharjay0">
   <link rel="icon" href="{{base}}favicon.png" type="image/png" sizes="64x64">
   <link rel="icon" href="{{base}}favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="{{base}}apple-touch-icon.png">
@@ -23,6 +29,7 @@
   <script defer src="{{base}}brand.js"></script>
   <script defer src="{{base}}navigation.js"></script>
   {{demoAssets}}
+  {{journalAssets}}
 </head>
 <body>
   <div class="layout">
@@ -35,6 +42,7 @@
         <a class="hit-area" href="{{home}}#overview">Overview</a>
         <a class="hit-area" href="{{home}}#playground">Playground</a>
         <a class="hit-area" href="{{home}}#capture">What gets copied</a>
+        {{articleLink}}
       </nav>
       <a class="github hit-area" href="https://github.com/sutharjay1/typeover">GitHub <span aria-hidden="true">↗</span></a>
     </header>

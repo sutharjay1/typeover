@@ -66,5 +66,8 @@ jobs:
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
 
+      - name: Check article discovery and specimens
+        run: node --test tests/articles.mjs
+
       - name: Run Chromium fixtures
         run: pnpm test:e2e --workers=1

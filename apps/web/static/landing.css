@@ -195,7 +195,7 @@ a {
 main {
   min-inline-size: 0;
   padding-inline: 1px;
-  min-height: max(33rem, 100svh - var(--ruler-height));
+  min-height: max(35rem, 100svh - var(--ruler-height));
 }
 .intro,
 .resource,
@@ -646,7 +646,7 @@ h2 {
   color: var(--ink);
   font-weight: 500;
 }
-@media (max-height: 33rem) {
+@media (max-height: 35rem) {
   .rail-footer,
   .rail {
     position: static;
@@ -668,11 +668,14 @@ h2 {
     padding: 0.8rem 1rem;
     border-bottom: 1px solid var(--line);
   }
-  :where(.rail) nav,
+  :where(.rail) nav {
+    margin: 0 1rem 0 auto;
+  }
+  .rail nav a:not(.articles-link),
   .nav-dot {
     display: none;
   }
-  .rail-footer [aria-current="page"] {
+  :is(.rail, .rail-footer) [aria-current="page"] {
     color: var(--success);
   }
   .rail-footer {
@@ -885,5 +888,12 @@ h2 {
       opacity: 0.25;
       transform: translateY(5px);
     }
+  }
+}
+@media (pointer: coarse) {
+  .rail a,
+  .rail-footer a {
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
   }
 }

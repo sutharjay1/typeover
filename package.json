@@ -15,7 +15,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:e2e": "turbo run build --filter=extension && playwright test",
-    "test:web": "pnpm --filter web build && node --test tests/playground.mjs",
+    "test:web": "pnpm --filter web build && node --test tests/playground.mjs tests/articles.mjs",
     "test:toolbar": "node tests/toolbar/acceptance.mjs",
     "spike:csp": "playwright test --config=playwright.spike.config.ts tests/spikes/font-csp/csp-font-src.spike.spec.ts",
     "spike:catalogue": "node scripts/probe-google-fonts.mjs",

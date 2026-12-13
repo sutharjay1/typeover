@@ -1,0 +1,852 @@
+[
+  {
+    "slug": "css-nested-font-size",
+    "title": "Why nested text keeps shrinking",
+    "topic": "CSS basics",
+    "summary": "Use rem for a size that should stay consistent at every nesting level. Use em when the size should follow its parent.",
+    "body": [
+      "A rule that sets every list to 0.875em looks modest on the first level. Inside another list, the same multiplier runs again. By the third level, a 16px starting size has dropped below 11px.",
+      "Set the outer list to 0.875rem and let nested lists inherit. If a shared rule must target every list, using the same rem value at each level also stops the compounding.",
+      "Keep em for intentional relationships. A pronunciation guide next to a word might always need to be three quarters of the surrounding size, even when the word appears in a larger passage."
+    ],
+    "sample": "Three levels deep",
+    "before": "font-size: 0.67rem",
+    "after": "font-size: 0.875rem",
+    "tip": "Inspect the computed sizes of three nested lists. With a 16px root, 0.875rem should give you 14px at every level.",
+    "source": "MDN · font-size",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-size"
+  },
+  {
+    "slug": "css-unitless-line-height",
+    "title": "What a unitless line height fixes",
+    "topic": "CSS basics",
+    "summary": "A unitless line height passes a multiplier to descendants. Each child calculates its own spacing from its font size.",
+    "body": [
+      "Suppose a parent uses 16px text and a line height of 1.5em. That resolves to 24px on the parent. An unstyled child inherits that length even when its letters grow to 28px.",
+      "Change the parent to line-height 1.5. The parent keeps its 24px rhythm. The larger child inherits the number and calculates a line height of 42px, leaving space between its lines.",
+      "Use the inherited multiplier as a starting point. A large phrase that wraps may benefit from a tighter value of its own, especially when the face has short ascenders and descenders."
+    ],
+    "sample": "High tide\nLow ground",
+    "before": "white-space: pre-line; line-height: 24px",
+    "after": "white-space: pre-line; line-height: 1.5",
+    "tip": "Give one child twice its original font size and watch whether the distance between its baselines doubles too.",
+    "source": "MDN · line-height",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/line-height"
+  },
+  {
+    "slug": "css-weight-numbers",
+    "title": "Choosing a weight between regular and bold",
+    "topic": "CSS basics",
+    "summary": "Request a numeric font weight and check the rendered face. A static family may map several requests to the same file.",
+    "body": [
+      "Regular and bold correspond to 400 and 700. A request for 600 can make a sentence stand out a little less than bold, provided the family includes a semibold weight or a suitable variable range.",
+      "When the only available faces are 400 and 700, a request for 600 generally selects 700. Trying 550 in that same family can produce exactly the same result.",
+      "Start with the weights your page actually loads. Compare a complete sentence at its final size. Fine differences that look convincing in a specimen can disappear in small text on a low resolution display."
+    ],
+    "sample": "A quieter emphasis",
+    "before": "font-weight: 400",
+    "after": "font-weight: 600",
+    "tip": "Switch between 500, 600 and 700 while inspecting the rendered font file. Count how many distinct faces you get.",
+    "source": "MDN · font-weight",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-weight"
+  },
+  {
+    "slug": "css-tracking-capitals",
+    "title": "How much space to add between capitals",
+    "topic": "CSS basics",
+    "summary": "Try a small positive letter spacing on a short run of capitals. Judge the narrowest and widest pairs before increasing it.",
+    "body": [
+      "A line of capitals has a fairly even top edge. In a compact face, repeated upright strokes can bunch together, especially around letters like H, I and N.",
+      "Start with 0.04em and work up in small steps. The em unit keeps the added space proportional to the letters. At 25px, a setting of 0.08em adds two CSS pixels per interval.",
+      "Look at open shapes like A and V as well. If they start to look detached while the vertical strokes still feel crowded, investigate pair kerning before adding more space across the whole run."
+    ],
+    "sample": "NIGHT TRAIN",
+    "before": "letter-spacing: normal",
+    "after": "letter-spacing: 0.08em",
+    "tip": "Compare HILL with WAVE at the same size and spacing. Choose a setting that keeps both words together.",
+    "source": "MDN · letter-spacing",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/letter-spacing"
+  },
+  {
+    "slug": "css-word-gaps",
+    "title": "Adjusting the space between words",
+    "topic": "CSS basics",
+    "summary": "Use word-spacing when words run together but the letters within each word already look right.",
+    "body": [
+      "Each space character has a width supplied by the font. The word-spacing property adds to that width, so a value of zero still leaves the normal gap between words.",
+      "Try adding 0.06em to a sentence with several short words. Their frequent spaces make the difference easy to spot. Increase the value only until you can follow the word boundaries comfortably.",
+      "Recheck the setting after changing fonts. A fallback with wide spaces can turn an adjustment that helped the original face into a series of conspicuous holes across a paragraph."
+    ],
+    "sample": "A day in the sun",
+    "before": "word-spacing: -0.12em",
+    "after": "word-spacing: 0.06em",
+    "tip": "Read a line containing several one-letter words, then narrow the column and check where the last word lands.",
+    "source": "MDN · word-spacing",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/word-spacing"
+  },
+  {
+    "slug": "css-italic-or-oblique",
+    "title": "When to request an italic face",
+    "topic": "CSS basics",
+    "summary": "Request italic for a designed companion face. Inspect letters like a and f to see how the shapes change.",
+    "body": [
+      "A designed italic can redraw whole letters. A two-storey a may become a single flowing curve, and an f can reach below the baseline. These changes affect both texture and width.",
+      "The oblique keyword asks for a slanted style. If the requested style is unavailable, font matching may select another slanted face or the browser may simulate a slope.",
+      "For a passage that switches into italics, make sure the intended file is available. Check the transition back to upright text, where an overhanging final letter can come close to punctuation."
+    ],
+    "sample": "After a few days",
+    "before": "font-family: Georgia, serif; font-style: normal",
+    "after": "font-family: Georgia, serif; font-style: italic",
+    "tip": "Compare the lowercase a and f, then inspect the face name in the browser’s font panel to confirm which file supplied them.",
+    "source": "MDN · font-style",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-style"
+  },
+  {
+    "slug": "css-capitalization",
+    "title": "Why capitalize misses title case",
+    "topic": "CSS basics",
+    "summary": "CSS capitalize changes word initials. Supply the exact wording in your content when names or small words need special treatment.",
+    "body": [
+      "Apply capitalize to the phrase “a walk in the park” and even the short connecting words get capitals. The browser follows word boundaries without consulting a style guide.",
+      "The rest of each word keeps its original case. A name entered in all caps can stay that way, and a deliberately lowercase first letter can lose its intended appearance.",
+      "Write the desired capitalization in the source and use text-transform none where an inherited transformation would override it. Keep the correct language on the document for any transformations you retain."
+    ],
+    "sample": "A Walk in the Park",
+    "before": "text-transform: capitalize",
+    "after": "text-transform: none",
+    "tip": "Try a phrase containing a mixed-case product name and two prepositions. Compare the displayed result with the approved spelling.",
+    "source": "MDN · text-transform",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-transform"
+  },
+  {
+    "slug": "css-underline-weight",
+    "title": "Matching underline thickness to the letters",
+    "topic": "CSS basics",
+    "summary": "Choose an underline thickness in em when the line should scale with the type. Check thin strokes and small sizes together.",
+    "body": [
+      "A fixed underline can almost disappear under large lettering and look heavy under small text. A proportional thickness keeps a more consistent relationship as the letters change size.",
+      "Try 0.06em under a regular weight, then inspect it against the thinnest visible strokes. A very fine line may round to a device pixel, so small adjustments can look identical.",
+      "If the font supplies useful underline metrics, compare the from-font keyword. It lets the browser use the thickness chosen by the type designer when that information is available."
+    ],
+    "sample": "River crossing",
+    "before": "text-decoration: underline; text-decoration-thickness: 0.18em",
+    "after": "text-decoration: underline; text-decoration-thickness: 0.06em",
+    "tip": "Render a phrase at 16px and 32px on the same screen. Look for a line that survives at both sizes.",
+    "source": "MDN · text-decoration-thickness",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-decoration-thickness"
+  },
+  {
+    "slug": "css-underline-distance",
+    "title": "Moving an underline clear of descenders",
+    "topic": "CSS basics",
+    "summary": "Increase text-underline-offset to open a gap under the baseline while keeping the underline attached to its text.",
+    "body": [
+      "The tails of g, p and y can crowd an underline. Browsers often leave small gaps where the line would cross the ink, and those gaps can break a short underline into fragments.",
+      "Try an offset around 0.15em while keeping the thickness constant. Compare the length of the visible segments and check whether the line still feels connected to the word above it.",
+      "An offset changes the painted position of the underline. It leaves the spacing between text lines alone, so a generous offset can put the line uncomfortably close to the next row."
+    ],
+    "sample": "Flying by night",
+    "before": "text-decoration: underline; text-underline-offset: 0",
+    "after": "text-decoration: underline; text-underline-offset: 0.22em",
+    "tip": "Underline “pay by Friday” in the middle of a paragraph. Check the tails above the line and the tallest capitals below it.",
+    "source": "MDN · text-underline-offset",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-underline-offset"
+  },
+  {
+    "slug": "css-font-shorthand",
+    "title": "Why a font shorthand erased your styles",
+    "topic": "CSS basics",
+    "summary": "The font shorthand resets omitted font properties. Change a single longhand when you need to preserve the rest of a text style.",
+    "body": [
+      "A passage starts in bold italic with generous leading. A later rule sets font to 24px Georgia. The typeface changes, the letters stand upright and the spacing between lines changes too.",
+      "The shorthand supplies defaults for omitted properties, including weight, style and line height. A complete declaration can include italic, 700 and 24px/1.4 before the family name to specify each choice.",
+      "For a rule whose only job is changing the family, use font-family. This leaves the existing size, weight and leading in the cascade and makes the rule easier to override locally."
+    ],
+    "sample": "Still in motion",
+    "before": "font: 24px Georgia, serif",
+    "after": "font: italic 700 24px/1.4 Georgia, serif",
+    "tip": "Disable the shorthand in developer tools and look for multiple computed values changing together. Restore each one you intended to keep.",
+    "source": "MDN · font",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font"
+  },
+  {
+    "slug": "css-fluid-size",
+    "title": "Building a fluid type size with clamp()",
+    "topic": "Responsive type",
+    "summary": "Choose two readable endpoint sizes, then use a mix of rem and vw to move between them as the viewport changes.",
+    "body": [
+      "For a short opening line, try a minimum of 1rem and a maximum of 2rem. With a 16px root, those endpoints correspond to 16px and 32px.",
+      "A middle expression of 0.75rem + 2vw evaluates to 20px at a viewport width of 400px and 28px at 800px. The minimum and maximum take over outside the useful range.",
+      "Choose the endpoints with the actual wording in place. If a single extra word sends the last line over the edge, adjust the growth rate or the available width before reducing the minimum."
+    ],
+    "sample": "Along the coast",
+    "before": "font-size: 1rem",
+    "after": "font-size: clamp(1rem, 0.75rem + 2vw, 2rem)",
+    "tip": "With a 16px root, inspect the computed size at widths of 400px, 800px and 1200px. Expect 20px, 28px and 32px.",
+    "source": "MDN · clamp()",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/clamp"
+  },
+  {
+    "slug": "css-viewport-zoom",
+    "title": "Why viewport text barely grows at zoom",
+    "topic": "Responsive type",
+    "summary": "Combine a font-relative base with a small viewport contribution. Check enlargement at several widths because zoom also changes the CSS viewport.",
+    "body": [
+      "At a desktop width of 1000 CSS pixels, 2vw gives you 20px text. Zooming in can halve the available CSS width, which also halves the computed font size and offsets the visual enlargement.",
+      "A value like 1rem + 0.5vw inside calc puts more of the size under the control of the root font. Only the smaller viewport contribution contracts as the viewport narrows.",
+      "Mixed units can still limit enlargement. For sustained reading, try a plain rem size if the fluid version grows too slowly. Check the rendered letters as well as the number in developer tools."
+    ],
+    "sample": "Closer to home",
+    "before": "font-size: min(2vw, 1.75rem)",
+    "after": "font-size: calc(1rem + 0.5vw)",
+    "tip": "Capture the same word at normal and doubled browser zoom. Compare its visible height with a nearby word sized entirely in rem.",
+    "source": "MDN · CSS lengths",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/length"
+  },
+  {
+    "slug": "css-container-type",
+    "title": "Sizing text to its column with cqi",
+    "topic": "Responsive type",
+    "summary": "Give the parent an inline-size containment context, then use cqi on a descendant to scale letters with the space they occupy.",
+    "body": [
+      "Two passages can share a viewport while occupying very different widths. A viewport unit gives both the same size contribution, even if one passage sits in a narrow column alongside the other.",
+      "Set container-type to inline-size on a wrapper whose width comes from the layout. Each cqi unit on the text inside represents one percent of the nearest eligible container’s inline size.",
+      "Keep a rem minimum and maximum around the fluid value. Without a suitable ancestor, container units fall back to small viewport units, which can make a missing wrapper easy to overlook."
+    ],
+    "sample": "Local weather",
+    "before": "font-size: 1rem",
+    "after": "font-size: clamp(1rem, 0.9rem + 2cqi, 2rem)",
+    "tip": "Place the same line in wrappers of 300px and 600px. The 2cqi contribution should change from 6px to 12px without resizing the browser.",
+    "source": "MDN · Container queries",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries"
+  },
+  {
+    "slug": "css-line-length",
+    "title": "Setting a reading width in ch",
+    "topic": "Responsive type",
+    "summary": "Use a maximum inline size in ch to limit long lines while allowing the text to fill narrower spaces.",
+    "body": [
+      "A wide monitor can turn a paragraph into a few very long lines. Try max-inline-size of 60ch on the text block, then adjust after reading a full paragraph at your chosen size.",
+      "In horizontal text, one ch usually measures the advance width of the font’s zero. A run of lowercase i characters fits very differently from a run of capital W characters.",
+      "Treat the number as a convenient starting point. A family change can alter both the zero width and the average width of the letters in your text, shifting the line breaks twice over."
+    ],
+    "sample": "A little wind over open water",
+    "before": "font-size: 20px; max-inline-size: 10ch",
+    "after": "font-size: 20px; max-inline-size: 18ch",
+    "tip": "Swap a sentence full of narrow letters for one with several wide capitals. Count the characters that actually fit on the first line.",
+    "source": "MDN · CSS lengths",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/length"
+  },
+  {
+    "slug": "css-balanced-lines",
+    "title": "Balancing a short phrase across lines",
+    "topic": "Responsive type",
+    "summary": "Use text-wrap balance to redistribute words across a few lines when the last line feels stranded.",
+    "body": [
+      "Ordinary wrapping puts as many words as it can on the first line. A short phrase can end up with one small word below a nearly full row.",
+      "Balance asks the browser to search for a more even set of breaks. The text block keeps its allotted width, so a background or border still extends across the original box.",
+      "Reserve balancing for short passages. Browsers limit how many lines they will balance, and an unusually long word can leave very few useful break points even in a two-line phrase."
+    ],
+    "sample": "A long walk to the sea",
+    "before": "font-size: 20px; max-inline-size: 16ch; text-wrap: wrap",
+    "after": "font-size: 20px; max-inline-size: 16ch; text-wrap: balance",
+    "tip": "Drag the edge of the text block through the point where a third line appears. Watch how the first line gives up words.",
+    "source": "MDN · text-wrap-style",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-wrap-style"
+  },
+  {
+    "slug": "css-long-strings",
+    "title": "Keeping long identifiers inside a column",
+    "topic": "Responsive type",
+    "summary": "Apply overflow-wrap anywhere to preserve ordinary word boundaries until an unbroken string would exceed the available space.",
+    "body": [
+      "A project identifier or long domain can be wider than the narrowest version of a page. Even a single unbroken string can force a flexible column beyond its intended size.",
+      "The anywhere value gives the browser permission to break that string when needed. Those opportunities also count when the browser calculates the minimum content width, which can help a flexible layout shrink.",
+      "Check that wrapping is enabled on the element. An inherited white-space value of nowrap can prevent the emergency breaks from appearing, even when overflow-wrap has the value you expect."
+    ],
+    "sample": "Open archiveindex2026",
+    "before": "font-size: 18px; max-inline-size: 12ch; overflow-wrap: normal; overflow: hidden",
+    "after": "font-size: 18px; max-inline-size: 12ch; overflow-wrap: anywhere",
+    "tip": "Put a long identifier between two ordinary words. Narrow the column until the identifier breaks and check that the other words stay intact.",
+    "source": "MDN · overflow-wrap",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overflow-wrap"
+  },
+  {
+    "slug": "css-soft-hyphens",
+    "title": "Giving a long word a preferred break",
+    "topic": "Responsive type",
+    "summary": "Insert a soft hyphen at an acceptable break and use manual hyphenation. The mark stays hidden when the word fits on one line.",
+    "body": [
+      "An unusual compound can extend past the edge of a narrow column. Enable wrapping first, then suggest a break inside the word without adding a permanent dash.",
+      "Place the Unicode character U+00AD at the approved division. With hyphens set to manual, the browser can display a hyphen there when it takes that break and hide it at wider widths.",
+      "For long passages, consider automatic hyphenation with the correct language declared in HTML. Browser dictionaries vary, so review names and specialized terms separately if a particular division would be distracting."
+    ],
+    "sample": "weather­proof",
+    "before": "font-size: 20px; max-inline-size: 9ch; white-space: nowrap; overflow: hidden; hyphens: none",
+    "after": "font-size: 20px; max-inline-size: 9ch; white-space: normal; hyphens: manual",
+    "tip": "Expand the column until the entire word fits. The hyphen should disappear and the two parts should meet without an extra gap.",
+    "source": "MDN · hyphens",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/hyphens"
+  },
+  {
+    "slug": "css-root-preferences",
+    "title": "Respecting a larger default font size",
+    "topic": "Responsive type",
+    "summary": "Keep the root size tied to the browser default so rem-based text follows the reader’s preferred starting size.",
+    "body": [
+      "A stylesheet that fixes the root at 16px gives every rem a fixed reference. Someone who chose a larger default for ordinary pages can still receive your original text size.",
+      "Leave the root alone or set it to 100%. Now a passage sized at 1.125rem computes to 18px with a 16px default and 22.5px with a 20px default.",
+      "Inspect the surrounding layout as the letters grow. Fixed heights and tightly constrained columns can cut off a perfectly reasonable increase in text size even when the typography itself responds correctly."
+    ],
+    "sample": "A personal scale",
+    "before": "font-size: 16px",
+    "after": "font-size: 1.125rem",
+    "tip": "Change the browser’s default font size while keeping page zoom at 100%. Reload and compare the computed root size with your new setting.",
+    "source": "MDN · font-size",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-size"
+  },
+  {
+    "slug": "css-scalable-tracking",
+    "title": "Keeping tracking proportional as type grows",
+    "topic": "Responsive type",
+    "summary": "Express tracking in em when a fixed pixel gap looks loose on small text and vanishes at large sizes.",
+    "body": [
+      "Two extra pixels between letters take up one eighth of a 16px type size. At 40px, the same gap represents just one twentieth. A fluid size can expose both extremes in a single line.",
+      "Choose a size where the spacing feels right and divide the added gap by that size. For example, a single pixel at 20px gives a starting value of 0.05em.",
+      "Put the rule on the element whose size changes. Descendants can inherit an already computed spacing length, so setting tracking on a distant ancestor may keep the gap fixed as the letters grow."
+    ],
+    "sample": "HIGH WATER",
+    "before": "font-size: 20px; letter-spacing: 3px",
+    "after": "font-size: 20px; letter-spacing: 0.05em",
+    "tip": "Compare the computed spacing at 20px and 40px. A local value of 0.05em should resolve to 1px and 2px respectively.",
+    "source": "MDN · letter-spacing",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/letter-spacing"
+  },
+  {
+    "slug": "css-line-based-spacing",
+    "title": "Spacing passages with the lh unit",
+    "topic": "Responsive type",
+    "summary": "Use lh for space that should follow the local line height as text size or leading changes.",
+    "body": [
+      "A fixed gap between passages can look generous on a phone and almost disappear when the surrounding text grows. A line-based measurement keeps the pause related to the rhythm of the text.",
+      "Try padding-block-start of 0.5lh on a passage. A computed line height of 24px gives a 12px inset. Increase the line height to 36px and the inset becomes 18px.",
+      "The unit follows the element’s computed line height. An unusually tall inline image can still stretch an individual line beyond that measurement, so use ordinary text when establishing the rhythm."
+    ],
+    "sample": "The next passage",
+    "before": "line-height: 1.4; padding-block-start: 2px",
+    "after": "line-height: 1.4; padding-block-start: 0.5lh",
+    "tip": "Change only line-height from 1.2 to 1.8 and inspect the top padding. The inset should grow by half.",
+    "source": "MDN · CSS lengths",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/length"
+  },
+  {
+    "slug": "css-pair-kerning",
+    "title": "Closing uneven gaps with font kerning",
+    "topic": "Font features",
+    "summary": "Try font-kerning normal when a few letter pairs look too far apart. It asks the browser to use the font’s pair adjustments.",
+    "body": [
+      "The diagonal sides of A and V leave a wedge of white between them. A font can tuck these letters closer together while leaving unrelated pairs at their ordinary spacing.",
+      "Compare normal with none on a word containing several diagonals. The auto setting leaves the decision to the browser, which may treat small text differently from a large display size.",
+      "If the pair stays put, inspect the active font and its kerning data. A blanket reduction in letter spacing can squeeze every other pair just to fix one awkward gap."
+    ],
+    "sample": "AVATAR To Wa",
+    "before": "font-kerning: none",
+    "after": "font-kerning: normal",
+    "tip": "Compare the distance inside AV with the distance inside HH. Watch which pair moves when you toggle kerning.",
+    "source": "MDN · font-kerning",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-kerning"
+  },
+  {
+    "slug": "css-common-ligatures",
+    "title": "Checking how fi and fl join",
+    "topic": "Font features",
+    "summary": "Compare common ligatures on and off in words containing fi or fl. The result depends on the glyphs available in the face.",
+    "body": [
+      "In some designs the top of an f reaches into the dot of a following i. A ligature replaces that pair with a drawing that resolves the collision while preserving the underlying characters.",
+      "Use common-ligatures to request the usual joins and no-common-ligatures to isolate their effect. Keep letter spacing at normal during the comparison because extra tracking can suppress optional joins.",
+      "A system face may lack these substitutions entirely. If the words look identical, try a face with documented Latin ligatures and check which font actually rendered the letters."
+    ],
+    "sample": "office file",
+    "before": "font-family: Baskerville, \"DejaVu Serif\", serif; font-variant-ligatures: no-common-ligatures",
+    "after": "font-family: Baskerville, \"DejaVu Serif\", serif; font-variant-ligatures: common-ligatures",
+    "tip": "Enlarge “office file” and look directly above the i. Check whether its dot remains separate from the cross stroke of the f.",
+    "source": "MDN · font-variant-ligatures",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-variant-ligatures"
+  },
+  {
+    "slug": "css-equal-digit-widths",
+    "title": "Making digits occupy equal widths",
+    "topic": "Font features",
+    "summary": "Request tabular numerals when changing digits should leave neighboring text in place. Verify the feature with repeated ones and eights.",
+    "body": [
+      "In a proportional set of figures, a one often takes less space than an eight. A fixed count of digits can therefore produce a different total width every time the value changes.",
+      "The tabular-nums keyword asks for digits with a common advance width. Letters retain their usual proportions, so you can keep the same family for surrounding words and numbers.",
+      "Equal digit widths still leave punctuation and signs to consider. To compare decimal values visually, keep the same precision and account for any minus signs or grouping separators."
+    ],
+    "sample": "1111\n8888",
+    "before": "white-space: pre-line; font-variant-numeric: proportional-nums",
+    "after": "white-space: pre-line; font-variant-numeric: tabular-nums",
+    "tip": "Set 1111 and 8888 on separate lines with the same starting edge. Their right edges should line up when tabular figures are active.",
+    "source": "MDN · font-variant-numeric",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-variant-numeric"
+  },
+  {
+    "slug": "css-fraction-forms",
+    "title": "Turning 3/4 into a compact fraction",
+    "topic": "Font features",
+    "summary": "Apply diagonal-fractions to a fraction alone. A supporting font can raise the numerator and lower the denominator around a diagonal stroke.",
+    "body": [
+      "A recipe might contain both a quantity and a date. Applying fraction formatting to the whole line risks changing any sequence of digits separated by a slash, including part of the date.",
+      "Wrap only the fractional part in a span and give that span the diagonal-fractions value. Keep the whole number outside when you write a mixed quantity such as two and three quarters.",
+      "Use ordinary digits and a slash as the underlying text. They remain readable when the font lacks the feature, and a reader can still search for the original sequence."
+    ],
+    "sample": "3/4   11/16",
+    "before": "font-variant-numeric: normal",
+    "after": "font-variant-numeric: diagonal-fractions",
+    "tip": "Try 3/4 and 11/16 in the same face. Look for a consistent numerator height when the fraction contains more digits.",
+    "source": "MDN · font-variant-numeric",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-variant-numeric"
+  },
+  {
+    "slug": "css-small-capitals",
+    "title": "Preserving initials in small capitals",
+    "topic": "Font features",
+    "summary": "Use small-caps on mixed-case text to keep full-height initials and turn the remaining lowercase letters into smaller capital forms.",
+    "body": [
+      "A name set entirely in capitals loses the distinction between its initial letters and the rest. Starting with the ordinary mixed-case spelling gives the font a useful distinction to work with.",
+      "The small-caps value requests smaller capital forms for lowercase characters. Existing uppercase letters keep their full height. Use all-small-caps when even the initials should share the smaller size.",
+      "Some browsers approximate missing small capitals by shrinking uppercase letters. Compare the weight of the smaller strokes against the initials, especially in faces with a strong contrast between thick and thin lines."
+    ],
+    "sample": "North Sea",
+    "before": "font-variant-caps: normal",
+    "after": "font-variant-caps: small-caps",
+    "tip": "Switch the source between “North Sea” and “NORTH SEA”. The second spelling should keep its full-height letters under small-caps.",
+    "source": "MDN · font-variant-caps",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-variant-caps"
+  },
+  {
+    "slug": "css-contextual-forms",
+    "title": "Finding punctuation that changes with context",
+    "topic": "Font features",
+    "summary": "Toggle contextual alternates to see whether the font redraws punctuation or letters in response to their neighbors.",
+    "body": [
+      "A colon between two digits can look slightly low if its dots were drawn to fit lowercase letters. Some fonts provide an alternate colon centered against the height of numerals.",
+      "Compare contextual and no-contextual on a time written with four digits. These values control the contextual alternates feature. They leave the ordinary ligature setting available for a separate decision.",
+      "The exact substitutions come from the font. A face may adjust mathematical symbols, repeated letters or punctuation, while another offers no contextual alternates for the same sequence."
+    ],
+    "sample": "12:48   a:b",
+    "before": "font-variant-ligatures: no-contextual",
+    "after": "font-variant-ligatures: contextual",
+    "tip": "Compare a colon surrounded by digits with one surrounded by letters. Look at the vertical center of the dots in each setting.",
+    "source": "MDN · font-variant-ligatures",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-variant-ligatures"
+  },
+  {
+    "slug": "css-weight-axis",
+    "title": "When font-weight appears to stop working",
+    "topic": "Font features",
+    "summary": "Check for a low-level wght setting if changing font-weight has no visible effect on a variable font.",
+    "body": [
+      "A variable face can expose a continuous weight range through font-weight. A low-level variation setting targeting the same axis can override that selection, even if the weight rule appears later.",
+      "Inspect font-variation-settings on the element and its ancestors. A value targeting wght may have arrived through inheritance from a previous experiment, leaving even a strong weight request looking thin.",
+      "Remove the redundant axis setting and keep font-weight as the control. If the declaration also sets custom axes, preserve those entries when editing it so their effects survive the change."
+    ],
+    "sample": "Variable weight",
+    "before": "font-weight: 750; font-variation-settings: \"wght\" 350",
+    "after": "font-weight: 750; font-variation-settings: normal",
+    "tip": "Try weights of 350 and 750 after clearing wght. If they still look alike, check the weight range declared on the loaded face.",
+    "source": "MDN · font-variation-settings",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-variation-settings"
+  },
+  {
+    "slug": "css-superscript-forms",
+    "title": "Choosing glyphs for a superscript",
+    "topic": "Font features",
+    "summary": "Use font-variant-position super on an isolated exponent to request smaller raised glyphs while keeping the original baseline.",
+    "body": [
+      "A superscript made by shrinking an ordinary number can look too light next to its base. A designed superscript can use sturdier strokes and a different balance of width and height.",
+      "Keep the semantic superscript element in your markup. When applying the font feature, check the browser’s default vertical alignment and font size so the number avoids being raised or reduced twice.",
+      "Missing characters matter here. If a face lacks a superscript form for one character in the run, the browser can synthesize the whole run to keep its appearance consistent."
+    ],
+    "sample": "23",
+    "before": "font-family: system-ui; font-variant-position: normal",
+    "after": "font-family: system-ui; font-variant-position: super",
+    "tip": "Compare the same exponent in two system fonts. If the samples look identical, verify support for the feature and the selected font’s raised figures.",
+    "source": "MDN · font-variant-position",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-variant-position"
+  },
+  {
+    "slug": "css-feature-tags",
+    "title": "Reading a four-letter OpenType tag",
+    "topic": "Font features",
+    "summary": "Use font-feature-settings for a specific OpenType feature that lacks a convenient CSS property. Check the exact four-character tag first.",
+    "body": [
+      "A font’s feature list can include separate drawings for numerators and denominators. Turning on the numr tag lets you inspect the numerator drawings independently of a slash or a denominator.",
+      "Write the tag as a quoted string with an optional numeric value. A value of one enables it and zero disables it. A malformed tag can invalidate the entire declaration.",
+      "Use this narrow control when examining the glyphs themselves. For a complete fraction in ordinary content, diagonal-fractions lets the font handle the relationship between its two parts automatically."
+    ],
+    "sample": "123 456",
+    "before": "font-feature-settings: \"numr\" 0",
+    "after": "font-feature-settings: \"numr\" 1",
+    "tip": "Compare the same three digits with numr and dnom. Check their height and position against the baseline of ordinary numbers.",
+    "source": "MDN · font-feature-settings",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-feature-settings"
+  },
+  {
+    "slug": "css-synthetic-caps",
+    "title": "Spotting simulated small capitals",
+    "topic": "Font features",
+    "summary": "Disable small-cap synthesis during a font audit to learn whether the browser is drawing substitutes for missing glyphs.",
+    "body": [
+      "A line can appear to have small capitals even when the active font file contains no dedicated small-cap drawings. The browser may scale down its ordinary capitals to approximate the effect.",
+      "Keep font-variant-caps set to small-caps and switch font-synthesis-small-caps to none in a supporting browser. If the lowercase letters return, the earlier capital forms were being synthesized.",
+      "If the setting has no visible effect, verify browser support before concluding that the face has designed small capitals. Check the exact font file shipped to the page, including any subsetting."
+    ],
+    "sample": "Summer Fields",
+    "before": "font-variant-caps: small-caps; font-synthesis-small-caps: auto",
+    "after": "font-variant-caps: small-caps; font-synthesis-small-caps: none",
+    "tip": "Compare the small letters in “Summer” with the initial S. Look for a sudden change in stroke weight when synthesis is allowed.",
+    "source": "MDN · font-synthesis-small-caps",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-synthesis-small-caps"
+  },
+  {
+    "slug": "css-fallback-stack",
+    "title": "Choosing the last font in a stack",
+    "topic": "Web fonts",
+    "summary": "End a font stack with an unquoted generic family that preserves the basic character of the text when named faces are unavailable.",
+    "body": [
+      "A page can reach a reader before its web font does. The browser works through the family list in order, so the final choice matters even on a page that usually loads quickly.",
+      "For text that relies on fixed character positions, keep monospace as the last option. A generic serif or sans-serif can be a reasonable choice for prose but can disrupt alignment in character-based diagrams.",
+      "Generic names are CSS keywords. Quoting monospace asks for a family literally named Monospace, which loses the intended generic fallback. Quote specific names with spaces to keep the distinction clear."
+    ],
+    "sample": "iiiiiiii\nmmmmmmmm",
+    "before": "font-family: sans-serif",
+    "after": "font-family: monospace",
+    "tip": "Block the font request, reload and compare rows of i and m characters. In a fixed-width fallback the two rows should finish together.",
+    "source": "MDN · font-family",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-family"
+  },
+  {
+    "slug": "css-fallback-x-height",
+    "title": "Matching lowercase height across fallback fonts",
+    "topic": "Web fonts",
+    "summary": "Set font-size-adjust to a target x-height ratio when a fallback looks substantially smaller at the same nominal size.",
+    "body": [
+      "Two faces set at 24px may have very different lowercase heights. If the backup face has a low x-height, the entire passage can appear to shrink while the web font loads.",
+      "Divide the preferred face’s x-height by its em size. A 12px x-height at 24px gives a target ratio of 0.5. Apply that number as font-size-adjust on the text.",
+      "The adjustment changes the rendered size of any face whose ratio differs from the target. Inspect capitals, accents and line endings afterward, because matching lowercase height can increase their reach."
+    ],
+    "sample": "examine EX",
+    "before": "font-family: Georgia, serif; font-size-adjust: none",
+    "after": "font-family: Georgia, serif; font-size-adjust: 0.56",
+    "tip": "Compare “examine” with “EXAMINE” during a blocked font request. Look for improved lowercase consistency without capitals colliding with the line above.",
+    "source": "MDN · font-size-adjust",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-size-adjust"
+  },
+  {
+    "slug": "css-fallback-width",
+    "title": "Reducing line changes during a font swap",
+    "topic": "Web fonts",
+    "summary": "Measure the same text in both fonts and use the size-adjust descriptor on a fallback face to bring their widths closer.",
+    "body": [
+      "A paragraph that gains a line during a font swap pushes everything below it downward. Compare the widths of a representative unwrapped sentence in the primary and fallback faces at the same size.",
+      "If the primary measures 450px and the fallback measures 500px, start with 90% for size-adjust inside the fallback’s @font-face rule. Give that local fallback its own family name in your stack.",
+      "The example previews the scale change with ordinary font sizes. The real descriptor scales the selected face’s outlines and metrics, leaving the CSS font size available for the rest of the layout."
+    ],
+    "sample": "Wind from the west",
+    "before": "font-family: Georgia, serif; font-size: 25px",
+    "after": "font-family: Georgia, serif; font-size: 22.5px",
+    "tip": "Repeat the width measurement with a sentence full of capitals and one full of lowercase letters. Look for a useful compromise between the two ratios.",
+    "source": "MDN · size-adjust",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@font-face/size-adjust"
+  },
+  {
+    "slug": "css-variable-range",
+    "title": "Declaring the weight range of a web font",
+    "topic": "Web fonts",
+    "summary": "Declare the supported weight range in @font-face so the browser can match intermediate requests to a variable file.",
+    "body": [
+      "A variable font can contain many weights in a single download. The font-weight descriptor in the face rule tells the browser which part of that range is available to the page.",
+      "For a file spanning 300 through 800, write both numbers separated by a space in the descriptor. On the text itself, request one value such as 550.",
+      "Read the actual axis bounds before copying a range from another project. Declaring a wider interval cannot add missing designs to the file, and declaring a narrow one can restrict usable variations."
+    ],
+    "sample": "Three weights",
+    "before": "font-weight: 350",
+    "after": "font-weight: 750",
+    "tip": "Try 350, 550 and 750 on the same word. Verify that one file supplies three distinct weights without extra downloads.",
+    "source": "MDN · Font weight descriptor",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@font-face/font-weight"
+  },
+  {
+    "slug": "css-italic-source",
+    "title": "Pairing a web font with its italic file",
+    "topic": "Web fonts",
+    "summary": "Register the upright and italic files under one family name, then distinguish them with the font-style descriptor in each face rule.",
+    "body": [
+      "A separate italic download needs its own @font-face rule. Reuse the upright family name and weight, point the source to the italic file and set the style descriptor to italic.",
+      "Now an italic request on a phrase can select the companion drawing while the surrounding text keeps its family. A separately named italic family would require another family switch in the content styles.",
+      "If the letters still look mechanically tilted, inspect the file request and the selected face. A mismatched weight or an omitted style descriptor can leave the intended italic unused."
+    ],
+    "sample": "A different voice",
+    "before": "font-family: Georgia, serif; font-style: normal",
+    "after": "font-family: Georgia, serif; font-style: italic; font-synthesis: none",
+    "tip": "Temporarily disable style synthesis and reload an italic passage. Confirm that the italic file loads and the letters retain their intended slope.",
+    "source": "MDN · Font style descriptor",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@font-face/font-style"
+  },
+  {
+    "slug": "css-swap-timing",
+    "title": "What readers see with font-display swap",
+    "topic": "Web fonts",
+    "summary": "Set font-display to swap inside the face rule for a brief initial block followed by fallback text that can change when the font arrives.",
+    "body": [
+      "On a slow connection, a reader may spend several seconds with the fallback. The example shows two possible appearances of one phrase so you can compare their widths before testing the actual download.",
+      "The swap value keeps the replacement window open after its very short blocking period. Even when the primary font arrives late, the browser can replace text the reader has already started reading.",
+      "If a late change is disruptive, compare fallback or optional on the face rule. These values shorten or remove the swap window, so a visit can finish entirely in the fallback."
+    ],
+    "sample": "Across the valley",
+    "before": "font-family: Georgia, serif",
+    "after": "font-family: Inter, sans-serif",
+    "tip": "Disable caching and throttle the connection before reloading. Note when text first appears and whether the last word moves when the font arrives.",
+    "source": "MDN · font-display",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@font-face/font-display"
+  },
+  {
+    "slug": "css-unicode-subsets",
+    "title": "Why a single character loads another font",
+    "topic": "Web fonts",
+    "summary": "Check unicode-range alongside the file’s actual glyph coverage when one symbol triggers an unexpected download or a visibly different shape.",
+    "body": [
+      "A web font can be split into several files under one family name. Each face rule can advertise the character ranges its file is intended to cover, letting the browser skip unnecessary downloads.",
+      "A single character inside an advertised range can trigger a request for that file. A quotation mark, currency symbol or accented letter can therefore change the network activity of an otherwise familiar paragraph.",
+      "The range declaration limits eligibility. The file still needs to contain the glyph. The example compares the same short string in two families so you can inspect its punctuation and accent shapes."
+    ],
+    "sample": "Café £20 – €24",
+    "before": "font-family: Georgia, serif",
+    "after": "font-family: Inter, sans-serif",
+    "tip": "Reload a plain line with caching disabled, then add one accented character. Inspect both the new font requests and the face actually used for that character.",
+    "source": "MDN · unicode-range",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@font-face/unicode-range"
+  },
+  {
+    "slug": "css-local-source",
+    "title": "Why a font looks different on one machine",
+    "topic": "Web fonts",
+    "summary": "Inspect local() entries in a face’s source list. A matching installed font can take priority over the web file you expected to see.",
+    "body": [
+      "A source list is ordered. When a local entry comes first and the browser can use the installed face, it can satisfy the request without downloading the following file.",
+      "An installed copy may come from a different release, with revised spacing or different character coverage. The two stacks here illustrate how changing the first available face can change a familiar phrase.",
+      "When a particular web build matters, compare a version of the rule that references only the hosted source. Check the rendered font information as well as the presence of a network request."
+    ],
+    "sample": "Version 2.10",
+    "before": "font-family: Georgia, Inter, sans-serif",
+    "after": "font-family: Inter, sans-serif",
+    "tip": "Test on machines with and without the local face installed. Clear the browser cache and compare both the file requests and the final line endings.",
+    "source": "MDN · Font source descriptor",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@font-face/src"
+  },
+  {
+    "slug": "css-synthetic-bold",
+    "title": "Detecting a missing bold web font",
+    "topic": "Web fonts",
+    "summary": "Disable weight synthesis temporarily and inspect a bold passage. A sudden loss of emphasis can reveal a missing weight in the font stack.",
+    "body": [
+      "Browsers can thicken a regular drawing when a requested bold face is unavailable. That imitation can fill small counters or make the joins in letters like m appear unusually dark.",
+      "Keep the weight request in place and set font-synthesis-weight to none on a test passage. If the strokes become regular, verify that the intended file loads and its declared weight matches the request.",
+      "The example shows the contrast a real bold face can supply. Once the file is available, compare the letters again with synthesis enabled and disabled to confirm that the bold drawing survives."
+    ],
+    "sample": "Remember me",
+    "before": "font-weight: 400; font-synthesis-weight: none",
+    "after": "font-weight: 700; font-synthesis-weight: none",
+    "tip": "Block just the bold file and watch the inside of an e. Restore the file and check whether the counter opens while the stroke stays heavy.",
+    "source": "MDN · font-synthesis",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-synthesis"
+  },
+  {
+    "slug": "css-vertical-metrics",
+    "title": "Tracking a baseline jump during font loading",
+    "topic": "Web fonts",
+    "summary": "When the words stay on the same lines but move vertically during loading, compare the ascent and descent metrics of the two faces.",
+    "body": [
+      "A fixed line height can keep the text block at exactly the same height while the baseline shifts inside it. The browser distributes space around each font’s ascent and descent.",
+      "Compare the primary and fallback at equal line heights, as in the sample. Look at the bottom of a flat capital and the lowest part of a descending letter separately.",
+      "For a measured correction, register a dedicated fallback face and test ascent-override and descent-override there. Base the percentages on the primary font’s metrics and account for any scaling already applied to the fallback."
+    ],
+    "sample": "Hills and valleys",
+    "before": "font-family: Georgia, serif; line-height: 1.5",
+    "after": "font-family: Inter, sans-serif; line-height: 1.5",
+    "tip": "Record the swap against a fixed horizontal guide. If the line count stays constant, measure the movement of the baseline before changing the paragraph’s leading.",
+    "source": "MDN · ascent-override",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@font-face/ascent-override"
+  },
+  {
+    "slug": "css-preserve-breaks",
+    "title": "Preserving line breaks in plain text",
+    "topic": "Text layout",
+    "summary": "Choose pre-line when authored line breaks matter but extra spaces can collapse. Use pre-wrap when indentation also matters.",
+    "body": [
+      "An address stored as plain text may arrive with a newline between the street and the town. Under normal white-space rules, an English address can appear as a single continuous line.",
+      "Apply pre-line to preserve the explicit breaks while allowing long lines to wrap to the available width. Runs of ordinary spaces collapse, which can clean up text pasted from a form.",
+      "Choose pre-wrap for passages where a few spaces at the beginning of a line carry meaning. Check the source for unintended indentation because the browser can now display those spaces too."
+    ],
+    "sample": "14 Meadow Lane\nWest Hill",
+    "before": "white-space: normal",
+    "after": "white-space: pre-line",
+    "tip": "Paste an address containing two spaces before the town and a newline before the postcode. Compare which parts survive each white-space setting.",
+    "source": "MDN · white-space",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/white-space"
+  },
+  {
+    "slug": "css-tab-width",
+    "title": "Setting tab stops for plain text",
+    "topic": "Text layout",
+    "summary": "Use tab-size with preserved whitespace to choose the distance between tab stops. Keep a monospace face when columns must line up.",
+    "body": [
+      "A tab advances to the next stop. It can appear wide after a single letter and narrow after a longer word, even when both lines reach exactly the same position.",
+      "A numeric tab-size of four sets the interval to four space advances. A monospace face makes that interval easy to predict, especially when several short lines share the same indentation.",
+      "Check that the source contains actual tab characters. A text editor can replace them with spaces, and ordinary whitespace collapsing can remove the effect before the browser calculates the stops."
+    ],
+    "sample": "A\t12\nMay\t18",
+    "before": "white-space: pre-wrap; font-family: monospace; tab-size: 8",
+    "after": "white-space: pre-wrap; font-family: monospace; tab-size: 4",
+    "tip": "Put a tab after a one-letter word and another after a three-letter word on a new line. Check where the following numbers begin.",
+    "source": "MDN · tab-size",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/tab-size"
+  },
+  {
+    "slug": "css-logical-alignment",
+    "title": "Aligning text with the reading direction",
+    "topic": "Text layout",
+    "summary": "Set text-align to start when the first edge of a passage should follow its writing direction.",
+    "body": [
+      "A physical left alignment can look natural in English and awkward in Arabic. When a translation changes the direction of the paragraph, a fixed left edge stays on the same side.",
+      "Use the dir attribute in HTML to establish the correct base direction. The start keyword then places horizontal left-to-right text against the left edge and right-to-left text against the right.",
+      "The sample sets a right-to-left direction directly in CSS to isolate the alignment change. In a real document, keep the direction with the content so it survives stylesheet changes."
+    ],
+    "sample": "صباح الخير",
+    "before": "direction: rtl; text-align: left",
+    "after": "direction: rtl; text-align: start",
+    "tip": "Switch the paragraph direction between ltr and rtl. Confirm that the starting edge moves and that punctuation still belongs with the intended phrase.",
+    "source": "MDN · text-align",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-align"
+  },
+  {
+    "slug": "css-last-line",
+    "title": "Controlling the final line of a paragraph",
+    "topic": "Text layout",
+    "summary": "Use text-align-last to change the ending of a block without moving the lines above it. Forced breaks can produce additional endings.",
+    "body": [
+      "Justified text normally leaves its final line aligned to the start. An inherited rule that justifies the last line too can stretch a handful of words across the full width.",
+      "Set text-align-last to start on the affected passage. The earlier lines can keep their justification while the last few words return to their ordinary spacing.",
+      "The property also affects a line immediately before a forced break. A sequence of short lines separated by explicit breaks can therefore respond very differently from one continuous paragraph."
+    ],
+    "sample": "A narrow path leads us home",
+    "before": "font-size: 19px; max-inline-size: 16ch; text-align: justify; text-align-last: justify",
+    "after": "font-size: 19px; max-inline-size: 16ch; text-align: justify; text-align-last: start",
+    "tip": "Add a forced break halfway through a passage. Check both the line before the new break and the last line of the paragraph.",
+    "source": "MDN · text-align-last",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-align-last"
+  },
+  {
+    "slug": "css-hanging-indent",
+    "title": "Building a hanging indent with two rules",
+    "topic": "Text layout",
+    "summary": "Pair a positive inline-start padding with an equal negative text indent to keep the first line flush and inset the following lines.",
+    "body": [
+      "A long definition can start with a short term and continue onto several lines. Moving the continuation inward makes it easier to find the start of the next entry.",
+      "Add 1.5em of padding at the inline start of the block. Then set text-indent to negative 1.5em. The first line moves back into the reserved space while the remaining lines keep the inset.",
+      "Text indentation is inherited. If a nested block also pulls its first line outward, reset its indent to zero or move the original rule onto the specific paragraph that needs it."
+    ],
+    "sample": "Gale. A very strong wind.",
+    "before": "font-size: 20px; max-inline-size: 17ch",
+    "after": "font-size: 20px; max-inline-size: 17ch; padding-inline-start: 1.5em; text-indent: -1.5em",
+    "tip": "Narrow the definition until it occupies three lines. Both continuation lines should start together, with the first line still inside the outer edge.",
+    "source": "MDN · text-indent",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-indent"
+  },
+  {
+    "slug": "css-ellipsis",
+    "title": "Why an ellipsis fails to appear",
+    "topic": "Text layout",
+    "summary": "Give the text a width limit, prevent wrapping and clip the overflow before asking text-overflow to draw an ellipsis.",
+    "body": [
+      "An ellipsis can only mark an overflowing line. A block that expands with its contents or simply wraps onto the next row gives the browser no clipped ending to mark.",
+      "For a single line, set a maximum inline size, use white-space nowrap and hide overflow. Then choose ellipsis for text-overflow. The marker itself takes up some of the available space.",
+      "Keep a way to read the complete wording. If the distinguishing part occurs at the end, as it often does in filenames, allowing another line may serve the reader better."
+    ],
+    "sample": "Observation notes from July",
+    "before": "font-size: 20px; max-inline-size: 15ch; white-space: nowrap; overflow: hidden; text-overflow: clip",
+    "after": "font-size: 20px; max-inline-size: 15ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis",
+    "tip": "Compare two filenames that differ only in their final numbers. Confirm that readers can still reveal which version they are looking at.",
+    "source": "MDN · text-overflow",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-overflow"
+  },
+  {
+    "slug": "css-vertical-flow",
+    "title": "Making text flow into vertical columns",
+    "topic": "Text layout",
+    "summary": "Use vertical-rl to arrange text in vertical lines that progress from right to left. Limit inline size to control column height.",
+    "body": [
+      "A vertical passage changes both the direction of a line and the position of the next one. Rotating a horizontal paragraph leaves its original layout measurements in place, which can complicate wrapping.",
+      "Set writing-mode to vertical-rl on a short Japanese passage. The first column begins on the right. Once the text reaches the available height, the following column appears to its left.",
+      "Use inline-size to set the reading length because that dimension now runs vertically. Check punctuation and any embedded Latin text with a font that supports the intended writing system."
+    ],
+    "sample": "春の朝の光",
+    "before": "font-size: 22px; writing-mode: horizontal-tb",
+    "after": "font-size: 22px; writing-mode: vertical-rl; inline-size: 4em",
+    "tip": "Limit the passage to four character heights and trace the reading order from the top of the right column into the next one.",
+    "source": "MDN · writing-mode",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/writing-mode"
+  },
+  {
+    "slug": "css-upright-letters",
+    "title": "Keeping Latin letters upright in vertical text",
+    "topic": "Text layout",
+    "summary": "Apply text-orientation upright to a short Latin sequence inside a vertical passage when each character should stand on its own.",
+    "body": [
+      "With mixed orientation, a vertical passage can keep its Japanese characters upright while turning a Latin word sideways. This often preserves the familiar shape of the word as a single unit.",
+      "For a short initialism that readers spell out, try upright on just that run. Each letter keeps its ordinary orientation and occupies a separate position down the column.",
+      "The upright value also treats characters as left-to-right for direction handling. Test mixed scripts carefully, and keep the default orientation for longer words when the stacked version becomes difficult to recognize."
+    ],
+    "sample": "ABC",
+    "before": "writing-mode: vertical-rl; text-orientation: mixed; font-size: 24px",
+    "after": "writing-mode: vertical-rl; text-orientation: upright; font-size: 24px",
+    "tip": "Compare a three-letter initialism and a full word in the same vertical space. Watch how much column length the upright version consumes.",
+    "source": "MDN · text-orientation",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-orientation"
+  },
+  {
+    "slug": "css-word-boundaries",
+    "title": "Stopping words from breaking mid-syllable",
+    "topic": "Text layout",
+    "summary": "Restore word-break normal when ordinary words split despite having room on the next line. Reserve emergency wrapping for truly long strings.",
+    "body": [
+      "The break-all value can use the last few spaces on a line for the beginning of the next English word. The rest of the word continues below without a visible hyphen.",
+      "Switch to normal to restore the usual language-dependent break opportunities. A word that fits on a fresh line can move there intact, even if the preceding line ends slightly earlier.",
+      "If occasional identifiers still overflow, add overflow-wrap anywhere alongside normal word breaking. This gives the browser an emergency option while preserving ordinary word boundaries when a complete word fits."
+    ],
+    "sample": "A high mountain",
+    "before": "font-size: 20px; max-inline-size: 11ch; word-break: break-all",
+    "after": "font-size: 20px; max-inline-size: 11ch; word-break: normal; overflow-wrap: anywhere",
+    "tip": "Put a short word before “mountain” and leave enough room for only its first two letters. See whether the whole word moves down together.",
+    "source": "MDN · word-break",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/word-break"
+  },
+  {
+    "slug": "css-skip-ink",
+    "title": "Letting underlines pass around letter tails",
+    "topic": "Text layout",
+    "summary": "Use text-decoration-skip-ink auto to let the browser interrupt a line where it would touch the letters.",
+    "body": [
+      "A continuous underline can draw directly through the lower loop of a g or the tail of a y. On a heavy face, the intersection can become a dark knot.",
+      "The auto value lets the browser cut small gaps around the ink. Compare it with none while holding thickness and underline position constant so you can see the interruptions clearly.",
+      "Several descending letters in a row can leave very little visible line. Try moving the underline down slightly and check whether the gaps become shorter while the words remain easy to follow."
+    ],
+    "sample": "puppy hill",
+    "before": "text-decoration: underline; text-decoration-skip-ink: none",
+    "after": "text-decoration: underline; text-decoration-skip-ink: auto",
+    "tip": "Underline “puppy” and “hill” together. Inspect the broken segments under the first word and the continuous line under the second.",
+    "source": "MDN · text-decoration-skip-ink",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-decoration-skip-ink"
+  }
+]

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 (() => {
-  const sections = [...document.querySelectorAll('.rail nav a')];
-  const resource = document.querySelector('.rail-footer [aria-current="page"]');
+  const sections = [...document.querySelectorAll('.rail nav a[href*="#"]')];
+  const resource = document.querySelector('.layout [aria-current="page"]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const dot = document.createElement('span');
   dot.className = 'nav-dot';

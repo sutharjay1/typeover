@@ -10,6 +10,6 @@ Typeface previews are temporary. Typeover does not offer to download captured fo
 
 ## Bundled fonts
 
-The site and popup use Inter. The playground uses Barlow Condensed and DM Sans. Each font includes its SIL Open Font License.
+The site and popup use Inter. The playground uses Barlow Condensed and DM Sans. The articles use locally hosted Latin font samples from Fontsource. Each typeface guide links to the license and copyright notice for its sample.
 
 See the [full font licensing notes](https://github.com/sutharjay1/typeover/blob/main/FONT-LICENSING.md).

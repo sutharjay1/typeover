@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Minimal static-site build for Typeover's landing + legal pages.
+// Minimal static-site build for Typeover's landing page, articles and resources.
 //
 // Keep asset links relative so local previews also work under a project subpath.
 
@@ -8,6 +8,9 @@ import { existsSync } from 'node:fs';
 import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { loadArticles, renderArticle, renderIndex } from './articles.mjs';
+import { articlePath, description, discovery, escapeHtml, head, library } from './search.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const contentDir = join(here, 'content');
@@ -23,15 +26,6 @@ export const pages = [
   { slug: 'font-licensing', title: 'Font licensing', source: 'font-licensing.md' },
   { slug: 'security', title: 'Security', source: 'security.md' },
 ];
-
-function escapeHtml(text) {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
 
 /** Inline Markdown: **bold**, *italic*, [text](url), all on already-escaped text. */
 function renderInline(text) {
@@ -68,7 +62,10 @@ function markdownToHtml(markdown) {
 const template = await readFile(join(contentDir, 'layout.html'), 'utf8');
 const logo = await readFile(join(here, 'public/logo.svg'), 'utf8');
 
-function layout({ title, content, base = './', current, landing = false }) {
+function layout({ title, content, base = './', current, landing = false, article, summary }) {
+  const journal = current === 'articles';
+  const path = landing ? '/' : article ? articlePath(article) : current ? `/${current}/` : null;
+  const excerpt = summary ?? (landing ? description : title);
   const resources = pages.map(({ slug, title }) => {
     const active = slug === current ? ' aria-current="page"' : '';
     return `<a class="hit-area" href="${base}${slug}/"${active}>${escapeHtml(title)}</a>`;
@@ -76,9 +73,13 @@ function layout({ title, content, base = './', current, landing = false }) {
   const values = {
     logo,
     title: escapeHtml(title),
-    description: landing
-      ? 'Copy fonts, sizes, and spacing from one tab and preview them in another. Typeover is a browser extension for Chrome and Firefox.'
-      : escapeHtml(content.match(/<p>(.*?)<\/p>/s)?.[1].replace(/<[^>]*>/g, '') ?? title),
+    description: escapeHtml(excerpt),
+    head: head({ path, title, description: excerpt, article }),
+    articleLink: `<a class="hit-area articles-link" href="${base}articles/"${journal ? ' aria-current="page"' : ''}>Articles</a>`,
+    journalAssets: journal
+      ? `<link rel="stylesheet" href="${base}assets/articles.css">
+  <script defer src="${base}articles.js"></script>`
+      : '',
     base,
     home: landing ? '' : base,
     resources: resources.join('\n        '),
@@ -86,7 +87,7 @@ function layout({ title, content, base = './', current, landing = false }) {
       ? `<link rel="preload" href="./fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
   <script defer src="./demo.js"></script>`
       : '',
-    content: landing ? content : `<article class="resource">${content}</article>`,
+    content: landing || journal ? content : `<article class="resource">${content}</article>`,
   };
   return template.replace(/{{(\w+)}}/g, (_, key) => values[key]);
 }
@@ -147,6 +148,7 @@ async function build() {
   execSync('pnpm exec tailwindcss -i static/landing.css -o dist/assets/landing.css --minify', {
     cwd: here,
   });
+  await copyFile(join(here, 'static/articles.css'), join(assets, 'articles.css'));
   const downloads = await prepareDownloads();
   await Promise.all([
     writeFile(join(outDir, 'index.html'), await landingPage(downloads), 'utf8'),
@@ -155,12 +157,14 @@ async function build() {
   ]);
 
   for (const { slug, title, source } of pages) {
-    const content = markdownToHtml(await readFile(join(contentDir, source), 'utf8'));
+    const markdown = await readFile(join(contentDir, source), 'utf8');
+    const content = markdownToHtml(markdown);
     // Keep both clean URLs and the .html links used by store listings.
     const render = (base) =>
       layout({
         title: `${title} — Typeover`,
         current: slug,
+        summary: markdown.split(/\n{2,}/)[1].trim(),
         base,
         content,
       });
@@ -179,16 +183,49 @@ async function build() {
     }
   }
 
+  const articles = await loadArticles(contentDir);
+  const journal = join(outDir, 'articles');
+  await mkdir(journal);
+  await writeFile(
+    join(journal, 'index.html'),
+    layout({
+      title: `${library} — Typeover`,
+      summary:
+        'Compare typefaces, try CSS on your own text and solve everyday typography problems with live examples.',
+      base: '../',
+      current: 'articles',
+      content: renderIndex(articles),
+    }),
+  );
+  for (const article of articles) {
+    const dir = join(journal, article.slug);
+    await mkdir(dir);
+    await writeFile(
+      join(dir, 'index.html'),
+      layout({
+        title: `${article.title} — Typeover`,
+        summary: article.summary,
+        article,
+        base: '../../',
+        current: 'articles',
+        content: renderArticle(article, articles),
+      }),
+    );
+  }
+  for (const [name, data] of Object.entries(discovery(pages, articles))) {
+    await writeFile(join(outDir, name), data);
+  }
   await writeFile(
     join(outDir, '404.html'),
     layout({
       title: 'Page not found',
-      content: '<h1>Page not found</h1><p><a href="./">Return to Typeover</a></p>',
+      base: '/',
+      content: '<h1>Page not found</h1><p><a href="/">Return to Typeover</a></p>',
     }),
     'utf8',
   );
 
-  console.log(`built ${pages.length + 1} pages to ${outDir}`);
+  console.log(`built ${pages.length + articles.length + 2} pages to ${outDir}`);
 }
 
 await build();
