@@ -83,6 +83,7 @@ const typeoverMark = (() => {
   }
 
   function createMark(container, { name, outlines }, id) {
+    const compact = id === 'brand';
     const contours = outlines.map(contour);
     const face = contours.map((edges) => `M${edges[0][0]}${edges.map(segment).join('')}Z`).join('');
     const remaining = contours.flat().map(wall).filter(Boolean);
@@ -113,8 +114,15 @@ const typeoverMark = (() => {
       };
     });
 
+    // At 25px the angled face compresses the full-size eyes to a single pixel.
+    const eyeWidth = compact ? 14 : 7;
+    const eyeHeight = compact ? 21 : 16;
+    const separation = compact ? 29 : 19;
+    const eye = (center) =>
+      `<rect x="${center - eyeWidth / 2}" y="${18 - eyeHeight / 2}" width="${eyeWidth}" height="${eyeHeight}" rx="${eyeWidth / 2}"/>`;
+
     container.innerHTML = `
-    <svg viewBox="${id === 'brand' ? '-4 -4 104 104' : '-32 -32 160 160'}" aria-hidden="true">
+    <svg viewBox="${compact ? '-4 -4 104 104' : '-32 -32 160 160'}" aria-hidden="true">
       <defs>
         ${lighting.map(({ definition }) => definition).join('')}
         <linearGradient id="front${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-32" y2="100">
@@ -130,7 +138,7 @@ const typeoverMark = (() => {
       <g stroke-linejoin="round">
         ${lighting.map(({ paint }) => `<path fill="${paint}" stroke="${paint}"/>`).join('')}
         <path fill="url(#front${id})" fill-rule="evenodd" d="${face}"/>
-        ${name === 'Blink' ? '<g fill="var(--canvas)"><rect x="35" y="10" width="7" height="16" rx="3.5"/><rect x="54" y="10" width="7" height="16" rx="3.5"/></g>' : ''}
+        ${name === 'Blink' ? `<g fill="${compact ? '#08140b' : 'var(--canvas)'}">${eye(48 - separation / 2)}${eye(48 + separation / 2)}</g>` : ''}
       </g>
     </svg>
 `;
@@ -139,19 +147,21 @@ const typeoverMark = (() => {
     const gradient = container.querySelector(`#front${id}`);
     const surfaces = walls.map((part, index) => ({ ...part, path: group.children[index] }));
 
-    return { group, eyes, gradient, surfaces };
+    return { group, eyes, gradient, surfaces, compact };
   }
 
   function render(mark, p, depth, gaze) {
-    const { group, eyes, gradient, surfaces } = mark;
-    const yaw = (p * Math.PI) / 4;
+    const { group, eyes, gradient, surfaces, compact } = mark;
+    // Open up the smaller face on hover without moving the wordmark.
+    const scale = compact ? 1 + 0.2 * p : 1;
+    const yaw = (p * Math.PI * (compact ? 32 : 45)) / 180;
     const pitch = Math.atan(Math.sin(yaw));
-    const a = Math.cos(yaw);
-    const b = Math.sin(yaw) * Math.sin(pitch);
-    const d = Math.cos(pitch);
-    const z = p * depth;
+    const a = scale * Math.cos(yaw);
+    const b = scale * Math.sin(yaw) * Math.sin(pitch);
+    const d = scale * Math.cos(pitch);
+    const z = p * depth * (compact ? 0.75 : 1);
     const x = 48 - a * (48 + z / 2);
-    const y = 48 - b * (48 + z / 2) - d * (48 - z / 2) + 8 * p;
+    const y = 48 - b * (48 + z / 2) - d * (48 - z / 2) + 8 * p * scale;
     group.setAttribute('transform', `matrix(${a} ${b} 0 ${d} ${x} ${y})`);
     group.setAttribute('stroke-width', Math.max(0, p * 1.2));
     gradient.setAttribute('gradientTransform', `translate(0 ${eyes ? 12 * p : 135 * (1 - p)})`);
