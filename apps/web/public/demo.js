@@ -1,44 +1,183 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-
 const demo = document.querySelector('.playground');
-const pages = demo.querySelector('fieldset');
-const controls = [...pages.querySelectorAll('input')];
-const action = demo.querySelector('button');
+const frame = demo.querySelector('.window');
+const pages = demo.querySelector('.segments');
+const tabs = [...pages.querySelectorAll('input')];
+const action = demo.querySelector('.toolbar button');
 const face = demo.querySelector('.face');
 const status = demo.querySelector('[data-status]');
+const play = demo.querySelector('#play');
+const reset = demo.querySelector('#reset');
+const cursor = demo.querySelector('.pointer');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const sourceTitle = demo.querySelector('.source .title');
+const labels = {
+  copy: 'Copy type',
+  copied: 'Copied',
+  apply: 'Apply type',
+  revert: 'Revert',
+  source: 'Go to source',
+  target: 'Your tab',
+};
+let autoplay = !reduced.matches;
+let visible = false;
+let timer;
+let movement;
 
 function render(view, stage) {
   demo.dataset.view = view;
   demo.dataset.stage = stage;
-  for (const input of controls) input.checked = input.value === view;
+  for (const tab of tabs) tab.checked = tab.value === view;
   face.textContent = view === 'source' || stage === 'applied' ? 'Instrument Serif' : 'DM Sans';
+  let command;
   if (view === 'source') {
-    action.textContent = 'Copy type';
-  } else if (stage === 'applied') {
-    action.textContent = 'Reset demo';
+    command = stage === 'ready' ? 'copy' : 'target';
+    if (autoplay && stage === 'copied') command = 'copied';
   } else {
-    action.textContent = stage === 'ready' ? 'Go to source' : 'Apply type';
+    command = { ready: 'source', copied: 'apply', applied: 'revert' }[stage];
   }
+  action.dataset.action = command;
+  action.querySelector('span').textContent = labels[command];
 }
 
-pages.addEventListener('change', (event) => {
-  render(event.target.value, demo.dataset.stage);
-  status.textContent = pages.querySelector(':checked + span').textContent;
-});
+// Measure the live control and move the fingertip along a shallow arc.
+function pointAt(target, duration, x = 0.58, y = 0.5) {
+  const origin = frame.getBoundingClientRect();
+  const rect = target.getBoundingClientRect();
+  const left = rect.left - origin.left + rect.width * x;
+  const top = rect.top - origin.top + rect.height * y;
+  const from = new DOMMatrix(getComputedStyle(cursor).transform);
+  movement?.cancel();
+  cursor.style.transform = `translate(${left}px,${top}px)`;
+  if (!duration || reduced.matches) return;
+  const midX = (from.e + left) / 2 + (top - from.f) * 0.08;
+  const midY = (from.f + top) / 2 - (left - from.e) * 0.08;
+  movement = cursor.animate(
+    [
+      { transform: from.toString() },
+      { transform: `translate(${midX}px,${midY}px)` },
+      { transform: cursor.style.transform },
+    ],
+    { duration, easing: 'cubic-bezier(.42,0,.18,1)' },
+  );
+}
 
+function press() {
+  cursor.classList.add('down');
+  action.classList.add('pressed');
+}
+function release() {
+  cursor.classList.remove('down');
+  action.classList.remove('pressed');
+}
+function switchTab(view, stage) {
+  release();
+  frame.classList.remove('selecting');
+  render(view, stage);
+}
+function copy() {
+  release();
+  render('source', 'copied');
+  frame.classList.add('selecting');
+}
+function apply() {
+  release();
+  render('target', 'applied');
+  frame.classList.add('selecting');
+}
+const pointAtAction = () => pointAt(action, 740, 0.76, 0.51);
+const pressSegment = () => cursor.classList.add('down');
+const rest = () => pointAt(sourceTitle, 650, 0.93, 0.83);
+
+// Match the recording's ten-second rhythm. Leave the original face visible
+// on the destination before applying and again after reverting.
+const cues = [
+  [0, () => frame.classList.add('selecting')],
+  [650, pointAtAction],
+  [1500, press],
+  [1640, copy],
+  [2190, () => pointAt(tabs[1].labels[0], 740)],
+  [3020, pressSegment],
+  [3150, () => switchTab('target', 'copied')],
+  [3750, pointAtAction],
+  [4660, press],
+  [4800, apply],
+  [5030, () => pointAt(demo.querySelector('.sheet img'), 680, 0.26, 0.62)],
+  [5580, () => frame.classList.remove('selecting')],
+  [6910, pointAtAction],
+  [7760, press],
+  [7900, () => switchTab('target', 'copied')],
+  [8330, () => pointAt(tabs[0].labels[0], 720)],
+  [9140, pressSegment],
+  [9270, () => switchTab('source', 'ready')],
+  [9340, rest],
+];
+
+function advance(index) {
+  const [time, run] = cues[index];
+  run();
+  const next = (index + 1) % cues.length;
+  timer = setTimeout(() => advance(next), (next ? cues[next][0] : 10000) - time);
+}
+
+function syncPlayback() {
+  clearTimeout(timer);
+  movement?.cancel();
+  const active = autoplay && visible && !document.hidden;
+  demo.dataset.playing = String(autoplay);
+  play.querySelector('span').textContent = autoplay ? 'Pause demo' : 'Play demo';
+  switchTab(demo.dataset.view, demo.dataset.stage);
+  if (!active) return;
+  render('source', 'ready');
+  pointAt(sourceTitle, 0, 0.93, 0.83);
+  timer = setTimeout(() => advance(0), 320);
+}
+
+function takeOver() {
+  if (!autoplay) return;
+  autoplay = false;
+  syncPlayback();
+}
+
+frame.addEventListener('pointerdown', takeOver);
+frame.addEventListener('focusin', takeOver);
+pages.addEventListener('change', (event) => {
+  takeOver();
+  render(event.target.value, demo.dataset.stage);
+  status.textContent = event.target.labels[0].textContent;
+});
 action.addEventListener('click', () => {
+  takeOver();
   const { view, stage } = demo.dataset;
   if (view === 'source') {
-    render('target', stage === 'applied' ? 'applied' : 'copied');
-    status.textContent = 'Instrument Serif copied. Your tab is open.';
+    render('target', stage === 'ready' ? 'copied' : stage);
+    status.textContent =
+      stage === 'ready' ? 'Instrument Serif copied. Your tab is open.' : 'Your tab is open.';
+  } else if (stage === 'ready') {
+    render('source', 'ready');
+    status.textContent = 'Source tab is open.';
   } else if (stage === 'copied') {
     render('target', 'applied');
     status.textContent = 'Instrument Serif applied to your tab.';
   } else {
-    render('source', 'ready');
-    status.textContent = 'Source tab is open.';
+    render('target', 'copied');
+    status.textContent = 'DM Sans restored.';
   }
 });
-
-pages.hidden = false;
-action.hidden = false;
+reset.addEventListener('click', () => {
+  takeOver();
+  render('source', 'ready');
+  status.textContent = 'Playground reset. Source tab is open.';
+});
+play.addEventListener('click', () => {
+  autoplay = !autoplay;
+  syncPlayback();
+});
+reduced.addEventListener('change', takeOver);
+document.addEventListener('visibilitychange', syncPlayback);
+new IntersectionObserver(([entry]) => {
+  visible = entry.isIntersecting;
+  syncPlayback();
+}).observe(frame);
+for (const control of [pages, action, play, reset]) control.hidden = false;
+syncPlayback();

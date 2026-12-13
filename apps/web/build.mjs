@@ -1,18 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Minimal static-site build for Typeover's landing + legal pages.
 //
-// No generator, no dependencies — the whole site is a landing page plus
-// three short Markdown documents, which does not earn a build tool. This
-// script renders Markdown to static HTML with an inline stylesheet. The
-// output needs no client-side JavaScript to be read.
-//
-// No hosting root is confirmed yet (private repo; a custom domain is only a
-// "check availability" item in SPEC, and no CNAME exists). GitHub Pages may
-// end up serving this as a project page under a subpath (e.g.
-// /typeover/) rather than at a domain root, so every internal link below is
-// relative — it must resolve correctly under both a domain root and a
-// project subpath.
+// Keep asset links relative so local previews also work under a project subpath.
 
+import { execSync } from 'node:child_process';
 import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -74,20 +65,21 @@ function markdownToHtml(markdown) {
 }
 
 const style = `
+  .brand {display:inline-flex;align-items:center;gap:10px;color:inherit;font-size:1.2rem;font-weight:600;letter-spacing:-.05em;text-decoration:none;margin-bottom:2rem}
   :root {
-    color-scheme: light;
-    --bg: #ffffff;
-    --fg: #17181a;
-    --fg-muted: #5b5f66;
-    --border: #e6e6e6;
-    --accent: #e8590c;
+    color-scheme: dark;
+    --bg: var(--color-boreal-background);
+    --fg: var(--color-boreal-foreground);
+    --fg-muted: var(--muted);
+    --border: var(--line);
+    --accent: var(--highlight);
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     background: var(--bg);
     color: var(--fg);
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif;
+    font-family: var(--font-inter);
     line-height: 1.6;
   }
   main {
@@ -96,16 +88,16 @@ const style = `
     padding: 4rem 1.5rem 6rem;
   }
   h1 {
-    font-size: 1.75rem;
+    font-weight:600; font-size: 1.75rem;
     margin: 0 0 0.5rem;
     letter-spacing: -0.01em;
   }
   h2 {
-    font-size: 1.15rem;
+    font-weight:600; font-size: 1.15rem;
     margin: 2rem 0 0.5rem;
   }
   p { margin: 0 0 1rem; }
-  ul { margin: 0 0 1rem; padding-left: 1.25rem; }
+  ul { list-style:disc; margin: 0 0 1rem; padding-left: 1.25rem; }
   li { margin: 0.25rem 0; }
   a {
     color: var(--accent);
@@ -134,17 +126,21 @@ const style = `
   }
 `.trim();
 
-function layout({ title, bodyHtml }) {
+function layout({ title, bodyHtml, home = './' }) {
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)} — Typeover</title>
-<style>${style}</style>
+<link rel="icon" href="${home}logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="${home}assets/landing.css">
+<style>
+${style}</style>
 </head>
 <body>
 <main>
+<a class="brand" href="${home}"><img src="${home}logo.svg" width="28" height="28" alt="">Typeover</a>
 ${bodyHtml}
 <footer>
   <a href="${REPO_URL}">Source on GitHub</a>
@@ -180,7 +176,7 @@ function legalPageHtml(page, contentHtml, depth) {
   <a href="${links.fontLicensing}">Font Licensing</a>
   <a href="${links.security}">Security</a>
 </nav>`;
-  return layout({ title: page.title, bodyHtml: body });
+  return layout({ title: page.title, bodyHtml: body, home: links.home });
 }
 
 async function landingPage() {
@@ -216,7 +212,7 @@ async function landingPage() {
   return template
     .replace(
       '<!-- install-summary -->',
-      'Download the unsigned ZIP for your browser and follow the setup steps.',
+      'Download the unsigned ZIP for your browser. Unzip it first for Chrome.',
     )
     .replace('<!-- release-downloads -->', `<div class="downloads">${links.join('')}</div>`)
     .replace('__SOURCE_URL__', `./downloads/typeover-${escapeHtml(version)}-sources.zip`);
@@ -229,9 +225,11 @@ async function build() {
   await cp(join(here, 'public'), outDir, { recursive: true });
   const assets = join(outDir, 'assets');
   await mkdir(assets, { recursive: true });
+  execSync('pnpm exec tailwindcss -i static/landing.css -o dist/assets/landing.css --minify', {
+    cwd: here,
+  });
   await Promise.all([
     writeFile(join(outDir, 'index.html'), await landingPage(), 'utf8'),
-    copyFile(join(here, 'static/landing.css'), join(assets, 'landing.css')),
     copyFile(join(releaseAssets, 'fonts/inter-latin.woff2'), join(assets, 'inter-latin.woff2')),
     copyFile(join(releaseAssets, 'fonts/Inter-OFL.txt'), join(assets, 'Inter-OFL.txt')),
     copyFile(join(releaseAssets, 'icon/32.png'), join(assets, 'typeover-32.png')),

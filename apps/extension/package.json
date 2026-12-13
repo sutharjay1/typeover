@@ -16,10 +16,12 @@
     "postinstall": "wxt prepare"
   },
   "devDependencies": {
-    "@types/chrome": "0.2.8",
+    "@tailwindcss/vite": "4.3.5",
     "@typeover/tsconfig": "workspace:*",
+    "@types/chrome": "0.2.8",
     "@vitest/coverage-v8": "5.0.0",
     "happy-dom": "20.13.2",
+    "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "vitest": "5.0.0",
     "wxt": "0.21.4"

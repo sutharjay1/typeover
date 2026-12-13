@@ -3,36 +3,37 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/icon/32.png" />
     <title>Typeover</title>
     <link rel="stylesheet" href="./style.css" />
   </head>
-  <body>
-    <main id="app" class="popup" aria-busy="true">
-      <header class="toolbar">
-        <div class="brand">
-          <img class="brand-mark" src="/icon/32.png" width="28" height="28" alt="" />
-          <h1>Typeover</h1>
+  <body class="bg-boreal-background text-boreal-foreground font-inter antialiased">
+    <main id="app" class="popup p-4" aria-busy="true">
+      <header class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <img class="brand-mark" src="/icon/128.png" width="28" height="28" alt="" />
+          <h1 class="text-lg font-semibold">Typeover</h1>
         </div>
         <span class="tab-state" id="tab-state" hidden></span>
       </header>
-      <div class="current-page" id="current-page">
+      <div class="current-page flex items-center gap-2" id="current-page">
         <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <rect x="2" y="3" width="12" height="10" rx="1.5" />
           <path d="M2 6h12" />
         </svg>
-        <span>Current page</span>
+        <span>This tab</span>
         <strong id="current-host">Checking…</strong>
       </div>
       <section class="capture" aria-labelledby="capture-title">
-        <header class="capture-header">
-          <h2 id="capture-title">Captured typography</h2>
+        <header id="capture-header" hidden class="capture-header flex items-center justify-between gap-2">
+          <h2 id="capture-title">Copied from</h2>
           <span id="source-host" class="source-host" hidden></span>
         </header>
-        <div class="specimen">
+        <div class="specimen flex items-center gap-3">
           <div class="specimen-glyph" id="specimen-glyph" aria-hidden="true">Aa</div>
-          <div class="specimen-copy">
-            <strong id="specimen-title">Start with a page you like</strong>
-            <p id="specimen-details">Copy its typography, then apply it on another tab.</p>
+          <div class="specimen-copy min-w-0">
+            <strong id="specimen-title">Find type you like</strong>
+            <p id="specimen-details">Copy this page’s typography to try it in another tab.</p>
           </div>
         </div>
         <dl class="role-list" id="role-list" hidden></dl>
@@ -47,7 +48,7 @@
           <p id="font-notice"></p>
         </div>
       </div>
-      <div class="actions">
+      <div class="actions flex gap-2">
         <button id="copy" type="button" data-variant="primary" disabled>
           <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <rect x="5.25" y="5.25" width="7.5" height="7.5" rx="1.25" />

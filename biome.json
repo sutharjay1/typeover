@@ -1,6 +1,7 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.5.12/schema.json",
   "extends": ["@typeover/biome-config/base.json"],
+  "css": { "parser": { "tailwindDirectives": true } },
   "vcs": {
     "enabled": true,
     "clientKind": "git",

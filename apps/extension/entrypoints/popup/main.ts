@@ -16,6 +16,7 @@ function element<T extends HTMLElement = HTMLElement>(id: string): T {
 const app = element('app');
 const currentHost = element('current-host');
 const tabState = element('tab-state');
+const captureHeader = element('capture-header');
 const sourceHost = element('source-host');
 const specimenGlyph = element('specimen-glyph');
 const specimenTitle = element('specimen-title');
@@ -53,19 +54,26 @@ function roleRow(role: CapturedRole): HTMLElement {
 }
 
 function renderCapture(capture: PopupState['capture']): void {
+  captureHeader.hidden = !capture;
   sourceHost.hidden = !capture;
   sourceHost.textContent = capture?.sourceHost ?? '';
   sourceHost.title = capture?.sourceHost ?? '';
 
   const firstRole = capture?.roles[0];
-  specimenTitle.textContent = firstRole?.family ?? 'Start with a page you like';
+  specimenTitle.textContent = firstRole?.family ?? 'Find type you like';
   specimenTitle.title = firstRole?.family ?? '';
-  specimenDetails.textContent = capture
-    ? 'Open another tab to try this type system.'
-    : 'Copy its typography, then apply it on another tab.';
+  if (state.applied) {
+    specimenDetails.textContent = 'Revert to restore the original type.';
+  } else if (!capture) {
+    specimenDetails.textContent = 'Copy this page’s typography to try it in another tab.';
+  } else if (capture.sourceHost === state.currentHost) {
+    specimenDetails.textContent = 'Switch tabs to try these styles on another page.';
+  } else {
+    specimenDetails.textContent = 'Apply these styles to this tab. You can revert at any time.';
+  }
 
-  // The specimen reflects captured weight using the bundled interface font.
-  // Font transfer and outcome verification happen on the destination page.
+  // Use fonts already available locally. Only the destination can verify a transfer.
+  specimenGlyph.style.fontFamily = firstRole ? `${firstRole.family}, Inter, sans-serif` : '';
   const weight = Number(firstRole?.weight);
   specimenGlyph.style.fontWeight =
     Number.isFinite(weight) && weight >= 100 && weight <= 900 ? String(weight) : '';
@@ -84,6 +92,8 @@ function render(): void {
 
   renderCapture(state.capture);
   const note = pending || state.message || '';
+  // While feedback explains a completed action, keep the specimen concise.
+  specimenDetails.hidden = Boolean(note) && !state.applied;
   const font = pending ? '' : (state.fontNotice ?? '');
   message.textContent = note;
   message.hidden = !note;

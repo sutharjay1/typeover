@@ -1,20 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="antialiased">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Capture typography from one website and try it on another, in Chrome or Firefox.">
-  <meta name="theme-color" content="#202020">
+  <title>Typeover — Copy typography across tabs</title>
+  <meta name="description" content="Copy fonts, sizes, and spacing from one website and preview them on another with Typeover for Chrome and Firefox.">
+  <meta name="theme-color" content="#181210">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Typeover — Copy typography across tabs">
+  <meta property="og:description" content="Try another site’s typography on your own page without changing its CSS.">
+  <meta property="og:image" content="https://typeover.sutharjay.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Typeover logo on a warm dark background">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./favicon.png" type="image/png" sizes="64x64">
-  <link rel="preload" href="./fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <title>Typeover | Copy a website’s typography</title>
+  <link rel="icon" href="./logo.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="preload" href="./assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/landing.css">
   <script defer src="./demo.js"></script>
 </head>
 <body>
   <div class="layout">
     <header class="rail">
-      <a class="brand" href="./"><span aria-hidden="true">T</span>Typeover</a>
+      <a class="brand" href="./"><img src="./logo.svg" width="25" height="25" alt="">Typeover</a>
       <nav aria-label="Contents">
         <a href="#overview">Overview</a>
         <a href="#playground">Playground</a>
@@ -30,15 +41,32 @@
       </section>
 
       <section class="playground" id="playground" tabindex="-1" aria-labelledby="demo-title" data-view="source" data-stage="ready">
-        <h2 id="demo-title">Playground</h2>
-        <div class="window">
+        <div class="flex items-center justify-between">
+          <h2 id="demo-title">Playground</h2>
+          <button type="button" id="play" hidden class="inline-flex items-center gap-1.5">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path class="play" d="M4 2.5 13 8 4 13.5z" fill="currentColor"/>
+              <path class="pause" d="M5 3v10m6-10v10" stroke="currentColor" stroke-width="2.5"/>
+            </svg>
+            <span>Play demo</span>
+          </button>
+        </div>
+        <div class="window relative">
+          <div class="pointer absolute pointer-events-none" aria-hidden="true">
+            <img src="./pointinghand.svg" width="48" height="48" alt="">
+          </div>
           <div class="tabbar">
-            <span class="window-mark" aria-hidden="true">T</span>
-            <fieldset hidden>
+            <img class="window-mark" src="./logo.svg" width="22" height="22" alt="">
+            <fieldset class="segments" hidden>
               <legend class="sr">Preview page</legend>
               <label><input type="radio" name="page" value="source" checked><span>Source tab</span></label>
               <label><input type="radio" name="page" value="target"><span>Your tab</span></label>
             </fieldset>
+            <button hidden id="reset" type="button" aria-label="Reset playground" title="Reset playground">
+              <svg viewBox="0 0 20 20" height="17" width="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
+                <path d="M3 8a7 7 0 1 1 .6 5.5M3 3v5h5"/>
+              </svg>
+            </button>
           </div>
           <div class="sheet">
             <div class="sheet-text">
@@ -56,9 +84,21 @@
             <img src="./ridgeline.webp" alt="" width="720" height="720">
           </div>
           <div class="toolbar">
-            <span class="face">Instrument Serif</span>
+            <div class="type-label inline-flex items-center gap-2">
+              <span class="glyph" aria-hidden="true">Aa</span>
+              <span class="face">Instrument Serif</span>
+            </div>
             <p role="status" class="sr" data-status></p>
-            <button type="button" hidden>Copy type</button>
+            <button type="button" hidden>
+              <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4">
+                <g data-icon="copy"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10 2.5H4A1.5 1.5 0 0 0 2.5 4v6"/></g>
+                <path data-icon="apply" d="M2 8h12m-5-5 5 5-5 5"/>
+                <path data-icon="source" d="M14 8H2m5-5L2 8l5 5"/>
+                <path data-icon="copied" d="M2 8l4 4 8-8"/>
+                <path data-icon="revert" d="M2.5 6.5a5.7 5.7 0 1 1 .5 4M2.5 2v4.5H7"/>
+              </svg>
+              <span>Copy type</span>
+            </button>
           </div>
         </div>
       </section>

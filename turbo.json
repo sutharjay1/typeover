@@ -31,6 +31,7 @@
     "web#build": {
       "inputs": [
         "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/theme.css",
         "$TURBO_ROOT$/apps/extension/public/fonts/*",
         "$TURBO_ROOT$/apps/extension/public/icon/32.png"
       ],
@@ -38,7 +39,7 @@
     },
     "extension#build": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/LICENSE"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/LICENSE", "$TURBO_ROOT$/apps/theme.css"],
       "outputs": [".output/**"]
     }
   }

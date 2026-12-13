@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { fileURLToPath } from 'node:url';
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'wxt';
 
 export default defineConfig({
+  vite: () => ({ plugins: [tailwindcss()] }),
   manifestVersion: 3,
   hooks: {
     'build:publicAssets': (_wxt, files) => {
@@ -18,6 +20,7 @@ export default defineConfig({
     dotSources: true,
     includeSources: [
       'apps/{extension,web}/**',
+      'apps/theme.css',
       'packages/**',
       'scripts/**',
       'tests/**',

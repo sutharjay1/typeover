@@ -1,0 +1,41 @@
+/* Shared by the static site and the extension popup. */
+@theme static {
+  --font-inter: "Inter", system-ui, sans-serif;
+  --color-boreal-background: oklch(18.9% 0.011 39.2);
+  --color-boreal-foreground: oklch(91.1% 0.014 67.6);
+  --color-boreal-primary: oklch(63.8% 0.148 41.7);
+  --color-boreal-secondary: oklch(65% 0.03 67.2);
+  --color-boreal-accent: oklch(62.8% 0.078 186.6);
+  --text-xs: 0.694rem;
+  --text-sm: 0.833rem;
+  --text-base: 1rem;
+  --text-lg: 1.2rem;
+  --text-xl: 1.44rem;
+  --text-2xl: 1.728rem;
+  --text-3xl: 2.074rem;
+  --text-4xl: 2.488rem;
+  --text-5xl: 2.986rem;
+}
+
+:root {
+  color-scheme: dark;
+  --surface: color-mix(in oklch, var(--color-boreal-foreground) 5%, var(--color-boreal-background));
+  --line: color-mix(in oklch, var(--color-boreal-foreground) 15%, var(--color-boreal-background));
+  --muted: color-mix(in oklch, var(--color-boreal-secondary) 55%, var(--color-boreal-foreground));
+  --highlight: color-mix(in oklch, var(--color-boreal-primary) 82%, var(--color-boreal-foreground));
+  --success: color-mix(in oklab, var(--color-boreal-accent) 65%, var(--color-boreal-foreground));
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 4px;
+}
+
+button:enabled {
+  cursor: pointer;
+}
+button,
+a {
+  touch-action: manipulation;
+}
