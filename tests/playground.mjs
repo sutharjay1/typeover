@@ -138,3 +138,46 @@ test('one sidebar dot follows hover and focus, then returns to the selected sect
   await page.setViewportSize({ width: 390, height: 844 });
   assert.ok(await dot.isHidden());
 });
+
+test('logo studies preview ten flat marks and keep pinned marks in 3D', async (t) => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  await page.goto(new URL('logo/index.html', landing).href);
+  const tiles = page.locator('.specimen');
+  const transforms = () =>
+    tiles.evaluateAll((items) =>
+      items.map((item) => item.querySelector('g').getAttribute('transform')),
+    );
+  const flat = await transforms();
+  assert.equal(flat.length, 10);
+  assert.equal(new Set(flat).size, 1);
+  const mark = tiles.first();
+  await mark.hover();
+  await page.waitForFunction(
+    (initial) => document.querySelector('.specimen g').getAttribute('transform') !== initial,
+    flat[0],
+  );
+  await mark.click();
+  await page.mouse.move(0, 0);
+  assert.equal(await mark.getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('.specimen[data-active]').count(), 1);
+
+  await page.getByRole('button', { name: 'Show all in 3D' }).click();
+  await page.waitForFunction(
+    (initial) =>
+      [...document.querySelectorAll('.specimen svg > g')].every(
+        (g) => g.getAttribute('transform') !== initial,
+      ),
+    flat[0],
+  );
+  await page.getByRole('button', { name: 'Show all flat' }).click();
+  await page.waitForFunction(
+    (initial) =>
+      [...document.querySelectorAll('.specimen svg > g')].every(
+        (g) => g.getAttribute('transform') === initial,
+      ),
+    flat[0],
+  );
+  assert.deepEqual(await transforms(), flat);
+});

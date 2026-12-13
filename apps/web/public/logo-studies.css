@@ -1,0 +1,129 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.studies::after {
+  display: none;
+}
+.studies main {
+  width: min(100% - 3rem, 64rem);
+  margin: auto;
+  padding: clamp(1.25rem, 5vh, 4rem) 0 3rem;
+}
+.studies .brand {
+  font-size: var(--text-sm);
+}
+.studies header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block: 2.25rem 1.5rem;
+}
+.studies header p {
+  margin-top: 0.5rem;
+  color: var(--soft);
+  font-size: var(--text-sm);
+}
+.compare {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  border-radius: 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.compare svg {
+  color: var(--success);
+}
+.compare:hover,
+.compare[aria-pressed="true"] {
+  border-color: var(--highlight);
+}
+.specimens {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+.specimen {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 1rem 0 1.25rem;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in oklab, var(--ink) 2%, transparent);
+}
+.specimen:focus-visible {
+  outline-offset: -3px;
+}
+.specimen svg {
+  width: min(86%, 10.5rem);
+  aspect-ratio: 1;
+  pointer-events: none;
+  overflow: visible;
+}
+.specimen .label {
+  display: flex;
+  gap: 0.55rem;
+  align-items: baseline;
+  color: var(--soft);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.specimen .number {
+  color: var(--muted);
+  font:
+    400 var(--text-xs) ui-monospace,
+    monospace;
+}
+.specimen[data-active] {
+  background: color-mix(in oklab, var(--highlight) 8%, transparent);
+}
+.specimen[data-active] .label {
+  color: var(--ink);
+}
+.specimen[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--highlight);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .specimen {
+    transition: background-color 260ms ease-out;
+  }
+  .specimen[data-active] rect:last-child {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: wink 240ms 620ms ease-in-out;
+  }
+  @keyframes wink {
+    45%,
+    55% {
+      transform: scaleY(0.12);
+    }
+  }
+}
+@media (max-width: 49rem) {
+  .studies main {
+    width: min(100% - 2rem, 36rem);
+  }
+  .specimens {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .studies header {
+    margin-block: 1rem;
+  }
+  .specimen {
+    padding: 0.5rem 0 1rem;
+  }
+}
