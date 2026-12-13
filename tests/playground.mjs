@@ -109,3 +109,32 @@ test('resource URLs keep the landing page navigation and column positions', asyn
     }
   }
 });
+
+test('one sidebar dot follows hover and focus, then returns to the selected section', async (t) => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1694, height: 1023 } });
+  await page.goto(`${landing}#capture`);
+  const selected = page.locator('.rail [aria-current="location"]');
+  const overview = page.getByRole('link', { name: 'Overview' });
+  const playground = page.getByRole('link', { name: 'Playground' });
+  assert.equal(await selected.innerText(), 'What gets copied');
+
+  await overview.hover();
+  assert.equal(
+    await overview.evaluate((link) => getComputedStyle(link).textDecorationLine),
+    'none',
+  );
+  await overview.locator('.nav-dot').waitFor();
+  assert.equal(await page.locator('.nav-dot').count(), 1);
+  await page.mouse.move(0, 0);
+  await selected.locator('.nav-dot').waitFor();
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await overview.focus();
+  await page.keyboard.press('Tab');
+  const dot = playground.locator('.nav-dot');
+  assert.equal(await dot.evaluate((el) => el.getAnimations().length), 0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.ok(await dot.isHidden());
+});

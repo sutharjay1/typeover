@@ -196,8 +196,17 @@ a {
 .github {
   color: var(--soft);
 }
-.github {
-  gap: 0.3rem;
+.github > span:first-child {
+  margin-inline-start: 0.3rem;
+}
+.nav-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline-start: 0.375rem;
+  border-radius: 50%;
+  background: currentColor;
+  pointer-events: none;
 }
 main {
   min-inline-size: 0;
@@ -628,9 +637,8 @@ h2 {
 .rail-footer :where(nav) a {
   min-block-size: 2.1rem;
 }
-.rail-footer [aria-current="page"] {
-  color: var(--success);
-  text-decoration: underline;
+:where(.rail, .rail-footer) a:has(.nav-dot) {
+  color: var(--ink);
 }
 .rail-footer p {
   border-top: 1px solid var(--line);
@@ -664,8 +672,12 @@ h2 {
     padding: 0.8rem 1rem;
     border-bottom: 1px solid var(--line);
   }
-  :where(.rail) nav {
+  :where(.rail) nav,
+  .nav-dot {
     display: none;
+  }
+  .rail-footer [aria-current="page"] {
+    color: var(--success);
   }
   .rail-footer {
     position: static;
@@ -704,8 +716,10 @@ h2 {
 }
 @media (hover: hover) and (pointer: fine) {
   :where(.rail) a:not(.brand):hover,
-  footer a:hover {
-    text-decoration: underline;
+  .rail-footer nav a:hover {
+    color: var(--ink);
+  }
+  .rail-footer p a:hover {
     color: var(--success);
   }
   .cta:hover::before,
