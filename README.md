@@ -1,30 +1,78 @@
-# Typeover
+<p align="center">
+  <img src="./docs/typeover.png" width="76" height="76" alt="">
+</p>
+<h1 align="center">Typeover</h1>
+<p align="center">Try another site's typography on your page without editing your CSS.</p>
+<p align="center">
+  <a href="https://typeover.sutharjay.com/#playground">Try the demo</a> ·
+  <a href="#install">Install</a> ·
+  <a href="./CONTRIBUTING.md">Contribute</a> ·
+  <a href="./LICENSE">GPL-3.0-or-later</a>
+</p>
 
-Copy a website’s type system and preview it on your own page, live in Chrome or Firefox.
+## How it works
 
-Typeover captures type families, weights, sizes, line heights, and letter spacing. Click **Copy** on a reference page, switch tabs, and click **Apply**. Use **Revert** to remove the preview. Typeover reports when a browser or page policy prevents a font from rendering.
+1. Open a page you like, click Typeover, and choose **Copy**. Typeover captures the fonts, sizes, weights, line heights, and letter spacing.
+2. Switch to your page and choose **Apply**. Your words stay the same so you can see how the new type affects headings, paragraphs, and line breaks.
+3. Choose **Revert** to restore the original styles.
 
-## Run locally
+Use ordinary web pages. Browser settings, extension stores, and PDFs are restricted. If a font is unavailable, check the popup to see which fallback was used.
 
-Use Node.js 22.22.3 and pnpm 10.10.0.
+## Install
+
+These desktop builds are unsigned. You can [build them yourself](#build-from-source) or use the ZIPs below. Keep the extracted folder in a permanent location.
+
+### Chrome 106+
+
+1. [Download Typeover for Chrome](https://typeover.sutharjay.com/downloads/typeover-0.1.0-chrome.zip) and unzip it.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and select the folder containing `manifest.json`.
+4. Open the extensions menu and pin **Typeover**.
+
+### Firefox 140+
+
+1. [Download Typeover for Firefox](https://typeover.sutharjay.com/downloads/typeover-0.1.0-firefox.zip) and unzip it.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Click **Load Temporary Add-on** and select `manifest.json` inside the extracted folder.
+
+Firefox removes temporary add-ons when it restarts. Repeat steps 2 and 3 to load Typeover again.
+
+### Build from source
+
+Use Node.js 22.22.3 and pnpm 10.10.0. The [v0.1.0 source ZIP](https://typeover.sutharjay.com/downloads/typeover-0.1.0-sources.zip) accompanies the downloads above. To build the latest code, clone the repository and run the following commands.
 
 ```sh
+git clone https://github.com/sutharjay1/typeover.git
+cd typeover
 pnpm install --frozen-lockfile
 pnpm build
 ```
 
-- **Chrome** · Load `apps/extension/.output/chrome-mv3/` unpacked from `chrome://extensions`.
-- **Firefox** · Load `apps/extension/.output/firefox-mv3/manifest.json` as a temporary add-on from `about:debugging#/runtime/this-firefox`.
-- **Portfolio demo** · Serve the files in `apps/web/dist/` to try switching typography on a sample page.
+Follow the browser steps above using the matching build output.
 
-The [build guide](./docs/BUILD.md) covers local installation, release archives, and verification. Store distribution requires signing and review through the relevant store.
+| Browser | Select |
+| --- | --- |
+| Chrome | `apps/extension/.output/chrome-mv3/` |
+| Firefox | `apps/extension/.output/firefox-mv3/manifest.json` |
+
+See the [build guide](./docs/BUILD.md) for verification steps and packaging.
 
 ## Privacy and fonts
 
-Typeover has no backend, accounts, or telemetry. It acts in tabs you explicitly select and keeps the latest capture and fetched font assets in browser session storage. When an eligible font is available through Google Fonts, the browser can request it directly. The [privacy policy](./PRIVACY.md) and [font licensing notes](./FONT-LICENSING.md) explain what happens when fonts are restricted or unavailable.
+Typeover keeps the latest capture in browser session storage. It has no account system or telemetry. Your browser may request eligible fonts directly from Google Fonts. Previewing a font gives you no additional rights to publish or redistribute it.
 
-## Contribute
+[Privacy policy](./PRIVACY.md) · [Font licensing](./FONT-LICENSING.md) · [Report a security issue privately](./SECURITY.md)
 
-See the [architecture](./docs/ARCHITECTURE.md), [development guide](./docs/DEVELOPMENT.md), [contribution guidelines](./CONTRIBUTING.md), and [security reporting policy](./SECURITY.md).
+## Contributing
 
-Typeover is released under [GPL-3.0-or-later](./LICENSE). The Typeover name, logo, and store listings are reserved. The bundled Inter font is distributed under the [SIL Open Font License](./apps/extension/public/fonts/Inter-OFL.txt).
+[Open an issue](https://github.com/sutharjay1/typeover/issues/new/choose) or send a focused pull request. Include steps to reproduce the issue and evidence of the fix, such as a regression test or before-and-after screenshots. Sign off each commit with `git commit -s` under the [Developer Certificate of Origin](https://developercertificate.org/).
+
+[Contribution guide](./CONTRIBUTING.md) · [Contributors](https://github.com/sutharjay1/typeover/graphs/contributors) · [CI results](https://github.com/sutharjay1/typeover/actions/workflows/ci.yml)
+
+## License
+
+Typeover's code is free software under the [GNU General Public License, version 3 or later](./LICENSE), without warranty. If you distribute a modified version, keep the notices, document your changes, and provide the corresponding source under the GPL when distributing binaries.
+
+The bundled fonts have separate SIL Open Font License 1.1 notices for [Inter](./apps/extension/public/fonts/Inter-OFL.txt), [DM Sans](./apps/web/public/fonts/dm-sans-OFL.txt), and [Instrument Serif](./apps/web/public/fonts/instrument-serif-OFL.txt).
+
+The Typeover name and logo identify the official project. No trademark rights are granted. Please use distinct branding for independently distributed forks.

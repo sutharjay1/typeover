@@ -1,14 +1,14 @@
-## What changed
+## What changed and why
 
-<!-- Describe the change, and why — not just what the diff shows. -->
+<!-- Link the issue and describe what a user will notice. -->
 
-## How this was tested
+## Verification
 
-<!-- pnpm lint / pnpm typecheck / pnpm test / pnpm build, manual steps, etc. -->
+<!-- Give the steps to reproduce, the results before and after, and the commands you ran. -->
+<!-- For UI changes, include screenshots, browser version, and viewport. Remove private information. -->
 
 ## Checklist
 
-- [ ] Commits are signed off (`git commit -s`) per the [DCO in CONTRIBUTING.md](../CONTRIBUTING.md#sign-off-not-a-cla) — every commit needs a `Signed-off-by` trailer.
-- [ ] This PR is scoped to one change (see [CONTRIBUTING.md](../CONTRIBUTING.md#pull-requests)).
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` pass locally.
-- [ ] CI is green — lint, typecheck, test, build, and the `guard:core`/`guard:license` guards all need to pass before merge.
+- [ ] Each commit includes my sign-off under the [Developer Certificate of Origin](https://developercertificate.org/).
+- [ ] I ran the [relevant checks](https://github.com/sutharjay1/typeover/blob/main/CONTRIBUTING.md#verify-your-change) and recorded the results above.
+- [ ] I included license notices for any third-party assets I added.
