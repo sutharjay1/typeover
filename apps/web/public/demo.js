@@ -15,10 +15,10 @@ const cursor = demo.querySelector('.pointer');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const sourceTitle = demo.querySelector('.source .title');
 const commands = {
-  copy: ['Copy styles', 'Font, sizes, and spacing'],
-  copied: ['Copied', 'Ready for your tab'],
+  copy: ['Copy styles', 'From Field Notes'],
+  copied: ['Copied', 'Switch to your tab'],
   apply: ['Apply styles', 'Try Barlow Condensed'],
-  revert: ['Undo changes', 'Applied to your tab'],
+  revert: ['Revert', 'Preview on Trail Journal'],
   source: ['Go to source', 'Copy styles first'],
   target: ['Open your tab', 'Source styles copied'],
 };

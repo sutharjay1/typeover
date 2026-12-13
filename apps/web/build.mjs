@@ -78,7 +78,7 @@ function layout({ title, content, base = './', current, landing = false }) {
     logo,
     title: escapeHtml(title),
     description: landing
-      ? 'Copy fonts, sizes, and spacing from one website and preview them on another with Typeover for Chrome and Firefox.'
+      ? 'Copy fonts, sizes, and spacing from one tab and preview them in another. Typeover is a browser extension for Chrome and Firefox.'
       : escapeHtml(content.match(/<p>(.*?)<\/p>/s)?.[1].replace(/<[^>]*>/g, '') ?? title),
     base,
     home: landing ? '' : base,
@@ -120,7 +120,7 @@ async function landingPage(downloads) {
     ? landing
         .replace(
           '<!-- install-summary -->',
-          'Download the unsigned ZIP for your browser. Unzip it first for Chrome.',
+          'Download and unzip the unsigned ZIP for your browser.',
         )
         .replace(
           '<!-- release-downloads -->',
@@ -129,13 +129,13 @@ async function landingPage(downloads) {
     : landing
         .replace(
           '<!-- install-summary -->',
-          'Build both extension packages with <code>pnpm build</code>. Each browser uses a separate package.',
+          'Run <code>pnpm build</code> to create separate folders for Chrome and Firefox.',
         )
         .replace(
           '<!-- build-guide -->',
           `<a class="text-link" href="${REPO_URL}/blob/main/docs/BUILD.md">Build guide <span aria-hidden="true">↗</span></a>`,
         );
-  return layout({ title: 'Typeover — Copy typography across tabs', content, landing: true });
+  return layout({ title: 'Typeover · Copy typography across tabs', content, landing: true });
 }
 
 async function build() {

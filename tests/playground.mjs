@@ -35,7 +35,7 @@ test('playground loops without resizing and hands control to the visitor', async
     assert.equal(await page.locator('.hint').innerText(), 'Try Barlow Condensed');
     await page.clock.runFor(1800);
     assert.deepEqual(await state(), ['target', 'applied']);
-    assert.equal(await action.innerText(), 'Undo changes');
+    assert.equal(await action.innerText(), 'Revert');
     assert.deepEqual(await frame.boundingBox(), bounds);
     await page.clock.runFor(4400);
     assert.deepEqual(await state(), ['source', 'ready']);
