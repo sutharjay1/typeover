@@ -38,6 +38,7 @@
   font-display: swap;
 }
 :root {
+  --page-background: oklch(16.5% 0.01 148.6);
   --ruler-height: 12px;
   scroll-padding-top: var(--ruler-height);
   --soft: color-mix(in oklab, var(--ink) 80%, var(--canvas));
@@ -45,7 +46,7 @@
   --condensed: "Barlow Condensed", sans-serif;
   font: 400 100% / 1.5 var(--font-inter);
   color: var(--ink);
-  background: var(--canvas) url("../grain.png");
+  background: var(--page-background) url("../grain.png");
   -webkit-font-smoothing: antialiased;
   overflow-wrap: anywhere;
   scrollbar-gutter: stable;
@@ -69,7 +70,7 @@ body {
   --column-width: 38rem;
   padding-top: var(--ruler-height);
   isolation: isolate;
-  background-color: color-mix(in oklab, var(--canvas) 68%, transparent);
+  background-color: color-mix(in oklab, var(--page-background) 68%, transparent);
 }
 body::before {
   content: "";
@@ -84,7 +85,7 @@ body::before {
     no-repeat,
     repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 8px) bottom / 100% 4px
     no-repeat,
-    var(--canvas);
+    var(--page-background);
 }
 /* Keep the column edges in the viewport during elastic scrolling. */
 body::after {
