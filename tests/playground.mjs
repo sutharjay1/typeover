@@ -37,6 +37,7 @@ test('playground loops without resizing and hands control to the visitor', async
     assert.deepEqual(await state(), ['target', 'applied']);
     assert.equal(await action.innerText(), 'Revert');
     assert.deepEqual(await frame.boundingBox(), bounds);
+    assert.equal(await frame.locator('.browser-tools img').count(), 0);
     await page.clock.runFor(4400);
     assert.deepEqual(await state(), ['source', 'ready']);
 
@@ -44,7 +45,7 @@ test('playground loops without resizing and hands control to the visitor', async
     await action.click();
     await page.getByText('Source tab', { exact: true }).click();
     await action.click();
-    await page.clock.runFor(4000);
+    await page.clock.runFor(6000);
     assert.deepEqual(await state(), ['target', 'applied']);
     await action.click();
     assert.deepEqual(await state(), ['target', 'copied']);
@@ -52,6 +53,7 @@ test('playground loops without resizing and hands control to the visitor', async
     await page.locator('#reset').click();
     await page.locator('input[value=source]').focus();
     await page.keyboard.press('ArrowRight');
+    await page.clock.runFor(6000);
     assert.deepEqual(await state(), ['target', 'ready']);
     assert.ok(await next.isDisabled());
     await previous.click();

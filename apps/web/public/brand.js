@@ -114,10 +114,10 @@ const typeoverMark = (() => {
       };
     });
 
-    // At 25px the angled face compresses the full-size eyes to a single pixel.
-    const eyeWidth = compact ? 14 : 7;
-    const eyeHeight = compact ? 21 : 16;
-    const separation = compact ? 29 : 19;
+    // The small angled face needs wider eyes to stay readable at 1x.
+    const eyeWidth = compact ? 16 : 7;
+    const eyeHeight = compact ? 22 : 16;
+    const separation = compact ? 31 : 19;
     const eye = (center) =>
       `<rect x="${center - eyeWidth / 2}" y="${18 - eyeHeight / 2}" width="${eyeWidth}" height="${eyeHeight}" rx="${eyeWidth / 2}"/>`;
 

@@ -13,14 +13,15 @@ const hint = demo.querySelector('.hint');
 const reset = demo.querySelector('#reset');
 const cursor = demo.querySelector('.pointer');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const hover = matchMedia('(hover: hover)');
 const sourceTitle = demo.querySelector('.source .title');
 const commands = {
   copy: ['Copy styles', 'From Field Notes'],
   copied: ['Copied', 'Switch to your tab'],
   apply: ['Apply styles', 'Try Barlow Condensed'],
   revert: ['Revert', 'Preview on Trail Journal'],
-  source: ['Go to source', 'Copy styles first'],
-  target: ['Open your tab', 'Source styles copied'],
+  source: ['Source tab', 'Copy styles first'],
+  target: ['Your tab', 'Source styles copied'],
 };
 let visible = false;
 let timer;
@@ -144,19 +145,35 @@ function syncPlayback() {
 
 // Let visitors finish a manual comparison before the next loop.
 function takeOver() {
-  clearTimeout(timer);
   if (demo.dataset.playing === 'true') {
     movement?.cancel();
     demo.dataset.playing = 'false';
     switchTab(demo.dataset.view, demo.dataset.stage);
   }
-  if (!reduced.matches) timer = setTimeout(syncPlayback, 5000);
+  resumeWhenIdle();
 }
 
+function resumeWhenIdle() {
+  if (demo.dataset.playing === 'true' || reduced.matches) return;
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    if (frame.querySelector(':focus-visible')) return;
+    if (hover.matches && frame.querySelector('button:enabled:hover, label:hover')) return;
+    syncPlayback();
+  }, 5000);
+}
+
+for (const control of frame.querySelectorAll('button, label')) {
+  control.addEventListener('pointerenter', (event) => {
+    if (event.pointerType === 'mouse' && !control.disabled) takeOver();
+  });
+  control.addEventListener('pointerleave', resumeWhenIdle);
+}
 frame.addEventListener('pointerdown', (event) => {
   if (event.target.closest('button, label')) takeOver();
 });
 frame.addEventListener('focusin', takeOver);
+frame.addEventListener('focusout', resumeWhenIdle);
 previous.addEventListener('click', () => tabs[0].click());
 next.addEventListener('click', () => tabs[1].click());
 pages.addEventListener('change', (event) => {
