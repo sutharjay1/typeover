@@ -67,12 +67,11 @@ function markdownToHtml(markdown) {
 const style = `
   .brand {display:inline-flex;align-items:center;gap:10px;color:inherit;font-size:1.2rem;font-weight:600;letter-spacing:-.05em;text-decoration:none;margin-bottom:2rem}
   :root {
-    color-scheme: dark;
-    --bg: var(--color-boreal-background);
-    --fg: var(--color-boreal-foreground);
+    --bg: var(--canvas);
+    --fg: var(--ink);
     --fg-muted: var(--muted);
     --border: var(--line);
-    --accent: var(--highlight);
+    --accent: var(--color-beacon-secondary);
   }
   * { box-sizing: border-box; }
   body {

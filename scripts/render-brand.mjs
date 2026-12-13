@@ -14,8 +14,8 @@ try {
     @font-face{font-family:Inter;src:url(data:font/woff2;base64,${inter});font-weight:100 900}
     body{margin:0}
     main{display:flex;align-items:center;justify-content:center;gap:32px;height:630px;
-      background:radial-gradient(ellipse 43% 60%,#251b16,#181210);
-      color:#e8e0d8;font:580 100px/1 Inter;letter-spacing:-6px}
+      background:#faf6f1;
+      color:#0e190f;font:580 100px/1 Inter;letter-spacing:-6px}
     svg{display:block}
   </style>${svg}`);
   const logo = page.locator('svg');

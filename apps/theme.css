@@ -1,11 +1,11 @@
 /* Shared by the static site and the extension popup. */
 @theme static {
   --font-inter: "Inter", system-ui, sans-serif;
-  --color-boreal-background: oklch(18.9% 0.011 39.2);
-  --color-boreal-foreground: oklch(91.1% 0.014 67.6);
-  --color-boreal-primary: oklch(63.8% 0.148 41.7);
-  --color-boreal-secondary: oklch(65% 0.03 67.2);
-  --color-boreal-accent: oklch(62.8% 0.078 186.6);
+  --color-beacon-background: oklch(97.5% 0.008 73.6);
+  --color-beacon-foreground: oklch(19.9% 0.025 146.8);
+  --color-beacon-primary: oklch(57.7% 0.142 146.7);
+  --color-beacon-secondary: oklch(39.4% 0.102 147.5);
+  --color-beacon-accent: oklch(72.3% 0.099 148.6);
   --text-xs: 0.694rem;
   --text-sm: 0.833rem;
   --text-base: 1rem;
@@ -18,12 +18,16 @@
 }
 
 :root {
-  color-scheme: dark;
-  --surface: color-mix(in oklch, var(--color-boreal-foreground) 5%, var(--color-boreal-background));
-  --line: color-mix(in oklch, var(--color-boreal-foreground) 15%, var(--color-boreal-background));
-  --muted: color-mix(in oklch, var(--color-boreal-secondary) 55%, var(--color-boreal-foreground));
-  --highlight: color-mix(in oklch, var(--color-boreal-primary) 82%, var(--color-boreal-foreground));
-  --success: color-mix(in oklab, var(--color-boreal-accent) 65%, var(--color-boreal-foreground));
+  color-scheme: light;
+  --canvas: var(--color-beacon-background);
+  --ink: var(--color-beacon-foreground);
+  --surface: color-mix(in oklab, var(--canvas) 40%, white);
+  --line: color-mix(in oklab, var(--ink) 17%, var(--canvas));
+  --muted: color-mix(in oklab, var(--ink) 68%, var(--canvas));
+  --highlight: var(--color-beacon-primary);
+  --success: var(--color-beacon-secondary);
+  /* Darken the primary for small, light button labels. */
+  --action: color-mix(in oklab, var(--color-beacon-primary) 55%, var(--color-beacon-secondary));
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
