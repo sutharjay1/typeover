@@ -47,6 +47,7 @@
   -webkit-font-smoothing: antialiased;
   overflow-wrap: anywhere;
   scrollbar-gutter: stable;
+  overscroll-behavior-x: none;
 }
 * {
   box-sizing: border-box;
@@ -61,6 +62,10 @@ fieldset {
   margin: 0;
 }
 body {
+  --layout-width: min(100% - 3rem, 64rem);
+  --rail-width: 12rem;
+  --column-width: 38rem;
+  isolation: isolate;
   background-color: color-mix(in oklab, var(--canvas) 68%, transparent);
 }
 body::before {
@@ -73,6 +78,17 @@ body::before {
     no-repeat,
     repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 8px) bottom / 100% 4px
     no-repeat;
+}
+/* Keep the column edges in the viewport during elastic scrolling. */
+body::after {
+  content: "";
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: calc((100% - var(--layout-width)) / 2 + var(--rail-width));
+  inline-size: min(var(--column-width), var(--layout-width) - var(--rail-width));
+  border-inline: 1px solid var(--line);
+  pointer-events: none;
+  z-index: -1;
 }
 a {
   color: inherit;
@@ -87,10 +103,10 @@ a {
   display: none;
 }
 .layout {
-  inline-size: min(100% - 3rem, 64rem);
+  inline-size: var(--layout-width);
   margin-inline: auto;
   display: grid;
-  grid-template-columns: minmax(9rem, 12rem) minmax(0, 38rem) 1fr;
+  grid-template-columns: var(--rail-width) minmax(0, var(--column-width)) 1fr;
 }
 .rail,
 .rail-footer {
@@ -159,7 +175,7 @@ a {
 }
 main {
   min-inline-size: 0;
-  border-inline: 1px solid var(--line);
+  padding-inline: 1px;
   min-height: max(33rem, 100svh - 12px);
 }
 .intro,
@@ -608,9 +624,12 @@ h2 {
   }
 }
 @media (max-width: 48rem) {
+  body {
+    --layout-width: min(100%, var(--column-width));
+    --rail-width: 0px;
+  }
   .layout {
     display: block;
-    inline-size: min(100%, 38rem);
   }
   .rail {
     position: static;
