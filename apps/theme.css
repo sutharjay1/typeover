@@ -1,8 +1,8 @@
 /* Shared by the static site and the extension popup. */
 @theme static {
   --font-inter: "Inter", system-ui, sans-serif;
-  --color-beacon-background: oklch(97.5% 0.008 73.6);
-  --color-beacon-foreground: oklch(19.9% 0.025 146.8);
+  --color-beacon-background: oklch(19.9% 0.009 146.8);
+  --color-beacon-foreground: oklch(94% 0.008 73.6);
   --color-beacon-primary: oklch(57.7% 0.142 146.7);
   --color-beacon-secondary: oklch(39.4% 0.102 147.5);
   --color-beacon-accent: oklch(72.3% 0.099 148.6);
@@ -18,16 +18,15 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: only dark;
   --canvas: var(--color-beacon-background);
   --ink: var(--color-beacon-foreground);
-  --surface: color-mix(in oklab, var(--canvas) 40%, white);
+  --surface: color-mix(in oklab, var(--ink) 6%, var(--canvas));
   --line: color-mix(in oklab, var(--ink) 17%, var(--canvas));
   --muted: color-mix(in oklab, var(--ink) 68%, var(--canvas));
-  --highlight: var(--color-beacon-primary);
-  --success: var(--color-beacon-secondary);
-  /* Darken the primary for small, light button labels. */
-  --action: color-mix(in oklab, var(--color-beacon-primary) 55%, var(--color-beacon-secondary));
+  --highlight: var(--color-beacon-accent);
+  --success: color-mix(in oklab, var(--color-beacon-accent) 76%, var(--ink));
+  --action: color-mix(in oklab, var(--color-beacon-accent) 76%, var(--color-beacon-primary));
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 

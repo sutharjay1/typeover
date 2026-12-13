@@ -150,7 +150,7 @@ dt,
   color: var(--success);
 }
 .feedback[data-severity="error"] {
-  color: oklch(43% 0.14 32);
+  color: oklch(78% 0.12 32);
 }
 .feedback p:not([hidden]) + p {
   margin-top: 4px;
@@ -182,7 +182,7 @@ dt,
   background: var(--canvas);
 }
 .actions button:enabled:hover {
-  filter: brightness(0.94);
+  filter: brightness(1.08);
 }
 @media (prefers-reduced-motion: no-preference) {
   .actions button {

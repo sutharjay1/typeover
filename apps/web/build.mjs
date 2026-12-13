@@ -71,7 +71,7 @@ const style = `
     --fg: var(--ink);
     --fg-muted: var(--muted);
     --border: var(--line);
-    --accent: var(--color-beacon-secondary);
+    --accent: var(--success);
   }
   * { box-sizing: border-box; }
   body {
@@ -131,6 +131,8 @@ function layout({ title, bodyHtml, home = './' }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#131713">
 <title>${escapeHtml(title)} — Typeover</title>
 <link rel="icon" href="${home}logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${home}assets/landing.css">
