@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-const typeoverMark = (() => {
+(() => {
   const blink = {
-    name: 'Blink',
-    depth: 20,
+    depth: 15,
     outlines: [
       [
         [33, 43, 4],
@@ -19,6 +18,7 @@ const typeoverMark = (() => {
     ],
   };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduced.matches) return;
   const mix = (a, b, t) => a.map((value, i) => value + (b[i] - value) * t);
 
   function corner([x, y, radius = 0], [u, v]) {
@@ -82,9 +82,8 @@ const typeoverMark = (() => {
     return x(a) < x(b);
   }
 
-  function createMark(container, { name, outlines }, id) {
-    const compact = id === 'brand';
-    const contours = outlines.map(contour);
+  function createMark(container) {
+    const contours = blink.outlines.map(contour);
     const face = contours.map((edges) => `M${edges[0][0]}${edges.map(segment).join('')}Z`).join('');
     const remaining = contours.flat().map(wall).filter(Boolean);
     const walls = [];
@@ -98,16 +97,16 @@ const typeoverMark = (() => {
         .join('');
     // Blend light around a curved shoulder, perpendicular to the extrusion.
     const lighting = walls.map(({ edge, top, rounded }, i) => {
-      const stem = name === 'Blink' && edge[0][1] >= 43;
+      const stem = edge[0][1] >= 43;
       if (stem && top && !rounded) return { paint: '#65a574', definition: '' };
-      if (!rounded) return { paint: `url(#${top ? 'top' : 'side'}${id})`, definition: '' };
+      if (!rounded) return { paint: `url(#${top ? 'top' : 'side'}brand)`, definition: '' };
       const [a, control, b] = edge;
       const start = (a[0] + a[1]) / 2;
       const end = (b[0] + b[1]) / 2;
       // Match the stem's matte top and side without a bright specular band.
       const colors = stem ? ['#65a574', '#285f34'] : ['#c6f9d0', '#9be6a9', '#52a963', '#348046'];
       if (control[1] > a[1]) colors.reverse();
-      const paint = `curve${id}-${i}`;
+      const paint = `curvebrand-${i}`;
       return {
         paint: `url(#${paint})`,
         definition: `<linearGradient id="${paint}" gradientUnits="userSpaceOnUse" x1="${start}" y1="${start}" x2="${end}" y2="${end}">${stops(colors)}</linearGradient>`,
@@ -115,71 +114,69 @@ const typeoverMark = (() => {
     });
 
     // The small angled face needs wider eyes to stay readable at 1x.
-    const eyeWidth = compact ? 16 : 7;
-    const eyeHeight = compact ? 22 : 16;
-    const separation = compact ? 31 : 19;
+    const eyeWidth = 16;
+    const eyeHeight = 22;
+    const separation = 31;
     const eye = (center) =>
       `<rect x="${center - eyeWidth / 2}" y="${18 - eyeHeight / 2}" width="${eyeWidth}" height="${eyeHeight}" rx="${eyeWidth / 2}"/>`;
 
     container.innerHTML = `
-    <svg viewBox="${compact ? '-4 -4 104 104' : '-32 -32 160 160'}" aria-hidden="true">
+    <svg viewBox="-4 -4 104 104" aria-hidden="true">
       <defs>
         ${lighting.map(({ definition }) => definition).join('')}
-        <linearGradient id="front${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-32" y2="100">
+        <linearGradient id="frontbrand" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-32" y2="100">
           ${stops(['var(--ink)', '#a4eab0', 'var(--color-beacon-accent)', 'var(--color-beacon-primary)', '#21863b'])}
         </linearGradient>
-        <linearGradient id="side${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-24" y2="96">
+        <linearGradient id="sidebrand" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-24" y2="96">
           ${stops(['#4aaa61', 'var(--color-beacon-secondary)', '#133d23'])}
         </linearGradient>
-        <linearGradient id="top${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-24" y2="76">
+        <linearGradient id="topbrand" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-24" y2="76">
           ${stops(['#d5ffda', '#8bd69b', '#69b379'])}
         </linearGradient>
       </defs>
       <g stroke-linejoin="round">
         ${lighting.map(({ paint }) => `<path fill="${paint}" stroke="${paint}"/>`).join('')}
-        <path fill="url(#front${id})" fill-rule="evenodd" d="${face}"/>
-        ${name === 'Blink' ? `<g fill="${compact ? '#08140b' : 'var(--canvas)'}">${eye(48 - separation / 2)}${eye(48 + separation / 2)}</g>` : ''}
+        <path fill="url(#frontbrand)" fill-rule="evenodd" d="${face}"/>
+        <g fill="#08140b">${eye(48 - separation / 2)}${eye(48 + separation / 2)}</g>
       </g>
     </svg>
 `;
     const group = container.querySelector('g');
     const eyes = group.querySelector('g');
-    const gradient = container.querySelector(`#front${id}`);
+    const gradient = container.querySelector('#frontbrand');
     const surfaces = walls.map((part, index) => ({ ...part, path: group.children[index] }));
 
-    return { group, eyes, gradient, surfaces, compact };
+    return { group, eyes, gradient, surfaces };
   }
 
-  function render(mark, p, depth, gaze) {
-    const { group, eyes, gradient, surfaces, compact } = mark;
+  function render(mark, p, gaze) {
+    const { group, eyes, gradient, surfaces } = mark;
     // Open up the smaller face on hover without moving the wordmark.
-    const scale = compact ? 1 + 0.2 * p : 1;
-    const yaw = (p * Math.PI * (compact ? 32 : 45)) / 180;
+    const scale = 1 + 0.2 * p;
+    const yaw = (p * Math.PI * 32) / 180;
     const pitch = Math.atan(Math.sin(yaw));
     const a = scale * Math.cos(yaw);
     const b = scale * Math.sin(yaw) * Math.sin(pitch);
     const d = scale * Math.cos(pitch);
-    const z = p * depth * (compact ? 0.75 : 1);
+    const z = p * blink.depth;
     const x = 48 - a * (48 + z / 2);
     const y = 48 - b * (48 + z / 2) - d * (48 - z / 2) + 8 * p * scale;
     group.setAttribute('transform', `matrix(${a} ${b} 0 ${d} ${x} ${y})`);
     group.setAttribute('stroke-width', Math.max(0, p * 1.2));
-    gradient.setAttribute('gradientTransform', `translate(0 ${eyes ? 12 * p : 135 * (1 - p)})`);
+    gradient.setAttribute('gradientTransform', `translate(0 ${12 * p})`);
     for (const { edge, reverse, path } of surfaces) {
       const back = reverse.map(([u, v]) => [u + z, v - z]);
       path.setAttribute('d', `M${edge[0]}${segment(edge)}L${back[0]}${segment(back)}Z`);
     }
-    if (eyes) {
-      const open = Math.max(0, Math.min(1, (p - 0.56) * 3));
-      eyes.setAttribute(
-        'transform',
-        `translate(${gaze[0]} ${18 + gaze[1]}) scale(1 ${open}) translate(0 -18)`,
-      );
-    }
+    const open = Math.max(0, Math.min(1, (p - 0.56) * 3));
+    eyes.setAttribute(
+      'transform',
+      `translate(${gaze[0]} ${18 + gaze[1]}) scale(1 ${open}) translate(0 -18)`,
+    );
   }
 
-  function mount(button, container, design, id) {
-    const mark = createMark(container, design, id);
+  function mount(button) {
+    const mark = createMark(button.querySelector('.brand-mark'));
     let hovered = false;
     let target = 0;
     let position = 0;
@@ -211,11 +208,11 @@ const typeoverMark = (() => {
       } else {
         frame = requestAnimationFrame(tick);
       }
-      render(mark, position, design.depth, gaze);
+      render(mark, position, gaze);
     }
 
     function update() {
-      target = Number(hovered || button.matches(':focus-visible') || button.ariaPressed === 'true');
+      target = Number(hovered || button.matches(':focus-visible'));
       button.toggleAttribute('data-active', Boolean(target));
       if (!frame) {
         previous = performance.now();
@@ -227,17 +224,15 @@ const typeoverMark = (() => {
       hovered = true;
       update();
     });
-    if (mark.eyes) {
-      button.addEventListener('pointermove', (event) => {
-        if (!hovered || reduced.matches) return;
-        const box = button.getBoundingClientRect();
-        aim = [
-          10 * ((event.clientX - box.x) / box.width - 0.5),
-          6 * ((event.clientY - box.y) / box.height - 0.5),
-        ];
-        update();
-      });
-    }
+    button.addEventListener('pointermove', (event) => {
+      if (!hovered || reduced.matches) return;
+      const box = button.getBoundingClientRect();
+      aim = [
+        10 * ((event.clientX - box.x) / box.width - 0.5),
+        6 * ((event.clientY - box.y) / box.height - 0.5),
+      ];
+      update();
+    });
     button.addEventListener('pointerleave', () => {
       hovered = false;
       aim = [0, 0];
@@ -246,13 +241,8 @@ const typeoverMark = (() => {
     button.addEventListener('focus', update);
     button.addEventListener('blur', update);
 
-    render(mark, 0, design.depth, gaze);
-    return update;
+    render(mark, 0, gaze);
   }
-  return { blink, mount };
-})();
 
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const brand = document.querySelector('.brand');
-  typeoverMark.mount(brand, brand.querySelector('.brand-mark'), typeoverMark.blink, 'brand');
-}
+  mount(document.querySelector('.brand'));
+})();

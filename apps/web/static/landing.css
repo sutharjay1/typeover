@@ -158,7 +158,7 @@ a {
   overflow: visible;
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.specimen, .brand)[data-active] rect:last-child {
+  .brand[data-active] rect:last-child {
     transform-box: fill-box;
     transform-origin: center;
     animation: wink 240ms 620ms ease-in-out;

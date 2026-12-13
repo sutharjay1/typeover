@@ -188,13 +188,7 @@ async function build() {
     'utf8',
   );
 
-  const studies = await readFile(join(contentDir, 'logo.html'), 'utf8');
-  const renderStudies = (base) => studies.replaceAll('{{base}}', base).replace('{{logo}}', logo);
-  await mkdir(join(outDir, 'logo'), { recursive: true });
-  await writeFile(join(outDir, 'logo.html'), renderStudies('./'));
-  await writeFile(join(outDir, 'logo/index.html'), renderStudies('../'));
-
-  console.log(`built ${pages.length + 2} pages to ${outDir}`);
+  console.log(`built ${pages.length + 1} pages to ${outDir}`);
 }
 
 await build();
