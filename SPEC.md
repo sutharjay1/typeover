@@ -301,7 +301,7 @@ The realistic downside is a Chrome Web Store takedown or a GitHub DMCA, not liti
 
 ### 9.2 Store compliance
 
-- **PRIVACY.md hosted on GitHub Pages**, linked from the listing. It must match actual behaviour: single sentence, no data collected, no data transmitted.
+- Link the listing to [Typeover’s privacy policy](https://typeover.sutharjay.com/privacy/). It must match actual behaviour and state in one sentence that no data is collected or transmitted.
 - Data-safety declarations in the dashboard: all "no".
 - EU trader status: declare **non-trader** (individual) while it's unmonetised. This affects listing visibility for EU users, not your ability to publish.
 - Never ship obfuscated or heavily minified code — it gets flagged. WXT's default build is fine; keep sourcemaps.

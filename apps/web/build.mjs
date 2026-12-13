@@ -168,7 +168,7 @@ async function build() {
     await writeFile(join(outDir, `${slug}.html`), render('./'), 'utf8');
     await writeFile(join(outDir, slug, 'index.html'), render('../'), 'utf8');
 
-    // GitHub Pages is case-sensitive. Never overwrite the real pages on macOS.
+    // Write legacy redirects only on case-sensitive filesystems.
     const legacy = slug.toUpperCase();
     if (!existsSync(join(outDir, legacy))) {
       const redirect = (base) =>
