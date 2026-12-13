@@ -81,7 +81,6 @@ function layout({ title, content, base = './', current, landing = false, article
   <script defer src="${base}articles.js"></script>`
       : '',
     base,
-    home: landing ? '' : base,
     resources: resources.join('\n        '),
     demoAssets: landing
       ? `<link rel="preload" href="./fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>

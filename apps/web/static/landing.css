@@ -129,13 +129,10 @@ a {
   --hit-area-y: -0.25rem;
   align-self: start;
   top: var(--ruler-height);
-  display: grid;
   padding: 3.25rem 1rem 0 0;
   font-size: var(--text-sm);
 }
 .brand,
-:where(.rail nav) a,
-.github,
 :where(footer) a {
   display: inline-flex;
   min-block-size: 2.5rem;
@@ -169,16 +166,6 @@ a {
       transform: scaleY(0.12);
     }
   }
-}
-:where(.rail) nav {
-  /* The 40px rows touch, so only extend their hit areas horizontally. */
-  --hit-area-y: 0;
-  display: grid;
-  margin-block: 1.35rem 0.8rem;
-}
-:where(.rail nav) a,
-.github {
-  color: var(--soft);
 }
 .github > span:first-child {
   margin-inline-start: 0.3rem;
@@ -633,7 +620,7 @@ h2 {
 .rail-footer :where(nav) a {
   min-block-size: 2.1rem;
 }
-:where(.rail, .rail-footer) a:has(.nav-dot) {
+:where(.rail-footer) a:has(.nav-dot) {
   color: var(--ink);
 }
 .rail-footer p {
@@ -662,20 +649,13 @@ h2 {
   }
   .rail {
     position: static;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
     padding: 0.8rem 1rem;
     border-bottom: 1px solid var(--line);
   }
-  :where(.rail) nav {
-    margin: 0 1rem 0 auto;
-  }
-  .rail nav a:not(.articles-link),
   .nav-dot {
     display: none;
   }
-  :is(.rail, .rail-footer) [aria-current="page"] {
+  .rail-footer [aria-current="page"] {
     color: var(--success);
   }
   .rail-footer {
@@ -714,7 +694,6 @@ h2 {
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  :where(.rail) a:not(.brand):hover,
   .rail-footer nav a:hover {
     color: var(--ink);
   }

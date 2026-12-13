@@ -8,3 +8,5 @@ ts	id	event	commit	hash	note	result
 2026-12-13T17:23:56Z	article-discovery	add	5e341ac	c849cbff6f8a6b9c	Every published article appears in the index, canonical HTML, schema, RSS and sitemap. Filtering and editing samples preserve the article set.	unchecked
 2026-12-13T17:24:11Z	article-discovery	run	5e341ac	c849cbff6f8a6b9c	exit 0, 3.9 s	holds
 2026-12-13T17:24:28Z	article-discovery	run	5e341ac	c849cbff6f8a6b9c	exit 0, 3.7 s	holds
+2026-12-13T17:38:10Z	article-discovery	run	24a76d3	8db636e2653bde12	exit 0, 5 s	holds
+2026-12-13T17:38:15Z	article-discovery	sync	24a76d3	8db636e2653bde12	Reviewed footer link paths and page state. Article discovery, navigation and filtering tests pass.	holds

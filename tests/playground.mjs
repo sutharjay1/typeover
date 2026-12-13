@@ -98,56 +98,69 @@ test('resource URLs keep the landing page navigation and column positions', asyn
   };
   await page.goto(landing);
   const home = await positions();
+  assert.equal(await page.locator('.rail a').count(), 1);
   const resources = page.getByRole('navigation', { name: 'Resources' });
   const links = await resources
     .getByRole('link')
     .evaluateAll((items) => items.map((item) => ({ url: item.href, label: item.textContent })));
   assert.deepEqual(
     links.map(({ label }) => label),
-    ['Privacy', 'Font licensing', 'Security'],
+    ['Articles', 'GitHub ↗', 'Privacy', 'Font licensing', 'Security'],
   );
   assert.deepEqual(
     links.map(({ url }) => url),
-    ['privacy/', 'font-licensing/', 'security/'].map((slug) => new URL(slug, landing).href),
+    [
+      'articles/',
+      'https://github.com/sutharjay1/typeover',
+      'privacy/',
+      'font-licensing/',
+      'security/',
+    ].map((slug) => new URL(slug, landing).href),
   );
-  for (const { url, label } of links) {
+  for (const { url, label } of links.slice(2)) {
     for (const path of [new URL('index.html', url).href, url.replace(/\/$/, '.html')]) {
       await page.goto(path);
       assert.deepEqual(await positions(), home);
       assert.equal(await resources.locator('[aria-current="page"]').innerText(), label);
       assert.equal(
-        await page.locator('.rail a[href$="#playground"]').evaluate((link) => link.href),
-        new URL('./#playground', landing).href,
+        await page.locator('.rail .brand').evaluate((link) => link.href),
+        new URL('./', landing).href,
       );
       assert.equal(await page.locator('main h1').count(), 1);
     }
   }
 });
 
-test('one sidebar dot follows hover and focus, then returns to the selected section', async (t) => {
+test('the footer dot follows hover and focus and returns to the current page', async (t) => {
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 1694, height: 1023 } });
   await page.goto(`${landing}#capture`);
-  const selected = page.locator('.rail [aria-current="location"]');
-  const overview = page.getByRole('link', { name: 'Overview' });
-  const playground = page.getByRole('link', { name: 'Playground' });
-  assert.equal(await selected.innerText(), 'What gets copied');
+  const articles = page.locator('.rail-footer .articles-link');
+  const github = page.locator('.rail-footer .github');
+  await articles.hover();
+  await articles.locator('.nav-dot').waitFor();
+  await page.mouse.move(0, 0);
+  await page.locator('.nav-dot').waitFor({ state: 'detached' });
 
-  await overview.hover();
+  await page.goto(new URL('privacy/index.html', landing).href);
+  const selected = page.locator('.rail-footer [aria-current="page"]');
+  assert.equal(await selected.innerText(), 'Privacy');
+
+  await articles.hover();
   assert.equal(
-    await overview.evaluate((link) => getComputedStyle(link).textDecorationLine),
+    await articles.evaluate((link) => getComputedStyle(link).textDecorationLine),
     'none',
   );
-  await overview.locator('.nav-dot').waitFor();
+  await articles.locator('.nav-dot').waitFor();
   assert.equal(await page.locator('.nav-dot').count(), 1);
   await page.mouse.move(0, 0);
   await selected.locator('.nav-dot').waitFor();
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await overview.focus();
+  await articles.focus();
   await page.keyboard.press('Tab');
-  const dot = playground.locator('.nav-dot');
+  const dot = github.locator('.nav-dot');
   assert.equal(await dot.evaluate((el) => el.getAnimations().length), 0);
   await page.setViewportSize({ width: 390, height: 844 });
   assert.ok(await dot.isHidden());
