@@ -195,7 +195,7 @@ import { withTabLock } from './tab-lock.js';
  * note that `removeCSS` is origin-matched, so this constant has to be the same
  * one on both sides — which is why it is a constant and not two literals.
  */
-export const APPLY_CSS_ORIGIN = 'AUTHOR' as const;
+const APPLY_CSS_ORIGIN = 'AUTHOR' as const;
 
 /**
  * The ONLY `chrome.scripting.insertCSS` call in this extension.

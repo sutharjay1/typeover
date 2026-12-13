@@ -36,7 +36,6 @@
     "@biomejs/biome": "2.5.12",
     "@playwright/test": "1.62.1",
     "@typeover/biome-config": "workspace:*",
-    "@typeover/tsconfig": "workspace:*",
     "turbo": "2.10.12",
     "typescript": "7.0.2"
   }

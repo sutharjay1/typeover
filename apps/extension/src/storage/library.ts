@@ -31,7 +31,7 @@ export const MAX_LIBRARY_ENTRIES = 20;
 
 const LIBRARY_KEY = 'typeover.library';
 
-export type LibraryEntry = {
+type LibraryEntry = {
   id: string;
   capture: Capture;
   savedAt: number;

@@ -32,8 +32,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/apps/theme.css",
-        "$TURBO_ROOT$/apps/extension/public/fonts/*",
-        "$TURBO_ROOT$/apps/extension/public/icon/32.png"
+        "$TURBO_ROOT$/apps/extension/public/fonts/*"
       ],
       "outputs": ["dist/**"]
     },

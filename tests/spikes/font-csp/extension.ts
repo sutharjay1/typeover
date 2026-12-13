@@ -26,7 +26,7 @@ import { type BrowserContext, test as base, chromium } from '@playwright/test';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 
-export const SPIKE_EXTENSION_PATH = resolve(here, 'spike-extension');
+const SPIKE_EXTENSION_PATH = resolve(here, 'spike-extension');
 
 type SpikeExtensionFixtures = {
   context: BrowserContext;

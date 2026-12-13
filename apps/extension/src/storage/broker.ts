@@ -202,7 +202,7 @@ export const UNKNOWN_USAGE_RESERVE_BYTES = 1024 * 1024;
  * first and which are evicted last — see the file header for the reasoning
  * and for what is and is not a judgement call in this list.
  */
-export const ROLE_PRIORITY: readonly TypeRole[] = ['body', 'heading', 'ui', 'mono', 'display'];
+const ROLE_PRIORITY: readonly TypeRole[] = ['body', 'heading', 'ui', 'mono', 'display'];
 
 /**
  * Lower is more important. An unknown role (impossible through the type
@@ -271,7 +271,7 @@ export type BrokerContext = {
   };
 };
 
-export const defaultBrokerContext: BrokerContext = {
+const defaultBrokerContext: BrokerContext = {
   now: () => Date.now(),
   assets: {
     put: putFontAsset,

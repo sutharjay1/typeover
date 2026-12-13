@@ -152,7 +152,6 @@ async function build() {
     writeFile(join(outDir, 'index.html'), await landingPage(downloads), 'utf8'),
     copyFile(join(releaseAssets, 'fonts/inter-latin.woff2'), join(assets, 'inter-latin.woff2')),
     copyFile(join(releaseAssets, 'fonts/Inter-OFL.txt'), join(assets, 'Inter-OFL.txt')),
-    copyFile(join(releaseAssets, 'icon/32.png'), join(assets, 'typeover-32.png')),
   ]);
 
   for (const { slug, title, source } of pages) {

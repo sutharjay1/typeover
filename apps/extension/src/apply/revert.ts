@@ -339,7 +339,7 @@ function failure(code: MessageErrorCode, message: string): RevertResponseMessage
  * so a retry genuinely can succeed once the tab is reachable again, and a
  * reload clears the sheet unconditionally.
  */
-export function unreachableTabMessage(reason: string): string {
+function unreachableTabMessage(reason: string): string {
   return (
     'Typeover could not reach this tab to undo the change, so the page is unchanged ' +
     `(${reason}). Try again, or reload the tab to clear it.`
@@ -352,7 +352,7 @@ export function unreachableTabMessage(reason: string): string {
  * only half of DECISION 1 — see that decision for why "reload" really is a
  * complete repair.
  */
-export function unreadableHandleMessage(reason: string): string {
+function unreadableHandleMessage(reason: string): string {
   return (
     'Typeover cannot read what it applied to this tab, so it cannot promise to remove ' +
     `exactly that and nothing else (${reason}). Reload the tab to clear it.`

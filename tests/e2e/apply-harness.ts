@@ -24,7 +24,7 @@ const BODY_FACE_TTF = resolve(here, '../fixtures/assets/typeover-body-face.ttf')
 // The capture every test applies
 // ---------------------------------------------------------------------------
 
-export const FONT_ID = 'e2e-body-face';
+const FONT_ID = 'e2e-body-face';
 export const FAMILY = 'Typeover Body Face';
 
 /**
@@ -41,13 +41,13 @@ export const FAMILY = 'Typeover Body Face';
  * levels (h2-h6). `h6` therefore gets no ladder rule, which is what makes the
  * `em` residual measurable — see `the heading ladder` tests.
  */
-export const SCALE = [12, 15, 17, 20, 24, 30, 36, 48].map((size) => ({
+const SCALE = [12, 15, 17, 20, 24, 30, 36, 48].map((size) => ({
   size,
   lineHeight: 1.4,
   letterSpacing: 0,
 }));
 
-export function token(role: string, size: number, lineHeight: number) {
+function token(role: string, size: number, lineHeight: number) {
   return {
     role,
     family: FAMILY,
@@ -63,7 +63,7 @@ export function token(role: string, size: number, lineHeight: number) {
 /** The ladder's expected assignment, derived from SCALE the way compose.ts does. */
 export const LADDER = { h2: 36, h3: 30, h4: 24, h5: 20 } as const;
 
-export function captureDocument(capturedAt: number) {
+function captureDocument(capturedAt: number) {
   return {
     version: 1,
     source: { origin: 'https://source.example.com', title: 'Source', capturedAt },
@@ -98,10 +98,10 @@ export function captureDocument(capturedAt: number) {
 // Harness
 // ---------------------------------------------------------------------------
 
-export const LIBRARY_KEY = 'typeover.library';
-export const FONT_ASSET_KEY = `typeover.session.font.${FONT_ID}`;
+const LIBRARY_KEY = 'typeover.library';
+const FONT_ASSET_KEY = `typeover.session.font.${FONT_ID}`;
 export const APPLIED_CSS_KEY = (tabId: number) => `typeover.session.appliedCss.${tabId}`;
-export const ENTRY_ID = 'e2e-entry';
+const ENTRY_ID = 'e2e-entry';
 
 /**
  * Seed the two storage areas the executor reads.
@@ -269,7 +269,7 @@ export async function removeOnce(background: Worker, tabId: number, css: string)
  * would produce `{}` — which the `not.toEqual(pristine)` control would then
  * fail, loudly, rather than pass vacuously.
  */
-export const SAMPLE_SELECTORS = [
+const SAMPLE_SELECTORS = [
   'body',
   'h1',
   'h2',
@@ -366,7 +366,7 @@ export async function openPopup(context: BrowserContext, extensionId: string) {
  * the border-box check below; a vertical-margin leak is the one genuine gap and
  * is not papered over here.
  */
-export const PRESERVED_PROPERTIES = [
+const PRESERVED_PROPERTIES = [
   // Colour — the SPEC-named category no geometric measurement can ever see.
   'color',
   'backgroundColor',

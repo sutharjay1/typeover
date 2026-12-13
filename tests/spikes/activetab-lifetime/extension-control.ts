@@ -11,7 +11,7 @@ import { type BrowserContext, test as base, chromium } from '@playwright/test';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 
-export const CONTROL_EXTENSION_PATH = resolve(here, 'control-extension');
+const CONTROL_EXTENSION_PATH = resolve(here, 'control-extension');
 
 type ControlExtensionFixtures = {
   context: BrowserContext;

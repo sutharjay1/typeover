@@ -567,12 +567,12 @@ function buildFont(spec) {
 // ---------------------------------------------------------------------------
 
 /** Codepoints borrowed from real icon sets, so the fixtures look like real pages. */
-export const FA_HOME = 0xf015;
-export const FA_FLOPPY = 0xf0c7;
-export const MATERIAL_SETTINGS = 0xe8b8;
+const FA_HOME = 0xf015;
+const FA_FLOPPY = 0xf0c7;
+const MATERIAL_SETTINGS = 0xe8b8;
 /** The custom set the PUA heuristic has to find on its own. */
-export const CUSTOM_ICON_START = 0xe900;
-export const CUSTOM_ICON_COUNT = 12;
+const CUSTOM_ICON_START = 0xe900;
+const CUSTOM_ICON_COUNT = 12;
 
 export const ADVANCE_FA = 611;
 export const ADVANCE_MATERIAL = 733;

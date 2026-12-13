@@ -185,7 +185,7 @@ export async function prepareCapture(
  * Probe matched imported faces, using one representative text sample.
  * Generic and locally installed stacks aren't observable through FontFaceSet.
  */
-export async function probeImportedFaces(faces: Face[]): Promise<boolean[]> {
+async function probeImportedFaces(faces: Face[]): Promise<boolean[]> {
   return Promise.all(
     faces.map(async ({ family, weight, style }) => {
       const declaration = `${style} ${weight} 16px ${JSON.stringify(family)}`;

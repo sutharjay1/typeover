@@ -158,7 +158,7 @@ export function fontFetchContext(window: Pick<Window, 'fetch'>): FontFetchContex
  * The one thing that is checked is that the body is non-empty, and that is a
  * fetch-level fact rather than a validation one — see `empty-body` below.
  */
-export type FontFetchSuccess = {
+type FontFetchSuccess = {
   /**
    * The response body, uncopied. `ArrayBuffer` rather than `Uint8Array`
    * because that is what `Response.arrayBuffer()` produces and

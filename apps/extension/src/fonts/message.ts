@@ -74,7 +74,7 @@ function leadingBytesHex(bytes: ArrayBuffer): string {
     .join(' ');
 }
 
-export function fontFetchReport(value: {
+function fontFetchReport(value: {
   bytes: ArrayBuffer;
   byteLength: number;
   finalUrl: string;

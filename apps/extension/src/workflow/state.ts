@@ -14,7 +14,7 @@ const NOTICE_SEVERITIES = new Set(['success', 'info', 'error'] as const);
 
 export type WorkflowAction = 'state' | 'copy' | 'apply' | 'revert';
 
-export type PopupRole = {
+type PopupRole = {
   label: string;
   family: string;
   size: string;

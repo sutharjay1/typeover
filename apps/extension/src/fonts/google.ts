@@ -214,7 +214,7 @@ export const GOOGLE_FONTS_LOAD_FAILURE_KINDS: ReadonlySet<GoogleFontsLoadFailure
   Object.keys(LOAD_FAILURE_KIND_FLAGS) as GoogleFontsLoadFailureKind[],
 );
 
-export type GoogleFontsLoadFailure = {
+type GoogleFontsLoadFailure = {
   kind: GoogleFontsLoadFailureKind;
   /** A user-facing sentence (P0-6), produced by core's describers where core decided. */
   message: string;
@@ -222,7 +222,7 @@ export type GoogleFontsLoadFailure = {
   decidedLocally: boolean;
 };
 
-export type GoogleFontsLoadSuccess = {
+type GoogleFontsLoadSuccess = {
   /** The CSS2 stylesheet URL — what goes in `TransferOutcome.url`. */
   url: string;
   /**

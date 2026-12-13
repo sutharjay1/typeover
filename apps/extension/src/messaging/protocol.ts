@@ -149,7 +149,7 @@ export type FontFetchReport = {
  * a closed enum plus a string is validatable in `guards.ts` without a parser
  * per variant.
  */
-export type FontFetchFailureReport = {
+type FontFetchFailureReport = {
   kind: FontFetchFailureKind;
   message: string;
 };
@@ -222,7 +222,7 @@ export type FontGoogleStylesheet = {
  * egress happened" from the response itself rather than by inspecting a
  * network log.
  */
-export type FontGoogleFailureReport = {
+type FontGoogleFailureReport = {
   kind: GoogleFontsLoadFailureKind;
   message: string;
   decidedLocally: boolean;
@@ -520,12 +520,10 @@ export type WorkflowRequestMessage = {
   tabId: number | null;
 };
 
-export type WorkflowResponseMessage = {
+type WorkflowResponseMessage = {
   type: 'workflow/response';
   state: PopupState;
 };
-
-export type TypeoverMessageType = TypeoverMessage['type'];
 
 /**
  * Maps each *request* message's `type` to its request and response shapes.

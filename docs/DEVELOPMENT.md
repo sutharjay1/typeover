@@ -36,13 +36,13 @@ mode if you want live rebuilds while iterating on the extension shell.
 ```
 typeover/
 ├─ apps/
-│  ├─ extension/          WXT · Chrome MV3 today, Firefox planned (M9)
-│  │  ├─ wxt.config.ts    manifest: name, permissions, host_permissions
-│  │  └─ entrypoints/     background.ts · content.ts · popup/
-│  └─ web/                static informational site (landing, PRIVACY, FONT-LICENSING) → GitHub Pages
+│  ├─ extension/          WXT · Chrome and Firefox MV3
+│  │  ├─ wxt.config.ts    manifest and packaging
+│  │  └─ entrypoints/     background.ts · capture-content.ts · popup/
+│  └─ web/                static site and interactive playground
 ├─ packages/
-│  ├─ core/               @typeover/core — the extension-agnostic engine (stubs as of M0)
-│  │  └─ src/              capture/ · apply/ · fonts/ · tokens/ · types/
+│  ├─ core/               @typeover/core — the typography engine
+│  │  └─ src/              capture/ · apply/ · fonts/ · types/
 │  ├─ tsconfig/            @typeover/tsconfig — shared strict TS presets (base/lib/app)
 │  └─ biome-config/        @typeover/biome-config — shared lint/format config
 ├─ tests/
@@ -52,13 +52,8 @@ typeover/
 └─ scripts/                guard-*.mjs — mechanical checks CI and `pnpm guard:*` run
 ```
 
-`packages/core` is the only package with product logic in it, and it's
-currently stub modules (`export {}` in each of `capture/`, `apply/`,
-`fonts/`, `tokens/`, `types/`) — capture/apply/font-transfer land in later
-milestones (see the Technical Design's milestone table). `apps/extension`'s
-entrypoints are similarly scaffolding: `background.ts` and `content.ts` are
-empty `defineBackground`/`defineContentScript` calls, and the popup renders a
-static "Typeover" heading and nothing else yet.
+`packages/core` captures typography and builds preview stylesheets.
+`apps/extension` handles browser APIs, storage, and the popup.
 
 ## Scripts
 
