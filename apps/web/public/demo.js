@@ -6,20 +6,19 @@ const tabs = [...pages.querySelectorAll('input')];
 const action = demo.querySelector('.toolbar button');
 const face = demo.querySelector('.face');
 const status = demo.querySelector('[data-status]');
-const play = demo.querySelector('#play');
+const hint = demo.querySelector('.hint');
 const reset = demo.querySelector('#reset');
 const cursor = demo.querySelector('.pointer');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const sourceTitle = demo.querySelector('.source .title');
-const labels = {
-  copy: 'Copy type',
-  copied: 'Copied',
-  apply: 'Apply type',
-  revert: 'Revert',
-  source: 'Go to source',
-  target: 'Your tab',
+const commands = {
+  copy: ['Copy styles', 'Font, sizes, and spacing'],
+  copied: ['Copied', 'Ready for your tab'],
+  apply: ['Apply styles', 'Try Instrument Serif here'],
+  revert: ['Undo changes', 'Applied to your tab'],
+  source: ['Go to source', 'Copy styles first'],
+  target: ['Open your tab', 'Source styles copied'],
 };
-let autoplay = !reduced.matches;
 let visible = false;
 let timer;
 let movement;
@@ -32,12 +31,14 @@ function render(view, stage) {
   let command;
   if (view === 'source') {
     command = stage === 'ready' ? 'copy' : 'target';
-    if (autoplay && stage === 'copied') command = 'copied';
+    if (demo.dataset.playing === 'true' && stage === 'copied') command = 'copied';
   } else {
     command = { ready: 'source', copied: 'apply', applied: 'revert' }[stage];
   }
   action.dataset.action = command;
-  action.querySelector('span').textContent = labels[command];
+  const [label, description] = commands[command];
+  action.querySelector('span').textContent = label;
+  hint.textContent = description;
 }
 
 // Measure the live control and move the fingertip along a shallow arc.
@@ -123,23 +124,32 @@ function advance(index) {
 function syncPlayback() {
   clearTimeout(timer);
   movement?.cancel();
-  const active = autoplay && visible && !document.hidden;
-  demo.dataset.playing = String(autoplay);
-  play.querySelector('span').textContent = autoplay ? 'Pause demo' : 'Play demo';
-  switchTab(demo.dataset.view, demo.dataset.stage);
-  if (!active) return;
-  render('source', 'ready');
+  const active = visible && !document.hidden && !reduced.matches;
+  demo.dataset.playing = String(active);
+  if (!active) {
+    switchTab(demo.dataset.view, demo.dataset.stage);
+    return;
+  }
+  status.textContent = '';
+  switchTab('source', 'ready');
   pointAt(sourceTitle, 0, 0.93, 0.83);
   timer = setTimeout(() => advance(0), 320);
 }
 
+// Let visitors finish a manual comparison before the next loop.
 function takeOver() {
-  if (!autoplay) return;
-  autoplay = false;
-  syncPlayback();
+  clearTimeout(timer);
+  if (demo.dataset.playing === 'true') {
+    movement?.cancel();
+    demo.dataset.playing = 'false';
+    switchTab(demo.dataset.view, demo.dataset.stage);
+  }
+  if (!reduced.matches) timer = setTimeout(syncPlayback, 5000);
 }
 
-frame.addEventListener('pointerdown', takeOver);
+frame.addEventListener('pointerdown', (event) => {
+  if (event.target.closest('button, label')) takeOver();
+});
 frame.addEventListener('focusin', takeOver);
 pages.addEventListener('change', (event) => {
   takeOver();
@@ -169,15 +179,11 @@ reset.addEventListener('click', () => {
   render('source', 'ready');
   status.textContent = 'Playground reset. Source tab is open.';
 });
-play.addEventListener('click', () => {
-  autoplay = !autoplay;
-  syncPlayback();
-});
-reduced.addEventListener('change', takeOver);
+reduced.addEventListener('change', syncPlayback);
 document.addEventListener('visibilitychange', syncPlayback);
 new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;
   syncPlayback();
 }).observe(frame);
-for (const control of [pages, action, play, reset]) control.hidden = false;
+for (const control of [pages, action, reset]) control.hidden = false;
 syncPlayback();

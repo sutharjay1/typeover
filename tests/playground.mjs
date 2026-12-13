@@ -14,19 +14,23 @@ test('playground loops without resizing and hands control to the visitor', async
     await page.clock.install();
     await page.goto(landing);
     await page.evaluate(() => document.fonts.ready);
-    const play = page.locator('#play');
+    assert.equal(await page.getByRole('button', { name: /play demo|pause demo/i }).count(), 0);
     const action = page.locator('.toolbar button');
     const frame = page.locator('.window');
     const state = () =>
       page.locator('.playground').evaluate((el) => [el.dataset.view, el.dataset.stage]);
     await page.waitForFunction(() => document.querySelector('.pointer').style.transform);
     const bounds = await frame.boundingBox();
+    assert.equal(await action.innerText(), 'Copy styles');
     await page.clock.runFor(2300);
     assert.deepEqual(await state(), ['source', 'copied']);
     await page.clock.runFor(1600);
     assert.deepEqual(await state(), ['target', 'copied']);
+    assert.equal(await action.innerText(), 'Apply styles');
+    assert.equal(await page.locator('.hint').innerText(), 'Try Instrument Serif here');
     await page.clock.runFor(1800);
     assert.deepEqual(await state(), ['target', 'applied']);
+    assert.equal(await action.innerText(), 'Undo changes');
     assert.deepEqual(await frame.boundingBox(), bounds);
     await page.clock.runFor(4400);
     assert.deepEqual(await state(), ['source', 'ready']);
@@ -35,7 +39,7 @@ test('playground loops without resizing and hands control to the visitor', async
     await action.click();
     await page.getByText('Source tab', { exact: true }).click();
     await action.click();
-    await page.clock.runFor(12000);
+    await page.clock.runFor(4000);
     assert.deepEqual(await state(), ['target', 'applied']);
     await action.click();
     assert.deepEqual(await state(), ['target', 'copied']);
@@ -44,10 +48,15 @@ test('playground loops without resizing and hands control to the visitor', async
     await page.locator('input[value=source]').focus();
     await page.keyboard.press('ArrowRight');
     assert.deepEqual(await state(), ['target', 'ready']);
+    await page.clock.runFor(7500);
+    assert.deepEqual(await state(), ['source', 'copied']);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.reload();
     await page.clock.runFor(5500);
-    assert.equal(await play.locator('span').textContent(), 'Play demo');
+    assert.equal(
+      await page.locator('.pointer').evaluate((el) => getComputedStyle(el).opacity),
+      '0',
+    );
     assert.deepEqual(await state(), ['source', 'ready']);
     await page.close();
   }

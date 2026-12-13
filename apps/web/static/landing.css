@@ -85,11 +85,18 @@ a {
   display: grid;
   grid-template-columns: minmax(9rem, 12rem) minmax(0, 38rem) 1fr;
 }
-.rail {
+.rail,
+.rail-footer {
   --hit-area-x: -0.625rem;
+  grid-area: 1 / 1;
+  position: sticky;
+}
+:where(.layout) > main {
+  grid-area: 1 / 2;
+}
+.rail {
   --hit-area-y: -0.25rem;
   align-self: start;
-  position: sticky;
   top: 0;
   display: grid;
   padding: 3.25rem 1rem 0 0;
@@ -129,7 +136,6 @@ main {
 }
 .intro,
 .capture,
-footer,
 .playground {
   padding-inline: clamp(1rem, 3vw, 1.65rem);
 }
@@ -157,8 +163,7 @@ h1 {
   margin-top: 0.8rem;
 }
 .actions > span,
-footer,
-.face {
+.rail-footer {
   font-size: 0.75rem;
   color: var(--muted);
 }
@@ -213,13 +218,13 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 3.35rem;
   padding-inline: 0.9rem;
   gap: 0.5rem;
 }
 .tabbar {
   display: grid;
   grid-template-columns: 1fr minmax(0, 12.75rem) 1fr;
+  min-height: 2.75rem;
 }
 #reset {
   display: grid;
@@ -263,12 +268,12 @@ h2 {
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 1.75rem;
+  min-height: 1.5rem;
 }
 .segments label::before {
   content: "";
   position: absolute;
-  inset: -0.45rem 0;
+  inset: -0.6rem 0;
 }
 .segments span {
   position: relative;
@@ -372,12 +377,16 @@ h2 {
   visibility: hidden;
 }
 
+.toolbar {
+  min-height: 3.75rem;
+}
 .toolbar button {
   display: inline-flex;
   justify-content: center;
   align-items: center;
   gap: 0.4rem;
-  min-width: 7.3rem;
+  min-width: 8.25rem;
+  white-space: nowrap;
   padding: 0 0.75rem;
   font-size: 0.79rem;
 }
@@ -401,16 +410,29 @@ h2 {
 .toolbar [data-action="copied"]::before {
   background: var(--color-beacon-accent);
 }
+.type-label {
+  line-height: 1.4;
+}
 .face {
-  font-size: 0.8rem;
-  letter-spacing: -0.01em;
-  font-weight: 500;
+  font-size: var(--text-sm);
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+.hint {
+  color: var(--muted);
+  font-size: var(--text-xs);
 }
 .glyph {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
   font: 400 1.45rem / 1 var(--serif);
-  color: var(--muted);
-  width: 1.5rem;
-  text-align: center;
+  color: var(--soft);
   letter-spacing: -0.04em;
 }
 :where([data-view="target"]):not([data-stage="applied"]) .glyph {
@@ -439,21 +461,32 @@ h2 {
 .capture dd {
   color: var(--soft);
 }
-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0 0.75rem;
-  padding-block: 0.4rem 1.2rem;
+.rail-footer {
+  align-self: end;
+  bottom: 0;
+  padding: 0 1rem 1rem 0;
 }
-footer nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.75rem;
+.rail-footer nav {
+  display: grid;
 }
-:where(footer) a {
-  text-decoration: underline;
+.rail-footer :where(nav) a {
+  min-block-size: 2.1rem;
+}
+.rail-footer p {
+  border-top: 1px solid var(--line);
+  margin-top: 0.55rem;
+  padding-top: 0.3rem;
+}
+.rail-footer :where(p) a {
+  --hit-area-x: -0.25rem;
+  color: var(--ink);
+  font-weight: 500;
+}
+@media (max-height: 33rem) {
+  .rail-footer,
+  .rail {
+    position: static;
+  }
 }
 @media (max-width: 48rem) {
   .layout {
@@ -470,6 +503,24 @@ footer nav {
   }
   :where(.rail) nav {
     display: none;
+  }
+  .rail-footer {
+    position: static;
+    padding: 0.65rem 1rem 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .rail-footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.25rem;
+  }
+  .rail-footer :where(nav) a {
+    min-block-size: 2.5rem;
+  }
+  .rail-footer p {
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
   .intro {
     padding-top: 1.6rem;
@@ -538,21 +589,6 @@ footer nav {
   gap: 0 1rem;
 }
 
-#play {
-  min-height: 2.5rem;
-  margin-block: -0.6rem;
-  color: var(--muted);
-  font-size: 0.75rem;
-  padding-inline: 0.25rem;
-}
-#play:hover {
-  color: var(--ink);
-}
-[data-playing="true"] .play,
-.playground:not([data-playing="true"]) .pause {
-  display: none;
-}
-
 .pointer {
   top: -12px;
   left: -18px;
@@ -593,7 +629,7 @@ footer nav {
     grid-template-columns: 1fr minmax(0, 10.6rem) 1fr;
   }
   .toolbar button {
-    min-width: 6rem;
+    min-width: 7.25rem;
     padding-inline: 0.55rem;
     font-size: 0.74rem;
   }
@@ -604,7 +640,7 @@ footer nav {
     font-size: 0.735rem;
   }
 }
-@container (max-width: 18rem) {
+@container (max-width: 20rem) {
   .glyph {
     display: none;
   }
