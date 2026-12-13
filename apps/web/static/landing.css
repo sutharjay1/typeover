@@ -38,6 +38,8 @@
   font-display: swap;
 }
 :root {
+  --ruler-height: 12px;
+  scroll-padding-top: var(--ruler-height);
   --soft: color-mix(in oklab, var(--ink) 80%, var(--canvas));
   --paper: color-mix(in oklab, var(--surface) 75%, var(--color-beacon-secondary));
   --condensed: "Barlow Condensed", sans-serif;
@@ -65,19 +67,24 @@ body {
   --layout-width: min(100% - 3rem, 64rem);
   --rail-width: 12rem;
   --column-width: 38rem;
+  padding-top: var(--ruler-height);
   isolation: isolate;
   background-color: color-mix(in oklab, var(--canvas) 68%, transparent);
 }
 body::before {
   content: "";
-  display: block;
-  height: 12px;
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--ruler-height);
+  z-index: 4;
+  pointer-events: none;
   border-bottom: 1px solid var(--line);
   background:
     repeating-linear-gradient(90deg, var(--muted) 0 1px, transparent 1px 48px) bottom / 100% 8px
     no-repeat,
     repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 8px) bottom / 100% 4px
-    no-repeat;
+    no-repeat,
+    var(--canvas);
 }
 /* Keep the column edges in the viewport during elastic scrolling. */
 body::after {
@@ -120,7 +127,7 @@ a {
 .rail {
   --hit-area-y: -0.25rem;
   align-self: start;
-  top: 12px;
+  top: var(--ruler-height);
   display: grid;
   padding: 3.25rem 1rem 0 0;
   font-size: var(--text-sm);
@@ -211,7 +218,7 @@ a {
 main {
   min-inline-size: 0;
   padding-inline: 1px;
-  min-height: max(33rem, 100svh - 12px);
+  min-height: max(33rem, 100svh - var(--ruler-height));
 }
 .intro,
 .resource,
@@ -277,7 +284,6 @@ h1 {
   padding-block: 1.5rem;
   border-block: 1px solid var(--line);
   background-color: color-mix(in oklab, var(--color-beacon-accent) 9%, transparent);
-  scroll-margin: 0.75rem;
 }
 .playground:focus-visible {
   outline-offset: -3px;
