@@ -1,7 +1,7 @@
       <section class="intro" id="overview" aria-labelledby="headline">
         <h1 id="headline">Like a site’s typography?<br> Try it on your page.</h1>
         <p>Copy fonts, sizes, and spacing from one tab. Preview them in another without editing your CSS. Click Revert to restore the original styles.</p>
-        <div class="actions"><a href="#playground" class="cta">Try the demo</a><span><a href="#install">Install Typeover</a></span></div>
+        <a href="#playground" class="cta">Try the demo</a>
       </section>
 
       <section class="playground" id="playground" tabindex="-1" aria-label="Playground" data-view="source" data-stage="ready">
@@ -47,19 +47,16 @@
             </div>
           </div>
           <div class="sheet">
-            <div class="sheet-text">
-              <div class="source article">
-                <p class="publication">Field Notes</p>
-                <p class="title">The quiet<br>ridgeline.</p>
-                <p class="excerpt">A walking journal from the high country.</p>
-              </div>
-              <div class="target article">
-                <p class="publication">Trail Journal</p>
-                <p class="title">Over the<br>pass.</p>
-                <p class="excerpt">The last stretch of trail before the valley opens.</p>
-              </div>
+            <div class="source article">
+              <p class="publication">Field Notes <span>Issue 07</span></p>
+              <p class="title">Above the tree line</p>
+              <p class="excerpt">The last pine was barely knee-high. From there, we followed a line of stone cairns into the clouds.</p>
             </div>
-            <img src="./ridgeline.webp" alt="" width="720" height="720">
+            <div class="target article">
+              <p class="publication">Trail Journal <span>Day 03</span></p>
+              <p class="title">A night at the hut</p>
+              <p class="excerpt">We reached the hut just after dark. Someone had left a stack of dry wood and a box of matches by the stove.</p>
+            </div>
           </div>
           <div class="toolbar">
             <div class="type-label flex items-center gap-2">
@@ -87,20 +84,23 @@
       <section id="capture" class="capture" aria-labelledby="capture-title">
         <h2 id="capture-title">What gets copied</h2>
         <dl>
-          <div><dt>Fonts</dt><dd>Heading and body fonts. Typeover may substitute a font if the original is unavailable.</dd></div>
-          <div><dt>Size &amp; weight</dt><dd>How large and bold the text looks.</dd></div>
-          <div><dt>Spacing</dt><dd>The space between letters and the height of each line.</dd></div>
+          <div>
+            <dt><span aria-hidden="true">Aa</span>Fonts</dt>
+            <dd>Typefaces for headings, body text, and labels.</dd>
+          </div>
+          <div>
+            <dt><span aria-hidden="true">A<b>A</b></span>Size &amp; weight</dt>
+            <dd>How large and bold each text style appears.</dd>
+          </div>
+          <div>
+            <dt>
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 4v12M18 4v12M5 10h10M8 7l-3 3 3 3m4-6 3 3-3 3"/>
+              </svg>
+              Spacing
+            </dt>
+            <dd>Line height and the space between letters.</dd>
+          </div>
         </dl>
-      </section>
-      <section class="capture install" id="install" aria-labelledby="install-heading">
-        <div>
-          <h2 id="install-heading">Install Typeover locally</h2>
-          <p><!-- install-summary --></p>
-          <!-- release-downloads -->
-          <!-- build-guide -->
-        </div>
-        <dl>
-          <div><dt>Chrome</dt><dd>Open <code>chrome://extensions</code> and turn on Developer mode. Click Load unpacked and select the Chrome folder.</dd></div>
-          <div><dt>Firefox</dt><dd>Open <code>about:debugging</code> and choose This Firefox. Click Load Temporary Add-on and select <code>manifest.json</code> in the Firefox folder. The add-on lasts until you quit Firefox.</dd></div>
-        </dl>
+        <p>Your words stay the same. If a font is unavailable, Typeover shows which font it used instead.</p>
       </section>

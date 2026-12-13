@@ -138,7 +138,7 @@ Sitemap: ${site}/sitemap.xml
 
 > ${description}
 
-[Try the demo](${site}/#playground) or [install Typeover locally](${site}/#install).
+[Try the demo](${site}/#playground) or [get Typeover for Chrome or Firefox](${site}/#install).
 The preview is temporary. Revert restores the original styles. Font availability and licensing can affect the result.
 
 ## Project

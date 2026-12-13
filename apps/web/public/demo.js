@@ -110,7 +110,7 @@ const cues = [
   [3750, pointAtAction],
   [4660, press],
   [4800, apply],
-  [5030, () => pointAt(demo.querySelector('.sheet img'), 680, 0.26, 0.62)],
+  [5030, () => pointAt(demo.querySelector('.sheet'), 680, 0.85, 0.55)],
   [5580, () => frame.classList.remove('selecting')],
   [6910, pointAtAction],
   [7760, press],

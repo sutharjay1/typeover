@@ -44,7 +44,7 @@
     else timer = setTimeout(() => moveTo(link), 200);
   }
 
-  for (const link of document.querySelectorAll('.rail-footer nav a')) {
+  for (const link of document.querySelectorAll('.rail-links a')) {
     link.addEventListener('pointerenter', (event) => {
       if (event.pointerType !== 'touch') follow(link);
     });

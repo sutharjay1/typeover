@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Run with node scripts/render-brand.mjs after editing the icons, hover animation or wordmark.
-import { readFile } from 'node:fs/promises';
+// Pass --gif to also render the looping social card with FFmpeg.
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 
 const web = 'apps/web/public';
@@ -26,7 +30,8 @@ try {
   await page.locator('svg').screenshot({ path: `${web}/logo.png`, omitBackground: true });
 
   // Capture the site's settled hover pose with the eyes open.
-  await page.clock.install();
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
   await page.setContent(`<style>
     ${theme.replace('@theme static', ':root')}
     @font-face{font-family:Inter;src:url(data:font/woff2;base64,${inter});font-weight:100 900}
@@ -41,6 +46,44 @@ try {
   await page.locator('.brand').hover();
   await page.clock.runFor(1500);
   await page.screenshot({ path: `${web}/og.png` });
+  if (process.argv.includes('--gif')) await renderGif(page);
 } finally {
   await browser.close();
+}
+
+// Start on the settled pose so a still preview shows the full mark.
+async function renderGif(page) {
+  const frames = await mkdtemp(join(tmpdir(), 'typeover-og-'));
+  try {
+    const brand = page.locator('.brand');
+    for (let i = 0; i < 80; i++) {
+      if (i === 12) await brand.dispatchEvent('pointerleave');
+      if (i === 47) await brand.dispatchEvent('pointerenter');
+      await page.clock.runFor(40);
+      // CSS animation time is independent of Playwright's JS clock.
+      const wink = Math.max(0, 1 - Math.abs(i - 65) / 3);
+      await page.locator('rect:last-child').evaluate((eye, amount) => {
+        eye.style.transformBox = 'fill-box';
+        eye.style.transformOrigin = 'center';
+        eye.style.transform = `scaleY(${1 - 0.88 * amount})`;
+      }, wink);
+      await page.screenshot({ path: join(frames, `${i}.png`) });
+    }
+    execFileSync('ffmpeg', [
+      '-v',
+      'error',
+      '-y',
+      '-framerate',
+      '25',
+      '-i',
+      join(frames, '%d.png'),
+      '-filter_complex',
+      'split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',
+      '-loop',
+      '0',
+      `${web}/og.gif`,
+    ]);
+  } finally {
+    await rm(frames, { recursive: true, force: true });
+  }
 }

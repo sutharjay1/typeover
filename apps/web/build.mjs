@@ -59,6 +59,8 @@ function markdownToHtml(markdown) {
   return html.join('\n');
 }
 
+const { version } = JSON.parse(await readFile(join(extensionDir, 'package.json'), 'utf8'));
+const includeDownloads = process.argv.includes('--downloads');
 const template = await readFile(join(contentDir, 'layout.html'), 'utf8');
 const logo = await readFile(join(here, 'public/logo.svg'), 'utf8');
 
@@ -72,6 +74,9 @@ function layout({ title, content, base = './', current, landing = false, article
   });
   const values = {
     logo,
+    sourceZip: includeDownloads
+      ? `${base}downloads/typeover-${version}-sources.zip`
+      : `${REPO_URL}/archive/refs/heads/main.zip`,
     title: escapeHtml(title),
     description: escapeHtml(excerpt),
     head: head({ path, title, description: excerpt, article }),
@@ -92,48 +97,18 @@ function layout({ title, content, base = './', current, landing = false, article
 }
 
 async function prepareDownloads() {
-  if (!process.argv.includes('--downloads')) return [];
-  const { version } = JSON.parse(await readFile(join(extensionDir, 'package.json'), 'utf8'));
+  if (!includeDownloads) return;
   const target = join(outDir, 'downloads');
   await mkdir(target, { recursive: true });
-  const downloads = [];
-  for (const [browser, label] of [
-    ['chrome', 'Chrome'],
-    ['firefox', 'Firefox'],
-    ['sources', 'Source'],
-  ]) {
-    const archive = `typeover-${version}-${browser}.zip`;
+  // Keep the browser archives available for existing README links.
+  for (const variant of ['chrome', 'firefox', 'sources']) {
+    const archive = `typeover-${version}-${variant}.zip`;
     await copyFile(join(extensionDir, '.output', archive), join(target, archive));
-    downloads.push({ label, archive });
   }
-  return downloads;
 }
 
-function downloadLink({ label, archive }) {
-  return `<a class="button" href="./downloads/${escapeHtml(archive)}" download>Download ${label} ZIP</a>`;
-}
-
-async function landingPage(downloads) {
-  const landing = await readFile(join(contentDir, 'landing.html'), 'utf8');
-  const content = downloads.length
-    ? landing
-        .replace(
-          '<!-- install-summary -->',
-          'Download and unzip the unsigned ZIP for your browser.',
-        )
-        .replace(
-          '<!-- release-downloads -->',
-          `<div class="downloads">${downloads.map(downloadLink).join('')}</div>`,
-        )
-    : landing
-        .replace(
-          '<!-- install-summary -->',
-          'Run <code>pnpm build</code> to create separate folders for Chrome and Firefox.',
-        )
-        .replace(
-          '<!-- build-guide -->',
-          `<a class="text-link" href="${REPO_URL}/blob/main/docs/BUILD.md">Build guide <span aria-hidden="true">↗</span></a>`,
-        );
+async function landingPage() {
+  const content = await readFile(join(contentDir, 'landing.html'), 'utf8');
   return layout({ title: 'Typeover · Copy typography across tabs', content, landing: true });
 }
 
@@ -148,9 +123,9 @@ async function build() {
     cwd: here,
   });
   await copyFile(join(here, 'static/articles.css'), join(assets, 'articles.css'));
-  const downloads = await prepareDownloads();
   await Promise.all([
-    writeFile(join(outDir, 'index.html'), await landingPage(downloads), 'utf8'),
+    prepareDownloads(),
+    writeFile(join(outDir, 'index.html'), await landingPage(), 'utf8'),
     copyFile(join(releaseAssets, 'fonts/inter-latin.woff2'), join(assets, 'inter-latin.woff2')),
     copyFile(join(releaseAssets, 'fonts/Inter-OFL.txt'), join(assets, 'Inter-OFL.txt')),
   ]);

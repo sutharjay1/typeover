@@ -25,6 +25,8 @@ test('playground loops without resizing and hands control to the visitor', async
       page.locator('.playground').evaluate((el) => [el.dataset.view, el.dataset.stage]);
     await page.waitForFunction(() => document.querySelector('.pointer').style.transform);
     const bounds = await frame.boundingBox();
+    assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width);
+    if (width === 1440) assert.ok(Math.abs(bounds.height - (bounds.width * 9) / 16) < 1);
     const tabStrip = await frame.locator('.tabs').boundingBox();
     const bar = await address.boundingBox();
     const button = await action.boundingBox();
@@ -98,14 +100,20 @@ test('resource URLs keep the landing page navigation and column positions', asyn
   };
   await page.goto(landing);
   const home = await positions();
-  assert.equal(await page.locator('.rail a').count(), 1);
+  assert.equal(await page.locator('.rail > a').count(), 1);
+  assert.deepEqual(await page.locator('.rail .stores a').allInnerTexts(), [
+    'Chrome Web Store',
+    'Firefox Add-ons',
+    'Download source ZIP',
+  ]);
+  assert.equal(await page.locator('main #install').count(), 0);
   const resources = page.getByRole('navigation', { name: 'Resources' });
   const links = await resources
     .getByRole('link')
     .evaluateAll((items) => items.map((item) => ({ url: item.href, label: item.textContent })));
   assert.deepEqual(
     links.map(({ label }) => label),
-    ['Articles', 'GitHub ↗', 'Privacy', 'Font licensing', 'Security'],
+    ['Articles', 'GitHub', 'Privacy', 'Font licensing', 'Security'],
   );
   assert.deepEqual(
     links.map(({ url }) => url),

@@ -12,14 +12,20 @@
   <meta property="og:site_name" content="Typeover">
   <meta property="og:title" content="{{title}}">
   <meta property="og:description" content="{{description}}">
-  <meta property="og:image" content="https://typeover.sutharjay.com/og.png?v=isometric">
+  <meta property="og:image" content="https://typeover.sutharjay.com/og.gif">
+  <meta property="og:image:type" content="image/gif">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="An isometric green T with two eyes beside the Typeover wordmark on a dark background">
+  <meta property="og:image:alt" content="A green T turns into a winking isometric logo beside the Typeover wordmark">
+  <meta property="og:image" content="https://typeover.sutharjay.com/og.png?v=isometric">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Typeover with its green isometric T logo">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{title}}">
   <meta name="twitter:description" content="{{description}}">
-  <meta name="twitter:image" content="https://typeover.sutharjay.com/og.png?v=isometric">
+  <meta name="twitter:image" content="https://typeover.sutharjay.com/og.gif">
   <meta name="twitter:creator" content="@sutharjay0">
   <link rel="icon" href="{{base}}favicon.png" type="image/png" sizes="64x64">
   <link rel="icon" href="{{base}}favicon.svg" type="image/svg+xml" sizes="any">
@@ -38,14 +44,30 @@
         <span class="brand-mark" aria-hidden="true">{{logo}}</span>
         Typeover
       </a>
+      <nav class="rail-links stores" id="install" aria-label="Extension downloads">
+        <a class="hit-area" target="_blank" rel="noopener noreferrer" href="https://chromewebstore.google.com/detail/typeover/jjonacapdjpbhnmfnmfnlnmopohhbicn">
+          <img src="{{base}}chrome.svg" alt="" width="18" height="18">
+          Chrome Web Store
+        </a>
+        <a class="hit-area" target="_blank" rel="noopener noreferrer" href="https://addons.mozilla.org/firefox/addon/typeover/">
+          <img src="{{base}}firefox.svg" alt="" width="18" height="19">
+          Firefox Add-ons
+        </a>
+        <a class="hit-area" href="{{sourceZip}}" download>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 2v9m-3-3 3 3 3-3M3 11.5v2A1.5 1.5 0 0 0 4.5 15h9a1.5 1.5 0 0 0 1.5-1.5v-2"/>
+          </svg>
+          Download source ZIP
+        </a>
+      </nav>
     </header>
     <main>
 {{content}}
     </main>
     <footer class="rail-footer">
-      <nav aria-label="Resources">
+      <nav class="rail-links" aria-label="Resources">
         {{articleLink}}
-        <a class="github hit-area" href="https://github.com/sutharjay1/typeover">GitHub <span aria-hidden="true">↗</span></a>
+        <a class="github hit-area" href="https://github.com/sutharjay1/typeover">GitHub</a>
         {{resources}}
       </nav>
       <p>Made by <a class="hit-area" href="https://x.com/sutharjay0">@sutharjay0</a></p>
