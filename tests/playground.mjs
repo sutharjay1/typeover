@@ -72,3 +72,40 @@ test('playground loops without resizing and hands control to the visitor', async
     await page.close();
   }
 });
+
+test('resource URLs keep the landing page navigation and column positions', async (t) => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  const positions = async () => {
+    await page.evaluate(() => document.fonts.ready);
+    return page.locator('.rail, main, .rail-footer').evaluateAll((columns) =>
+      columns.map((column) => {
+        const { x, y, width } = column.getBoundingClientRect();
+        return { x, y, width };
+      }),
+    );
+  };
+  await page.goto(landing);
+  const home = await positions();
+  const resources = page.getByRole('navigation', { name: 'Resources' });
+  const links = await resources
+    .getByRole('link')
+    .evaluateAll((items) => items.map((item) => ({ url: item.href, label: item.textContent })));
+  assert.deepEqual(
+    links.map(({ label }) => label),
+    ['Source', 'Privacy', 'Font licensing', 'Security'],
+  );
+  for (const { url, label } of links) {
+    for (const path of [new URL('index.html', url).href, url.replace(/\/$/, '.html')]) {
+      await page.goto(path);
+      assert.deepEqual(await positions(), home);
+      assert.equal(await resources.locator('[aria-current="page"]').innerText(), label);
+      assert.equal(
+        await page.locator('.rail a[href$="#playground"]').evaluate((link) => link.href),
+        new URL('./#playground', landing).href,
+      );
+      assert.equal(await page.locator('main h1').count(), 1);
+    }
+  }
+});

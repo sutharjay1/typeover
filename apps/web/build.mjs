@@ -18,8 +18,9 @@ const REPO_URL = 'https://github.com/sutharjay1/typeover';
 
 /** @type {{ slug: string, title: string, source: string }[]} */
 const pages = [
+  { slug: 'SOURCE', title: 'Source', source: 'source.html' },
   { slug: 'PRIVACY', title: 'Privacy', source: 'privacy.md' },
-  { slug: 'FONT-LICENSING', title: 'Font Licensing', source: 'font-licensing.md' },
+  { slug: 'FONT-LICENSING', title: 'Font licensing', source: 'font-licensing.md' },
   { slug: 'SECURITY', title: 'Security', source: 'security.md' },
 ];
 
@@ -64,141 +65,36 @@ function markdownToHtml(markdown) {
   return html.join('\n');
 }
 
-const style = `
-  .brand {display:inline-flex;align-items:center;gap:10px;color:inherit;font-size:1.2rem;font-weight:600;letter-spacing:-.05em;text-decoration:none;margin-bottom:2rem}
-  :root {
-    --bg: var(--canvas);
-    --fg: var(--ink);
-    --fg-muted: var(--muted);
-    --border: var(--line);
-    --accent: var(--success);
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--fg);
-    font-family: var(--font-inter);
-    line-height: 1.6;
-  }
-  main {
-    max-width: 640px;
-    margin: 0 auto;
-    padding: 4rem 1.5rem 6rem;
-  }
-  h1 {
-    font-weight:600; font-size: 1.75rem;
-    margin: 0 0 0.5rem;
-    letter-spacing: -0.01em;
-  }
-  h2 {
-    font-weight:600; font-size: 1.15rem;
-    margin: 2rem 0 0.5rem;
-  }
-  p { margin: 0 0 1rem; }
-  ul { list-style:disc; margin: 0 0 1rem; padding-left: 1.25rem; }
-  li { margin: 0.25rem 0; }
-  a {
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-  a:hover { text-decoration: none; }
-  .lede {
-    color: var(--fg-muted);
-    font-size: 1.05rem;
-    margin: 0 0 2rem;
-  }
-  nav.links {
-    margin-top: 2.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
-    font-size: 0.9rem;
-  }
-  nav.links a { color: var(--fg-muted); margin-right: 1.25rem; }
-  footer {
-    margin-top: 3rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
-    font-size: 0.85rem;
-    color: var(--fg-muted);
-  }
-`.trim();
+const template = await readFile(join(contentDir, 'layout.html'), 'utf8');
 
-function layout({ title, bodyHtml, home = './' }) {
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#131713">
-<title>${escapeHtml(title)} — Typeover</title>
-<link rel="icon" href="${home}logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="${home}assets/landing.css">
-<style>
-${style}</style>
-</head>
-<body>
-<main>
-<a class="brand" href="${home}"><img src="${home}logo.svg" width="28" height="28" alt="">Typeover</a>
-${bodyHtml}
-<footer>
-  <a href="${REPO_URL}">Source on GitHub</a>
-</footer>
-</main>
-</body>
-</html>
-`;
-}
-
-// Each legal page is written to two locations at different depths relative
-// to the site root — `PAGE.html` (depth 0, alongside index.html) and
-// `PAGE/index.html` (depth 1) — so the URL is stable whether it's linked as
-// `/PRIVACY` or `/PRIVACY.html`. Internal links must be relative (see the
-// header comment), and relative paths differ by depth, so `depth` picks the
-// right number of `../` hops back to the site root.
-function siteLinks(depth) {
-  const up = depth === 0 ? '' : '../';
-  return {
-    home: depth === 0 ? './' : '../',
-    privacy: `${up}PRIVACY/`,
-    fontLicensing: `${up}FONT-LICENSING/`,
-    security: `${up}SECURITY/`,
+function layout({ title, content, base = './', current, landing = false }) {
+  const resources = pages.map(({ slug, title }) => {
+    const active = slug === current ? ' aria-current="page"' : '';
+    return `<a class="hit-area" href="${base}${slug}/"${active}>${escapeHtml(title)}</a>`;
+  });
+  const values = {
+    title: escapeHtml(title),
+    description: landing
+      ? 'Copy fonts, sizes, and spacing from one website and preview them on another with Typeover for Chrome and Firefox.'
+      : escapeHtml(content.match(/<p>(.*?)<\/p>/s)?.[1].replace(/<[^>]*>/g, '') ?? title),
+    base,
+    home: landing ? '' : base,
+    resources: resources.join('\n        '),
+    demoAssets: landing
+      ? `<link rel="preload" href="./fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+  <script defer src="./demo.js"></script>`
+      : '',
+    content: landing ? content : `<article class="resource">${content}</article>`,
   };
+  return template.replace(/{{(\w+)}}/g, (_, key) => values[key]);
 }
 
-function legalPageHtml(page, contentHtml, depth) {
-  const links = siteLinks(depth);
-  const body = `${contentHtml}
-<nav class="links">
-  <a href="${links.home}">Home</a>
-  <a href="${links.privacy}">Privacy</a>
-  <a href="${links.fontLicensing}">Font Licensing</a>
-  <a href="${links.security}">Security</a>
-</nav>`;
-  return layout({ title: page.title, bodyHtml: body, home: links.home });
-}
-
-async function landingPage() {
-  const template = await readFile(join(contentDir, 'landing.html'), 'utf8');
-  if (!process.argv.includes('--downloads')) {
-    return template
-      .replace(
-        '<!-- install-summary -->',
-        'Build both extension packages with <code>pnpm build</code>. Each browser uses a separate package.',
-      )
-      .replace(
-        '<!-- build-guide -->',
-        `<a class="text-link" href="${REPO_URL}/blob/main/docs/BUILD.md">Build guide <span aria-hidden="true">↗</span></a>`,
-      )
-      .replace('__SOURCE_URL__', REPO_URL);
-  }
-
+async function prepareDownloads() {
+  if (!process.argv.includes('--downloads')) return [];
   const { version } = JSON.parse(await readFile(join(extensionDir, 'package.json'), 'utf8'));
-  const links = [];
   const target = join(outDir, 'downloads');
   await mkdir(target, { recursive: true });
+  const downloads = [];
   for (const [browser, label] of [
     ['chrome', 'Chrome'],
     ['firefox', 'Firefox'],
@@ -206,17 +102,37 @@ async function landingPage() {
   ]) {
     const archive = `typeover-${version}-${browser}.zip`;
     await copyFile(join(extensionDir, '.output', archive), join(target, archive));
-    links.push(
-      `<a class="button" href="./downloads/${escapeHtml(archive)}" download>Download ${label} ZIP</a>`,
-    );
+    downloads.push({ label, archive });
   }
-  return template
-    .replace(
-      '<!-- install-summary -->',
-      'Download the unsigned ZIP for your browser. Unzip it first for Chrome.',
-    )
-    .replace('<!-- release-downloads -->', `<div class="downloads">${links.join('')}</div>`)
-    .replace('__SOURCE_URL__', `./downloads/typeover-${escapeHtml(version)}-sources.zip`);
+  return downloads;
+}
+
+function downloadLink({ label, archive }, base) {
+  return `<a class="button" href="${base}downloads/${escapeHtml(archive)}" download>Download ${label} ZIP</a>`;
+}
+
+async function landingPage(downloads) {
+  const landing = await readFile(join(contentDir, 'landing.html'), 'utf8');
+  const content = downloads.length
+    ? landing
+        .replace(
+          '<!-- install-summary -->',
+          'Download the unsigned ZIP for your browser. Unzip it first for Chrome.',
+        )
+        .replace(
+          '<!-- release-downloads -->',
+          `<div class="downloads">${downloads.map((item) => downloadLink(item, './')).join('')}</div>`,
+        )
+    : landing
+        .replace(
+          '<!-- install-summary -->',
+          'Build both extension packages with <code>pnpm build</code>. Each browser uses a separate package.',
+        )
+        .replace(
+          '<!-- build-guide -->',
+          `<a class="text-link" href="${REPO_URL}/blob/main/docs/BUILD.md">Build guide <span aria-hidden="true">↗</span></a>`,
+        );
+  return layout({ title: 'Typeover — Copy typography across tabs', content, landing: true });
 }
 
 async function build() {
@@ -229,32 +145,38 @@ async function build() {
   execSync('pnpm exec tailwindcss -i static/landing.css -o dist/assets/landing.css --minify', {
     cwd: here,
   });
+  const downloads = await prepareDownloads();
   await Promise.all([
-    writeFile(join(outDir, 'index.html'), await landingPage(), 'utf8'),
+    writeFile(join(outDir, 'index.html'), await landingPage(downloads), 'utf8'),
     copyFile(join(releaseAssets, 'fonts/inter-latin.woff2'), join(assets, 'inter-latin.woff2')),
     copyFile(join(releaseAssets, 'fonts/Inter-OFL.txt'), join(assets, 'Inter-OFL.txt')),
     copyFile(join(releaseAssets, 'icon/32.png'), join(assets, 'typeover-32.png')),
   ]);
 
-  for (const page of pages) {
-    const markdown = await readFile(join(contentDir, page.source), 'utf8');
-    const contentHtml = markdownToHtml(markdown);
-    // Written both as PAGE.html (direct link target) and PAGE/index.html
-    // (clean-URL target), so the privacy URL is stable regardless of which
-    // form the store listing and GitHub Pages end up serving. Rendered
-    // separately per location (depth 0 vs depth 1) since their relative
-    // links back to the site root differ.
-    await writeFile(join(outDir, `${page.slug}.html`), legalPageHtml(page, contentHtml, 0), 'utf8');
-    const pageDir = join(outDir, page.slug);
-    await mkdir(pageDir, { recursive: true });
-    await writeFile(join(pageDir, 'index.html'), legalPageHtml(page, contentHtml, 1), 'utf8');
+  const sourceZip = downloads.find(({ label }) => label === 'Source');
+  for (const { slug, title, source } of pages) {
+    const file = await readFile(join(contentDir, source), 'utf8');
+    const body = source.endsWith('.md') ? markdownToHtml(file) : file;
+    // Keep both clean URLs and the .html links used by store listings.
+    const render = (base) =>
+      layout({
+        title: `${title} — Typeover`,
+        current: slug,
+        base,
+        content: body
+          .replaceAll('{{repo}}', REPO_URL)
+          .replace('<!-- source-download -->', sourceZip ? downloadLink(sourceZip, base) : ''),
+      });
+    await mkdir(join(outDir, slug), { recursive: true });
+    await writeFile(join(outDir, `${slug}.html`), render('./'), 'utf8');
+    await writeFile(join(outDir, slug, 'index.html'), render('../'), 'utf8');
   }
 
   await writeFile(
     join(outDir, '404.html'),
     layout({
       title: 'Page not found',
-      bodyHtml: '<h1>Page not found</h1><p>Use the project’s main URL to return to Typeover.</p>',
+      content: '<h1>Page not found</h1><p><a href="./">Return to Typeover</a></p>',
     }),
     'utf8',
   );

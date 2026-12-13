@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 @import "tailwindcss" source(none);
 @import "../../theme.css";
-@source "../content/landing.html";
+@source "../content/*.html";
 
 @utility hit-area {
   position: relative;
@@ -46,6 +46,7 @@
   background: var(--canvas) url("../grain.png");
   -webkit-font-smoothing: antialiased;
   overflow-wrap: anywhere;
+  scrollbar-gutter: stable;
 }
 * {
   box-sizing: border-box;
@@ -103,7 +104,7 @@ a {
 .rail {
   --hit-area-y: -0.25rem;
   align-self: start;
-  top: 0;
+  top: 12px;
   display: grid;
   padding: 3.25rem 1rem 0 0;
   font-size: var(--text-sm);
@@ -138,14 +139,16 @@ a {
 main {
   min-inline-size: 0;
   border-inline: 1px solid var(--line);
-  min-height: calc(100svh - 12px);
+  min-height: max(33rem, 100svh - 12px);
 }
 .intro,
+.resource,
 .capture,
 .playground {
   padding-inline: clamp(1rem, 3vw, 1.65rem);
 }
-.intro {
+.intro,
+.resource {
   padding-block: 3.5rem 1.45rem;
 }
 h1 {
@@ -154,7 +157,8 @@ h1 {
   font-weight: 550;
   letter-spacing: -0.044em;
 }
-.intro > p {
+.intro > p,
+.resource > :where(h1) + p {
   max-inline-size: 57ch;
   margin-top: 0.65rem;
   font-size: 0.9375rem;
@@ -209,6 +213,42 @@ h1 {
 h2 {
   font-size: 0.9375rem;
   font-weight: 600;
+}
+.resource {
+  color: var(--soft);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  padding-bottom: 3rem;
+}
+.resource :is(h1, h2, strong) {
+  color: var(--ink);
+}
+.resource h2 {
+  border-top: 1px solid var(--line);
+  margin-top: 1.5rem;
+  padding-top: 1.1rem;
+}
+.resource :where(h2, p) + p {
+  margin-top: 0.5rem;
+  text-wrap: pretty;
+}
+.resource a:not(.cta) {
+  color: var(--success);
+}
+.resource .cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.resource pre {
+  margin-block: 0.85rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
 }
 .window {
   --browser-bar: color-mix(in oklab, var(--ink) 12%, var(--canvas));
@@ -526,6 +566,10 @@ h2 {
 .rail-footer :where(nav) a {
   min-block-size: 2.1rem;
 }
+.rail-footer [aria-current="page"] {
+  color: var(--success);
+  text-decoration: underline;
+}
 .rail-footer p {
   border-top: 1px solid var(--line);
   margin-top: 0.55rem;
@@ -576,7 +620,8 @@ h2 {
     padding: 0;
     border: 0;
   }
-  .intro {
+  .intro,
+  .resource {
     padding-top: 1.6rem;
   }
   main {
