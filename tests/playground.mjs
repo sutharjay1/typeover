@@ -24,6 +24,11 @@ test('playground loops without resizing and hands control to the visitor', async
       page.locator('.playground').evaluate((el) => [el.dataset.view, el.dataset.stage]);
     await page.waitForFunction(() => document.querySelector('.pointer').style.transform);
     const bounds = await frame.boundingBox();
+    const tabStrip = await frame.locator('.tabs').boundingBox();
+    const bar = await address.boundingBox();
+    const button = await action.boundingBox();
+    assert.equal(tabStrip.x, bar.x);
+    assert.equal(bar.x + bar.width, button.x + button.width);
     assert.equal(await address.innerText(), 'fieldnotes.example');
     assert.equal(await action.innerText(), 'Copy styles');
     await page.clock.runFor(2300);
@@ -32,10 +37,12 @@ test('playground loops without resizing and hands control to the visitor', async
     assert.deepEqual(await state(), ['target', 'copied']);
     assert.equal(await address.innerText(), 'trailjournal.example');
     assert.equal(await action.innerText(), 'Apply styles');
+    assert.deepEqual(await action.boundingBox(), button);
     assert.equal(await page.locator('.hint').innerText(), 'Try Barlow Condensed');
     await page.clock.runFor(1800);
     assert.deepEqual(await state(), ['target', 'applied']);
     assert.equal(await action.innerText(), 'Revert');
+    assert.deepEqual(await action.boundingBox(), button);
     assert.deepEqual(await frame.boundingBox(), bounds);
     assert.equal(await frame.locator('.browser-tools img').count(), 0);
     await page.clock.runFor(4400);

@@ -131,7 +131,10 @@ function advance(index) {
 function syncPlayback() {
   clearTimeout(timer);
   movement?.cancel();
-  const active = visible && !document.hidden && !reduced.matches;
+  const interacting =
+    frame.querySelector(':focus-visible') ||
+    (hover.matches && frame.querySelector('button:enabled:hover, label:hover'));
+  const active = visible && !document.hidden && !reduced.matches && !interacting;
   demo.dataset.playing = String(active);
   if (!active) {
     switchTab(demo.dataset.view, demo.dataset.stage);
@@ -156,11 +159,7 @@ function takeOver() {
 function resumeWhenIdle() {
   if (demo.dataset.playing === 'true' || reduced.matches) return;
   clearTimeout(timer);
-  timer = setTimeout(() => {
-    if (frame.querySelector(':focus-visible')) return;
-    if (hover.matches && frame.querySelector('button:enabled:hover, label:hover')) return;
-    syncPlayback();
-  }, 5000);
+  timer = setTimeout(syncPlayback, 5000);
 }
 
 for (const control of frame.querySelectorAll('button, label')) {
