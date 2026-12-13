@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#faf6f1">
-  <title>Typeover</title>
-  <rect width="64" height="64" rx="14" fill="#328f43"/>
-  <path d="M12 12h42l-3 11H36l-8 29H16l8-29H9z"/>
-  <path d="M40 28h11l-2 7h-4l-5 17h-7z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#faf6f1" role="img" aria-label="Typeover">
+  <rect width="64" height="64" rx="18" fill="#328f43"/>
+  <path d="M15 12H51Q54 12 53.2 15L51.7 20.6Q51 23 48.5 23H38Q36 23 35.5 25L28.7 49.6Q28 52 25.5 52H19Q16 52 16.8 49L23.4 25Q24 23 22 23H12Q9 23 9.8 20L11.3 14.5Q12 12 15 12Z"/>
+  <path d="M42 28H49Q51 28 50.4 30L49.5 33Q49 35 47 35H46.5Q45 35 44.6 36.5L40.6 50Q40 52 38 52H35Q33 52 33.6 50L39.5 30Q40 28 42 28Z"/>
 </svg>

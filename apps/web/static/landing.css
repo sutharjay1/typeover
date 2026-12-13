@@ -123,6 +123,27 @@ a {
   font-weight: 620;
   letter-spacing: -0.025em;
 }
+.brand svg {
+  display: block;
+  width: 25px;
+  height: 25px;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .brand svg,
+  .brand path {
+    transition: transform 360ms var(--ease-out);
+  }
+  .brand:hover svg {
+    transform: rotate(-5deg) scale(1.06);
+  }
+  .brand:hover path:first-of-type {
+    transform: translate(-2px, -2px);
+  }
+  .brand:hover path:last-of-type {
+    transform: translate(2px, -4px);
+    transition-delay: 45ms;
+  }
+}
 :where(.rail) nav {
   /* The 40px rows touch, so only extend their hit areas horizontally. */
   --hit-area-y: 0;
@@ -638,7 +659,7 @@ h2 {
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  :where(.rail) a:hover,
+  :where(.rail) a:not(.brand):hover,
   footer a:hover {
     text-decoration: underline;
     color: var(--success);

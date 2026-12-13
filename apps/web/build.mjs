@@ -66,6 +66,7 @@ function markdownToHtml(markdown) {
 }
 
 const template = await readFile(join(contentDir, 'layout.html'), 'utf8');
+const logo = await readFile(join(here, 'public/logo.svg'), 'utf8');
 
 function layout({ title, content, base = './', current, landing = false }) {
   const resources = pages.map(({ slug, title }) => {
@@ -73,6 +74,7 @@ function layout({ title, content, base = './', current, landing = false }) {
     return `<a class="hit-area" href="${base}${slug}/"${active}>${escapeHtml(title)}</a>`;
   });
   const values = {
+    logo,
     title: escapeHtml(title),
     description: landing
       ? 'Copy fonts, sizes, and spacing from one website and preview them on another with Typeover for Chrome and Firefox.'
