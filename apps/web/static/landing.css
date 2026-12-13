@@ -311,7 +311,7 @@ h1 {
   border-radius: 1rem;
 }
 .playground {
-  padding-block: 1.1rem 1.5rem;
+  padding-block: 1.5rem;
   border-block: 1px solid var(--line);
   background-color: color-mix(in oklab, var(--color-beacon-accent) 9%, transparent);
   scroll-margin: 0.75rem;
@@ -362,7 +362,6 @@ h2 {
 .window {
   --browser-bar: color-mix(in oklab, var(--ink) 12%, var(--canvas));
   container-type: inline-size;
-  margin-top: 0.75rem;
   border: 1px solid var(--line);
   border-radius: 0.55rem;
   overflow: clip;
