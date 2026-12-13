@@ -61,6 +61,11 @@
 .specimen:focus-visible {
   outline-offset: -3px;
 }
+.specimen-mark {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
 .specimen svg {
   width: min(86%, 10.5rem);
   aspect-ratio: 1;
@@ -100,17 +105,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .specimen {
     transition: background-color 260ms ease-out;
-  }
-  .specimen[data-active] rect:last-child {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: wink 240ms 620ms ease-in-out;
-  }
-  @keyframes wink {
-    45%,
-    55% {
-      transform: scaleY(0.12);
-    }
   }
 }
 @media (max-width: 49rem) {

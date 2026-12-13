@@ -153,44 +153,19 @@ a {
   display: block;
   width: 25px;
   height: 25px;
-  overflow: hidden;
-  border-radius: 28.125%;
+  overflow: visible;
 }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .brand-mark .type-sans {
-    transition:
-      transform 440ms 45ms var(--ease-out),
-      opacity 180ms 65ms ease-out;
+@media (prefers-reduced-motion: no-preference) {
+  :is(.specimen, .brand)[data-active] rect:last-child {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: wink 240ms 620ms ease-in-out;
   }
-  .brand-mark .type-serif {
-    transition:
-      transform 340ms var(--ease-out),
-      fill 240ms ease-out;
-  }
-  .brand-mark stop {
-    transition: stop-color 360ms ease-out;
-  }
-  /* Slide along the italic stroke, then bring the second typeface forward. */
-  .brand:hover .type-sans {
-    transform: translate(34px, -21px) scale(0.88) skewX(-10deg) translate(-32px, -32px);
-    opacity: 0;
-    transition:
-      transform 350ms cubic-bezier(0.48, -0.13, 0.58, 0.8),
-      opacity 150ms 105ms ease-in;
-  }
-  .brand:hover .type-serif {
-    transform: translate(32px, 32px) scale(1.04) skewX(0deg) translate(-32px, -32px);
-    fill: var(--ink);
-    transition:
-      transform 480ms 135ms cubic-bezier(0.24, 1.4, 0.38, 1),
-      fill 260ms 135ms ease-out;
-  }
-  .brand:hover stop:first-child {
-    stop-color: color-mix(in oklab, var(--color-beacon-accent) 34%, var(--color-beacon-primary));
-    transition-delay: 120ms;
-  }
-  .brand:hover stop:last-child {
-    stop-color: color-mix(in oklab, var(--color-beacon-primary) 62%, var(--color-beacon-secondary));
+  @keyframes wink {
+    45%,
+    55% {
+      transform: scaleY(0.12);
+    }
   }
 }
 :where(.rail) nav {

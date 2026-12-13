@@ -1,13 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Typeover">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 104 104" role="img" aria-label="Typeover">
   <defs>
-    <linearGradient id="typeover-green" x1="0" y1="0" x2=".6" y2="1">
-      <stop stop-color="#328f43"/>
-      <stop offset="1" stop-color="#135423"/>
+    <linearGradient id="blink" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-32" y2="100">
+      <stop stop-color="#eeeae5"/>
+      <stop offset=".25" stop-color="#a4eab0"/>
+      <stop offset=".5" stop-color="oklch(72.3% 0.099 148.6)"/>
+      <stop offset=".75" stop-color="oklch(57.7% 0.142 146.7)"/>
+      <stop offset="1" stop-color="#21863b"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="18" fill="url(#typeover-green)"/>
-  <path class="type-serif" fill="#79b783" transform="translate(38.5 36) scale(.88) skewX(-10) translate(-32 -32)"
-    d="M14 12H50Q52 12 52 14L53 26Q53 28 51 28Q49.5 28 49 26C47 19 44 16 39 16Q37 16 37 18V42C37 47 38.5 48 43 48Q45 48 45 50Q45 52 43 52H21Q19 52 19 50Q19 48 21 48C25.5 48 27 47 27 42V18Q27 16 25 16C20 16 17 19 15 26Q14.5 28 13 28Q11 28 11 26L12 14Q12 12 14 12Z"/>
-  <path class="type-sans" fill="#eeeae5" transform="translate(25.5 28) scale(.88) skewX(-10) translate(-32 -32)"
-    d="M15 12H49Q52 12 52 15V20Q52 23 49 23H40Q38 23 38 25V49Q38 52 35 52H29Q26 52 26 49V25Q26 23 24 23H15Q12 23 12 20V15Q12 12 15 12Z"/>
+  <path fill="url(#blink)" d="M13 0H83Q96 0 96 13V23Q96 36 83 36H13Q0 36 0 23V13Q0 0 13 0ZM37 43H59Q63 43 63 47V81Q63 96 48 96Q33 96 33 81V47Q33 43 37 43Z"/>
 </svg>
