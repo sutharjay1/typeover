@@ -3,6 +3,16 @@
 @import "../../theme.css";
 @source "../content/landing.html";
 
+@utility hit-area {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: var(--hit-area-y, 0) var(--hit-area-x, 0);
+    pointer-events: inherit;
+  }
+}
+
 @font-face {
   font-family: Inter;
   src: url("./inter-latin.woff2") format("woff2");
@@ -76,11 +86,12 @@ a {
   grid-template-columns: minmax(9rem, 12rem) minmax(0, 38rem) 1fr;
 }
 .rail {
+  --hit-area-x: -0.625rem;
+  --hit-area-y: -0.25rem;
   align-self: start;
   position: sticky;
   top: 0;
   display: grid;
-  justify-items: start;
   padding: 3.25rem 1rem 0 0;
   font-size: var(--text-sm);
 }
@@ -99,6 +110,8 @@ a {
   letter-spacing: -0.025em;
 }
 :where(.rail) nav {
+  /* The 40px rows touch, so only extend their hit areas horizontally. */
+  --hit-area-y: 0;
   display: grid;
   margin-block: 1.35rem 0.8rem;
 }
