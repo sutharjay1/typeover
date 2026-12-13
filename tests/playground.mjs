@@ -96,6 +96,12 @@ test('resource URLs keep the landing page navigation and column positions', asyn
     links.map(({ label }) => label),
     ['Source', 'Privacy', 'Font licensing', 'Security'],
   );
+  assert.deepEqual(
+    links.map(({ url }) => url),
+    ['source/', 'privacy/', 'font-licensing/', 'security/'].map(
+      (slug) => new URL(slug, landing).href,
+    ),
+  );
   for (const { url, label } of links) {
     for (const path of [new URL('index.html', url).href, url.replace(/\/$/, '.html')]) {
       await page.goto(path);

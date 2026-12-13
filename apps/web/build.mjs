@@ -4,6 +4,7 @@
 // Keep asset links relative so local previews also work under a project subpath.
 
 import { execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,11 +18,11 @@ const releaseAssets = join(extensionDir, 'public');
 const REPO_URL = 'https://github.com/sutharjay1/typeover';
 
 /** @type {{ slug: string, title: string, source: string }[]} */
-const pages = [
-  { slug: 'SOURCE', title: 'Source', source: 'source.html' },
-  { slug: 'PRIVACY', title: 'Privacy', source: 'privacy.md' },
-  { slug: 'FONT-LICENSING', title: 'Font licensing', source: 'font-licensing.md' },
-  { slug: 'SECURITY', title: 'Security', source: 'security.md' },
+export const pages = [
+  { slug: 'source', title: 'Source', source: 'source.html' },
+  { slug: 'privacy', title: 'Privacy', source: 'privacy.md' },
+  { slug: 'font-licensing', title: 'Font licensing', source: 'font-licensing.md' },
+  { slug: 'security', title: 'Security', source: 'security.md' },
 ];
 
 function escapeHtml(text) {
@@ -172,6 +173,16 @@ async function build() {
     await mkdir(join(outDir, slug), { recursive: true });
     await writeFile(join(outDir, `${slug}.html`), render('./'), 'utf8');
     await writeFile(join(outDir, slug, 'index.html'), render('../'), 'utf8');
+
+    // GitHub Pages is case-sensitive. Never overwrite the real pages on macOS.
+    const legacy = slug.toUpperCase();
+    if (!existsSync(join(outDir, legacy))) {
+      const redirect = (base) =>
+        `<!doctype html><title>${title}</title><script>location.replace("${base}${slug}/" + location.search + location.hash)</script><a href="${base}${slug}/">${title}</a>`;
+      await mkdir(join(outDir, legacy));
+      await writeFile(join(outDir, legacy, 'index.html'), redirect('../'));
+      await writeFile(join(outDir, `${legacy}.html`), redirect('./'));
+    }
   }
 
   await writeFile(
