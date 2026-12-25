@@ -1,6 +1,6 @@
 # Privacy policy
 
-Typeover has no accounts, telemetry, or backend.
+The Typeover extension has no accounts, telemetry, or backend.
 
 ## What stays in your browser
 
@@ -12,4 +12,4 @@ Typeover may directly request an eligible font from Google Fonts when you use th
 
 ## This website
 
-The project site uses local assets and has no analytics. See the [full privacy policy](https://github.com/sutharjay1/typeover/blob/main/PRIVACY.md).
+The project site uses [Kobbe](https://kobbe.io) for cookieless analytics. Kobbe receives the page path, site hostname, referring site, visit time and ordinary request metadata. It does not run when your browser sends Global Privacy Control or Do Not Track. The extension does not include it. See the [full privacy policy](https://github.com/sutharjay1/typeover/blob/main/PRIVACY.md).
